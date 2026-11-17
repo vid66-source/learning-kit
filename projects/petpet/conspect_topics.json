@@ -1,0 +1,1116 @@
+{
+  "version": 1,
+  "topics": [
+    {
+      "id": "reflection-constructors",
+      "title": "Рефлексія: створення об’єктів через конструктор",
+      "document": "Notes/CSharp/Reflection_Basics.md",
+      "match_all": [
+        "GetConstructors",
+        "GetParameters",
+        "ParameterType",
+        "Invoke"
+      ],
+      "sections": [
+        {
+          "prefix": "2.",
+          "title": "Отримання конструкторів"
+        },
+        {
+          "prefix": "3.",
+          "title": "Параметри конструктора та їхні типи"
+        },
+        {
+          "prefix": "4.",
+          "title": "Створення об’єкта через Invoke"
+        }
+      ]
+    },
+    {
+      "id": "generic-constraints",
+      "title": "Generics: типові параметри й обмеження",
+      "document": "Notes/CSharp/Generics.md",
+      "match_all": [
+        "where",
+        "class"
+      ],
+      "sections": [
+        {
+          "prefix": "Реальний приклад",
+          "title": "Реальний приклад із проєкту — GameStateMachine.Enter<TState>()"
+        },
+        {
+          "prefix": "`where T : class`",
+          "title": "where T : class проти where T : КонкретнийКлас"
+        },
+        {
+          "prefix": "Обмеження одного типового",
+          "title": "Обмеження одного типового параметра іншим (where T2 : T1)"
+        }
+      ]
+    },
+    {
+      "id": "generic-dictionary",
+      "title": "Generics: типізований словник",
+      "document": "Notes/CSharp/Generics.md",
+      "match_all": [
+        "Dictionary"
+      ],
+      "sections": [
+        {
+          "prefix": "`Dictionary<Type, IExitableState>`",
+          "title": "Dictionary<Type, IExitableState> — generic-колекція"
+        }
+      ]
+    },
+    {
+      "id": "state-interfaces",
+      "title": "Контракти інтерфейсів станів",
+      "document": "Notes/CSharp/Interfaces.md",
+      "match_all": [
+        "IExitableState"
+      ],
+      "sections": [
+        {
+          "prefix": "Реальний приклад із",
+          "title": "Реальний приклад із проєкту"
+        },
+        {
+          "prefix": "Навіщо саме три",
+          "title": "Навіщо саме три вузькі, а не один товстий"
+        }
+      ]
+    },
+    {
+      "id": "service-marker",
+      "title": "Маркерний інтерфейс IService",
+      "document": "Notes/CSharp/Interfaces.md",
+      "match_all": [
+        "IService"
+      ],
+      "sections": [
+        {
+          "prefix": "Маркерні інтерфейси",
+          "title": "Маркерні інтерфейси — інтерфейс зовсім без методів"
+        }
+      ]
+    },
+    {
+      "id": "downcasting-as",
+      "title": "Приведення типів: оператор as",
+      "document": "Notes/CSharp/Downcasting_and_as.md",
+      "match_all": [
+        "as"
+      ],
+      "sections": [
+        {
+          "prefix": "Реальний код",
+          "title": "Реальний код — GameStateMachine.cs"
+        },
+        {
+          "prefix": "Чому `as`,",
+          "title": "Чому as, а не (TState)"
+        }
+      ]
+    },
+    {
+      "id": "delegate-callback",
+      "title": "Делегат Action і одноразовий колбек",
+      "document": "Notes/CSharp/Delegates_Events_and_Subscriptions.md",
+      "match_all": [
+        "Action",
+        "onLoaded"
+      ],
+      "sections": [
+        {
+          "prefix": "1.",
+          "title": "1. Що таке делегат"
+        },
+        {
+          "prefix": "2.",
+          "title": "2. Скільки різних вбудованих делегатів є — Action/Func-родина"
+        },
+        {
+          "prefix": "3.",
+          "title": "3. Одноразовий колбек: Action як звичайний параметр"
+        }
+      ]
+    },
+    {
+      "id": "delegate-event",
+      "title": "Делегати: оголошення події event",
+      "document": "Notes/CSharp/Delegates_Events_and_Subscriptions.md",
+      "match_all": [
+        "event",
+        "Action"
+      ],
+      "sections": [
+        {
+          "prefix": "1.",
+          "title": "1. Що таке делегат"
+        },
+        {
+          "prefix": "2.",
+          "title": "2. Скільки різних вбудованих делегатів є — Action/Func-родина"
+        },
+        {
+          "prefix": "4.",
+          "title": "4. Довготривала підписка: event"
+        }
+      ]
+    },
+    {
+      "id": "scene-coroutine",
+      "title": "Корутина та завантаження сцени",
+      "document": "Notes/Unity_Basics/Coroutines_and_Scene_Loading.md",
+      "match_all": [
+        "LoadSceneAsync",
+        "IEnumerator",
+        "isDone"
+      ],
+      "sections": [
+        {
+          "prefix": "`SceneManager.LoadSceneAsync`",
+          "title": "SceneManager.LoadSceneAsync і AsyncOperation"
+        },
+        {
+          "prefix": "Корутина, яка",
+          "title": "Корутина, яка чекає завершення"
+        }
+      ]
+    },
+    {
+      "id": "coroutine-runner",
+      "title": "Запуск корутин через ICoroutineRunner",
+      "document": "Notes/Unity_Basics/Coroutines_and_Scene_Loading.md",
+      "match_all": [
+        "StartCoroutine",
+        "IEnumerator"
+      ],
+      "sections": [
+        {
+          "prefix": "Чому потрібен",
+          "title": "Чому потрібен ICoroutineRunner"
+        }
+      ]
+    },
+    {
+      "id": "scene-persistence",
+      "title": "DontDestroyOnLoad: межі сцен та ієрархія",
+      "document": "Notes/Unity_Basics/DontDestroyOnLoad.md",
+      "match_all": [
+        "DontDestroyOnLoad"
+      ],
+      "sections": [
+        {
+          "prefix": "Пастка: позначається",
+          "title": "Пастка: позначається GameObject і його ДІТИ, не сестринські об'єкти"
+        },
+        {
+          "prefix": "Правило на",
+          "title": "Правило на майбутнє"
+        }
+      ]
+    },
+    {
+      "id": "resource-spawning",
+      "title": "Resources.Load та Object.Instantiate",
+      "document": "Notes/Unity_Basics/Resources_Load_and_Instantiate.md",
+      "match_all": [
+        "Resources",
+        "Load",
+        "Instantiate"
+      ],
+      "sections": [
+        {
+          "prefix": "Два окремі кроки,",
+          "title": "Два окремі кроки, не один виклик"
+        }
+      ]
+    },
+    {
+      "id": "debug-logging",
+      "title": "Діагностика: Debug.Log та стек викликів",
+      "document": "Notes/Unity_Basics/Debug_Logging_and_Reflection.md",
+      "match_all": [
+        "Debug",
+        "Log"
+      ],
+      "sections": [
+        {
+          "prefix": "Читання стек-трейсу",
+          "title": "Читання стек-трейсу в Console"
+        }
+      ]
+    },
+    {
+      "id": "input-poll-events",
+      "title": "Input System: увімкнення, poll та підписка",
+      "document": "Notes/Input/Input_System.md",
+      "match_all": [
+        "InputActions",
+        "Enable",
+        "ReadValue",
+        "performed"
+      ],
+      "sections": [
+        {
+          "prefix": "3.",
+          "title": "3. Generate C# Class — ланцюг типів від файла до значення"
+        },
+        {
+          "prefix": "4.",
+          "title": "4. Enable() / Disable() — найпоширеніша перша пастка"
+        },
+        {
+          "prefix": "5.",
+          "title": "5. Poll — опитати значення, коли тобі треба"
+        },
+        {
+          "prefix": "6.",
+          "title": "6. Events — started / performed / canceled"
+        },
+        {
+          "prefix": "7.",
+          "title": "7. Підписка — сигнатура обробника і лямбди"
+        }
+      ]
+    },
+    {
+      "id": "input-contract",
+      "title": "Контракт IInputService: напрямок та подія",
+      "document": "Notes/Input/Input_System.md",
+      "match_all": [
+        "IInputService",
+        "GetDirection",
+        "OnJumpPressed"
+      ],
+      "sections": [
+        {
+          "prefix": "13.",
+          "title": "13. Що віддає наш IInputService"
+        }
+      ]
+    },
+    {
+      "id": "input-generated-callbacks",
+      "title": "Input System: згенеровані колбеки",
+      "document": "Notes/Input/Input_System.md",
+      "match_all": [
+        "IPlayerActions",
+        "CallbackContext",
+        "AddCallbacks"
+      ],
+      "sections": [
+        {
+          "prefix": "3.",
+          "title": "3. Generate C# Class — ланцюг типів від файла до значення"
+        },
+        {
+          "prefix": "8.",
+          "title": "8. InputAction.CallbackContext — що в ньому є і коли він потрібен"
+        },
+        {
+          "prefix": "10.",
+          "title": "10. Через інтерфейс IPlayerActions (згенерований)"
+        }
+      ]
+    },
+    {
+      "id": "movement-character-controller",
+      "title": "Рух: CharacterController",
+      "document": "Notes/Physics_and_Movement/Movement_Approaches.md",
+      "match_all": [
+        "CharacterController",
+        "Move"
+      ],
+      "sections": [
+        {
+          "prefix": "2.",
+          "title": "2. CharacterController"
+        },
+        {
+          "prefix": "6.",
+          "title": "6. Типові пастки"
+        }
+      ]
+    },
+    {
+      "id": "movement-rigidbody",
+      "title": "Рух: Rigidbody",
+      "document": "Notes/Physics_and_Movement/Movement_Approaches.md",
+      "match_all": [
+        "Rigidbody",
+        "AddForce"
+      ],
+      "sections": [
+        {
+          "prefix": "3.",
+          "title": "3. Rigidbody"
+        },
+        {
+          "prefix": "6.",
+          "title": "6. Типові пастки"
+        }
+      ]
+    }
+  ],
+  "catalog_description": "Level-2 sections of existing notes. Only topics.match_all triggers reading candidates; catalog entries do not. Hashes identify indexed bytes. Identifier matches do not prove semantics.",
+  "documents": [
+    {
+      "document": "Notes/CSharp/Delegates_Events_and_Subscriptions.md",
+      "title": "Делегати, `event` і підписки",
+      "sha256": "6dd3d8eac4242b76eb2ed1dc95320f205609dd0d2675b6323aa5b7747eabca67",
+      "sections": [
+        {
+          "text": "1. Що таке делегат",
+          "anchor": "section-1-що-таке-делегат",
+          "level": 2
+        },
+        {
+          "text": "2. Скільки різних вбудованих делегатів є — `Action`/`Func`-родина",
+          "anchor": "section-2-скільки-різних-вбудованих-делегатів-є-action-func--родина",
+          "level": 2
+        },
+        {
+          "text": "3. Одноразовий колбек: `Action` як звичайний параметр",
+          "anchor": "section-3-одноразовий-колбек-action-як-звичайний-параметр",
+          "level": 2
+        },
+        {
+          "text": "4. Довготривала підписка: `event`",
+          "anchor": "section-4-довготривала-підписка-event",
+          "level": 2
+        },
+        {
+          "text": "5. Подія з параметром: `event Action<T>`",
+          "anchor": "section-5-подія-з-параметром-event-action-t",
+          "level": 2
+        },
+        {
+          "text": "6. Одне джерело — кілька різних подій одночасно",
+          "anchor": "section-6-одне-джерело-кілька-різних-подій-одночасно",
+          "level": 2
+        },
+        {
+          "text": "7. Інші форми подій, які трапляться поза цим проєктом (для впізнавання, не для використання тут)",
+          "anchor": "section-7-інші-форми-подій-які-трапляться-поза-цим-проєктом-для-впізнавання-не-для-використання-тут",
+          "level": 2
+        },
+        {
+          "text": "Підсумок: делегатні типи бібліотеки, які тут з'явились",
+          "anchor": "section-підсумок-делегатні-типи-бібліотеки-які-тут-з-явились",
+          "level": 2
+        },
+        {
+          "text": "Пов'язане",
+          "anchor": "section-пов-язане",
+          "level": 2
+        }
+      ],
+      "matching": "identifier-candidates"
+    },
+    {
+      "document": "Notes/CSharp/Downcasting_and_as.md",
+      "title": "Downcast і оператор `as`",
+      "sha256": "e78bbf6707a728f1d5235d87c3d226beb4d921453ce5a71524117634c2a5c513",
+      "sections": [
+        {
+          "text": "Термінологія",
+          "anchor": "section-термінологія",
+          "level": 2
+        },
+        {
+          "text": "Ізольований приклад — `ModeSwitcher`/`IdleMode`",
+          "anchor": "section-ізольований-приклад-modeswitcher-idlemode",
+          "level": 2
+        },
+        {
+          "text": "Реальний код — `GameStateMachine.cs`",
+          "anchor": "section-реальний-код-gamestatemachine-cs",
+          "level": 2
+        },
+        {
+          "text": "Чому `as`, а не `(TState)`",
+          "anchor": "section-чому-as-а-не-tstate",
+          "level": 2
+        },
+        {
+          "text": "Підсумок: бібліотечні типи тут",
+          "anchor": "section-підсумок-бібліотечні-типи-тут",
+          "level": 2
+        },
+        {
+          "text": "Пов'язане",
+          "anchor": "section-пов-язане",
+          "level": 2
+        }
+      ],
+      "matching": "identifier-candidates"
+    },
+    {
+      "document": "Notes/CSharp/Field_and_Variable_Shadowing.md",
+      "title": "Shadowing: локальна змінна ховає поле",
+      "sha256": "bf7a4015d1d7b0961570cc345e677b70ce27b8be75db5483ade77bd53f7c9e76",
+      "sections": [
+        {
+          "text": "Що сталося в коді",
+          "anchor": "section-що-сталося-в-коді",
+          "level": 2
+        },
+        {
+          "text": "Чому це працює саме так (правило області видимості)",
+          "anchor": "section-чому-це-працює-саме-так-правило-області-видимості",
+          "level": 2
+        },
+        {
+          "text": "Як цього уникати",
+          "anchor": "section-як-цього-уникати",
+          "level": 2
+        },
+        {
+          "text": "Підсумок: бібліотечні типи тут",
+          "anchor": "section-підсумок-бібліотечні-типи-тут",
+          "level": 2
+        },
+        {
+          "text": "Пов'язане",
+          "anchor": "section-пов-язане",
+          "level": 2
+        }
+      ],
+      "matching": "manual-only",
+      "reason": "Identifier presence cannot establish shadowing. Historical example is not a current defect."
+    },
+    {
+      "document": "Notes/CSharp/Generics.md",
+      "title": "Generics (узагальнені типи й методи)",
+      "sha256": "56c29a3013784941e5d3f6f9009459f0d49c22b02abdfc240acba070a82d2e45",
+      "sections": [
+        {
+          "text": "Що це і навіщо",
+          "anchor": "section-що-це-і-навіщо",
+          "level": 2
+        },
+        {
+          "text": "Мінімальний ізольований приклад",
+          "anchor": "section-мінімальний-ізольований-приклад",
+          "level": 2
+        },
+        {
+          "text": "Реальний приклад із проєкту — `GameStateMachine.Enter<TState>()`",
+          "anchor": "section-реальний-приклад-із-проєкту-gamestatemachine-enter-tstate",
+          "level": 2
+        },
+        {
+          "text": "`Dictionary<Type, IExitableState>` — generic-колекція",
+          "anchor": "section-dictionary-type-iexitablestate-generic-колекція",
+          "level": 2
+        },
+        {
+          "text": "Помилка, яка траплялась: один `where` на кілька типових параметрів",
+          "anchor": "section-помилка-яка-траплялась-один-where-на-кілька-типових-параметрів",
+          "level": 2
+        },
+        {
+          "text": "`where T : class` проти `where T : КонкретнийКлас`",
+          "anchor": "section-where-t-class-проти-where-t-конкретнийклас",
+          "level": 2
+        },
+        {
+          "text": "Обмеження одного типового параметра іншим (`where T2 : T1`)",
+          "anchor": "section-обмеження-одного-типового-параметра-іншим-where-t2-t1",
+          "level": 2
+        },
+        {
+          "text": "Скільки типових параметрів можна/варто мати",
+          "anchor": "section-скільки-типових-параметрів-можна-варто-мати",
+          "level": 2
+        },
+        {
+          "text": "Підсумок: бібліотечні типи, що тут з'явились",
+          "anchor": "section-підсумок-бібліотечні-типи-що-тут-з-явились",
+          "level": 2
+        },
+        {
+          "text": "Пов'язане",
+          "anchor": "section-пов-язане",
+          "level": 2
+        }
+      ],
+      "matching": "identifier-candidates"
+    },
+    {
+      "document": "Notes/CSharp/Interfaces.md",
+      "title": "Інтерфейси — навіщо",
+      "sha256": "20a2f11453d105ac993f480ca58a6ba690708daaf58f990d349d69af517ed7df",
+      "sections": [
+        {
+          "text": "Ізольований приклад",
+          "anchor": "section-ізольований-приклад",
+          "level": 2
+        },
+        {
+          "text": "Реальний приклад із проєкту",
+          "anchor": "section-реальний-приклад-із-проєкту",
+          "level": 2
+        },
+        {
+          "text": "Навіщо саме три вузькі, а не один товстий",
+          "anchor": "section-навіщо-саме-три-вузькі-а-не-один-товстий",
+          "level": 2
+        },
+        {
+          "text": "Маркерні інтерфейси — інтерфейс зовсім без методів",
+          "anchor": "section-маркерні-інтерфейси-інтерфейс-зовсім-без-методів",
+          "level": 2
+        },
+        {
+          "text": "Підсумок: бібліотечні типи тут",
+          "anchor": "section-підсумок-бібліотечні-типи-тут",
+          "level": 2
+        },
+        {
+          "text": "Пов'язане",
+          "anchor": "section-пов-язане",
+          "level": 2
+        }
+      ],
+      "matching": "identifier-candidates"
+    },
+    {
+      "document": "Notes/CSharp/Reflection_Basics.md",
+      "title": "Рефлексія — довідник за задачами",
+      "sha256": "97801eacfd472e16645d8c87c390f39117f0eced0b44a0a94e1c1d5edc4955e3",
+      "sections": [
+        {
+          "text": "Мапа задач",
+          "anchor": "section-мапа-задач",
+          "level": 2
+        },
+        {
+          "text": "0. Масиви й `[]` — як читати всі форми в цьому файлі",
+          "anchor": "section-0-масиви-й-як-читати-всі-форми-в-цьому-файлі",
+          "level": 2
+        },
+        {
+          "text": "1. Тип об'єкта — `Type`",
+          "anchor": "section-1-тип-об-єкта-type",
+          "level": 2
+        },
+        {
+          "text": "2. Конструктори типу — `ConstructorInfo`",
+          "anchor": "section-2-конструктори-типу-constructorinfo",
+          "level": 2
+        },
+        {
+          "text": "3. Параметри конструктора/методу — `ParameterInfo`",
+          "anchor": "section-3-параметри-конструктора-методу-parameterinfo",
+          "level": 2
+        },
+        {
+          "text": "4. Створення об'єкта через конструктор — `Invoke`",
+          "anchor": "section-4-створення-об-єкта-через-конструктор-invoke",
+          "level": 2
+        },
+        {
+          "text": "5. Виклик методу на вже створеному об'єкті — `GetMethod` + `Invoke`",
+          "anchor": "section-5-виклик-методу-на-вже-створеному-об-єкті-getmethod-invoke",
+          "level": 2
+        },
+        {
+          "text": "6. Generic-метод, коли тип-параметр невідомий заздалегідь — `MakeGenericMethod`",
+          "anchor": "section-6-generic-метод-коли-тип-параметр-невідомий-заздалегідь-makegenericmethod",
+          "level": 2
+        },
+        {
+          "text": "7. Generic-тип, коли сам тип невідомий заздалегідь — `MakeGenericType`",
+          "anchor": "section-7-generic-тип-коли-сам-тип-невідомий-заздалегідь-makegenerictype",
+          "level": 2
+        },
+        {
+          "text": "8. Стан generic-типу: шаблон / закритий / частково закритий",
+          "anchor": "section-8-стан-generic-типу-шаблон-закритий-частково-закритий",
+          "level": 2
+        },
+        {
+          "text": "9. Обмеження (`where`) generic-параметра в рефлексії",
+          "anchor": "section-9-обмеження-where-generic-параметра-в-рефлексії",
+          "level": 2
+        },
+        {
+          "text": "10. Вибір одного конструктора з кількох — \"жадібна\" стратегія",
+          "anchor": "section-10-вибір-одного-конструктора-з-кількох-жадібна-стратегія",
+          "level": 2
+        },
+        {
+          "text": "Пов'язане",
+          "anchor": "section-пов-язане",
+          "level": 2
+        }
+      ],
+      "matching": "identifier-candidates"
+    },
+    {
+      "document": "Notes/Input/Input_System.md",
+      "title": "Input System (`UnityEngine.InputSystem`) — довідник за задачами",
+      "sha256": "b9a189514cd51ff2128e0178f307029e196044da9fa99cd502d31880c06bf99f",
+      "sections": [
+        {
+          "text": "Мапа задач",
+          "anchor": "section-мапа-задач",
+          "level": 2
+        },
+        {
+          "text": "1. Навіщо новий Input System, а не старий `Input.GetKey`",
+          "anchor": "section-1-навіщо-новий-input-system-а-не-старий-input-getkey",
+          "level": 2
+        },
+        {
+          "text": "2. Asset: Action Map, Action, Binding",
+          "anchor": "section-2-asset-action-map-action-binding",
+          "level": 2
+        },
+        {
+          "text": "3. `Generate C# Class` — ланцюг типів від файла до значення",
+          "anchor": "section-3-generate-c-class-ланцюг-типів-від-файла-до-значення",
+          "level": 2
+        },
+        {
+          "text": "4. `Enable()` / `Disable()` — найпоширеніша перша пастка",
+          "anchor": "section-4-enable-disable-найпоширеніша-перша-пастка",
+          "level": 2
+        },
+        {
+          "text": "5. Poll — опитати значення, коли тобі треба",
+          "anchor": "section-5-poll-опитати-значення-коли-тобі-треба",
+          "level": 2
+        },
+        {
+          "text": "6. Events — `started` / `performed` / `canceled`",
+          "anchor": "section-6-events-started-performed-canceled",
+          "level": 2
+        },
+        {
+          "text": "7. Підписка — сигнатура обробника і лямбди",
+          "anchor": "section-7-підписка-сигнатура-обробника-і-лямбди",
+          "level": 2
+        },
+        {
+          "text": "8. `InputAction.CallbackContext` — що в ньому є і коли він потрібен",
+          "anchor": "section-8-inputaction-callbackcontext-що-в-ньому-є-і-коли-він-потрібен",
+          "level": 2
+        },
+        {
+          "text": "9. Відписка від подій `InputAction`",
+          "anchor": "section-9-відписка-від-подій-inputaction",
+          "level": 2
+        },
+        {
+          "text": "10. Через інтерфейс `IPlayerActions` (згенерований)",
+          "anchor": "section-10-через-інтерфейс-iplayeractions-згенерований",
+          "level": 2
+        },
+        {
+          "text": "11. `InputAction` без asset'у — для швидкого тесту",
+          "anchor": "section-11-inputaction-без-asset-у-для-швидкого-тесту",
+          "level": 2
+        },
+        {
+          "text": "12. Enum-и",
+          "anchor": "section-12-enum-и",
+          "level": 2
+        },
+        {
+          "text": "13. Що віддає наш `IInputService`",
+          "anchor": "section-13-що-віддає-наш-iinputservice",
+          "level": 2
+        },
+        {
+          "text": "14. Заготовка для твого співставлення (заповни сам)",
+          "anchor": "section-14-заготовка-для-твого-співставлення-заповни-сам",
+          "level": 2
+        },
+        {
+          "text": "Пов'язане",
+          "anchor": "section-пов-язане",
+          "level": 2
+        }
+      ],
+      "matching": "identifier-candidates"
+    },
+    {
+      "document": "Notes/Physics_and_Movement/Kinematics_For_Jump.md",
+      "title": "Рух під гравітацією (кінематика) — конспект для стрибка",
+      "sha256": "8f73845d7e4daf64d5229f0f2b27566519bb54caacacfc6bf13afb158f781a04",
+      "sections": [
+        {
+          "text": "Мінімум — що тримати в голові, по ходу коду",
+          "anchor": "section-мінімум-що-тримати-в-голові-по-ходу-коду",
+          "level": 2
+        },
+        {
+          "text": "Зміст",
+          "anchor": "section-зміст",
+          "level": 2
+        },
+        {
+          "text": "0. Перед початком",
+          "anchor": "section-0-перед-початком",
+          "level": 2
+        },
+        {
+          "text": "Мапа задач",
+          "anchor": "section-мапа-задач",
+          "level": 2
+        },
+        {
+          "text": "1. Швидкість і прискорення — звичайними словами",
+          "anchor": "section-1-швидкість-і-прискорення-звичайними-словами",
+          "level": 2
+        },
+        {
+          "text": "2. Приклад-таблиця: м'яч підкинули вгору зі швидкістю 10 м/с",
+          "anchor": "section-2-приклад-таблиця-м-яч-підкинули-вгору-зі-швидкістю-10-м-с",
+          "level": 2
+        },
+        {
+          "text": "3. Формули",
+          "anchor": "section-3-формули",
+          "level": 2
+        },
+        {
+          "text": "4. Як перевірити формулу: одиниці",
+          "anchor": "section-4-як-перевірити-формулу-одиниці",
+          "level": 2
+        },
+        {
+          "text": "5. Кадри й `dt`: як формули стають кодом",
+          "anchor": "section-5-кадри-й-dt-як-формули-стають-кодом",
+          "level": 2
+        },
+        {
+          "text": "6. Формули в коді",
+          "anchor": "section-6-формули-в-коді",
+          "level": 2
+        },
+        {
+          "text": "7. Чому покадровий код дає трохи меншу висоту, ніж формула",
+          "anchor": "section-7-чому-покадровий-код-дає-трохи-меншу-висоту-ніж-формула",
+          "level": 2
+        },
+        {
+          "text": "8. Покадровий розбір стрибка",
+          "anchor": "section-8-покадровий-розбір-стрибка",
+          "level": 2
+        },
+        {
+          "text": "9. Розбір `PlayerController`",
+          "anchor": "section-9-розбір-playercontroller",
+          "level": 2
+        },
+        {
+          "text": "10. Як перевірити формули в грі",
+          "anchor": "section-10-як-перевірити-формули-в-грі",
+          "level": 2
+        },
+        {
+          "text": "Пов'язане",
+          "anchor": "section-пов-язане",
+          "level": 2
+        }
+      ],
+      "matching": "manual-only",
+      "reason": "Formula matching is deferred; API names do not establish a calculation."
+    },
+    {
+      "document": "Notes/Physics_and_Movement/Movement_Approaches.md",
+      "title": "Рух об'єктів: `transform`, `CharacterController`, `Rigidbody` — довідник за задачами",
+      "sha256": "e7a40cea911884f0f448d405c275b6ae4602402e967536642e95d4c87ea20aba",
+      "sections": [
+        {
+          "text": "Мапа задач",
+          "anchor": "section-мапа-задач",
+          "level": 2
+        },
+        {
+          "text": "1. `transform` — рух без фізики",
+          "anchor": "section-1-transform-рух-без-фізики",
+          "level": 2
+        },
+        {
+          "text": "2. `CharacterController`",
+          "anchor": "section-2-charactercontroller",
+          "level": 2
+        },
+        {
+          "text": "3. `Rigidbody`",
+          "anchor": "section-3-rigidbody",
+          "level": 2
+        },
+        {
+          "text": "4. Порівняння",
+          "anchor": "section-4-порівняння",
+          "level": 2
+        },
+        {
+          "text": "5. Що обирати (best practice)",
+          "anchor": "section-5-що-обирати-best-practice",
+          "level": 2
+        },
+        {
+          "text": "6. Типові пастки",
+          "anchor": "section-6-типові-пастки",
+          "level": 2
+        },
+        {
+          "text": "7. Де це в нашому проєкті",
+          "anchor": "section-7-де-це-в-нашому-проєкті",
+          "level": 2
+        }
+      ],
+      "matching": "identifier-candidates"
+    },
+    {
+      "document": "Notes/Tools/Git_Commands.md",
+      "title": "Git — довідник команд і журнал того, що застосовувалось",
+      "sha256": "289d87cf0e99a128b2fbd58273e97c0715bb3dc187bc87c6bb16307a59c0b578",
+      "sections": [
+        {
+          "text": "0. Як читати команду git",
+          "anchor": "section-0-як-читати-команду-git",
+          "level": 2
+        },
+        {
+          "text": "Мапа задач",
+          "anchor": "section-мапа-задач",
+          "level": 2
+        },
+        {
+          "text": "1. `git status` — що зараз відбувається",
+          "anchor": "section-1-git-status-що-зараз-відбувається",
+          "level": 2
+        },
+        {
+          "text": "2. `git log` і `git reflog` — історія",
+          "anchor": "section-2-git-log-і-git-reflog-історія",
+          "level": 2
+        },
+        {
+          "text": "3. `git diff` — різниця",
+          "anchor": "section-3-git-diff-різниця",
+          "level": 2
+        },
+        {
+          "text": "4. `git show` — показати коміт або файл з іншої гілки",
+          "anchor": "section-4-git-show-показати-коміт-або-файл-з-іншої-гілки",
+          "level": 2
+        },
+        {
+          "text": "5. Гілки: `git switch`, `git branch`",
+          "anchor": "section-5-гілки-git-switch-git-branch",
+          "level": 2
+        },
+        {
+          "text": "6. `git restore` — повернути файли",
+          "anchor": "section-6-git-restore-повернути-файли",
+          "level": 2
+        },
+        {
+          "text": "7. `git add` і `git commit`",
+          "anchor": "section-7-git-add-і-git-commit",
+          "level": 2
+        },
+        {
+          "text": "8. `git push` — відправити на GitHub",
+          "anchor": "section-8-git-push-відправити-на-github",
+          "level": 2
+        },
+        {
+          "text": "9. Новий репозиторій з нуля",
+          "anchor": "section-9-новий-репозиторій-з-нуля",
+          "level": 2
+        },
+        {
+          "text": "10. `git cherry-pick` — перенести один коміт в іншу гілку",
+          "anchor": "section-10-git-cherry-pick-перенести-один-коміт-в-іншу-гілку",
+          "level": 2
+        },
+        {
+          "text": "11. `git commit --amend` + `git push --force-with-lease` — виправити останній коміт",
+          "anchor": "section-11-git-commit---amend-git-push---force-with-lease-виправити-останній-коміт",
+          "level": 2
+        },
+        {
+          "text": "13. `git reset --soft HEAD~1` — скасувати останній коміт, зміни лишити",
+          "anchor": "section-13-git-reset---soft-head-1-скасувати-останній-коміт-зміни-лишити",
+          "level": 2
+        },
+        {
+          "text": "14. Репозиторій усередині репозиторію: випадковий submodule",
+          "anchor": "section-14-репозиторій-усередині-репозиторію-випадковий-submodule",
+          "level": 2
+        },
+        {
+          "text": "15. `.git/info/exclude` — локальний «не помічати»",
+          "anchor": "section-15-git-info-exclude-локальний-не-помічати",
+          "level": 2
+        },
+        {
+          "text": "16. `git fetch --prune` і помилка `cannot lock ref`",
+          "anchor": "section-16-git-fetch---prune-і-помилка-cannot-lock-ref",
+          "level": 2
+        },
+        {
+          "text": "12. Переїзд файлу окремим комітом від правок у ньому: `git update-index --cacheinfo`",
+          "anchor": "section-12-переїзд-файлу-окремим-комітом-від-правок-у-ньому-git-update-index---cacheinfo",
+          "level": 2
+        },
+        {
+          "text": "Журнал: що застосовувалось у цьому репозиторії",
+          "anchor": "section-журнал-що-застосовувалось-у-цьому-репозиторії",
+          "level": 2
+        }
+      ],
+      "matching": "manual-only",
+      "reason": "Git operations are outside C# matching."
+    },
+    {
+      "document": "Notes/Unity_Basics/Coroutines_and_Scene_Loading.md",
+      "title": "Корутини та асинхронне завантаження сцен",
+      "sha256": "aeef0afcfe854b428f29afc13929e0ba278f2856beab11cefc26ce365772253d",
+      "sections": [
+        {
+          "text": "`SceneManager` і `Scene`",
+          "anchor": "section-scenemanager-і-scene",
+          "level": 2
+        },
+        {
+          "text": "`SceneManager.LoadSceneAsync` і `AsyncOperation`",
+          "anchor": "section-scenemanager-loadsceneasync-і-asyncoperation",
+          "level": 2
+        },
+        {
+          "text": "Корутина, яка чекає завершення",
+          "anchor": "section-корутина-яка-чекає-завершення",
+          "level": 2
+        },
+        {
+          "text": "Чому потрібен `ICoroutineRunner`",
+          "anchor": "section-чому-потрібен-icoroutinerunner",
+          "level": 2
+        },
+        {
+          "text": "Підсумок: бібліотечні типи тут",
+          "anchor": "section-підсумок-бібліотечні-типи-тут",
+          "level": 2
+        },
+        {
+          "text": "Пов'язане",
+          "anchor": "section-пов-язане",
+          "level": 2
+        }
+      ],
+      "matching": "identifier-candidates"
+    },
+    {
+      "document": "Notes/Unity_Basics/Debug_Logging_and_Reflection.md",
+      "title": "`Debug.Log`, string interpolation, `GetType().Name`, стек-трейси",
+      "sha256": "bca8d4f632cf78e1729221b22160b7cdceeba4933b1ee8e90725b65dd801c2c4",
+      "sections": [
+        {
+          "text": "`Debug.Log`",
+          "anchor": "section-debug-log",
+          "level": 2
+        },
+        {
+          "text": "String interpolation (`$\"...\"`)",
+          "anchor": "section-string-interpolation",
+          "level": 2
+        },
+        {
+          "text": "`GetType()` і `Type.Name`",
+          "anchor": "section-gettype-і-type-name",
+          "level": 2
+        },
+        {
+          "text": "Читання стек-трейсу в Console",
+          "anchor": "section-читання-стек-трейсу-в-console",
+          "level": 2
+        },
+        {
+          "text": "Підсумок: типи тут",
+          "anchor": "section-підсумок-типи-тут",
+          "level": 2
+        },
+        {
+          "text": "Пов'язане",
+          "anchor": "section-пов-язане",
+          "level": 2
+        }
+      ],
+      "matching": "identifier-candidates"
+    },
+    {
+      "document": "Notes/Unity_Basics/DontDestroyOnLoad.md",
+      "title": "`DontDestroyOnLoad` і межі сцен",
+      "sha256": "2b1a139c4cf0746bb478f32e961e605cd4c08140f400c64bee1c07054dc14f83",
+      "sections": [
+        {
+          "text": "Навіщо",
+          "anchor": "section-навіщо",
+          "level": 2
+        },
+        {
+          "text": "Пастка: позначається GameObject і його ДІТИ, не сестринські об'єкти",
+          "anchor": "section-пастка-позначається-gameobject-і-його-діти-не-сестринські-об-єкти",
+          "level": 2
+        },
+        {
+          "text": "Правило на майбутнє",
+          "anchor": "section-правило-на-майбутнє",
+          "level": 2
+        },
+        {
+          "text": "Підсумок: бібліотечні типи тут",
+          "anchor": "section-підсумок-бібліотечні-типи-тут",
+          "level": 2
+        },
+        {
+          "text": "Пов'язане",
+          "anchor": "section-пов-язане",
+          "level": 2
+        }
+      ],
+      "matching": "identifier-candidates"
+    },
+    {
+      "document": "Notes/Unity_Basics/Resources_Load_and_Instantiate.md",
+      "title": "`Resources.Load` і `Object.Instantiate`",
+      "sha256": "9f33e5a89cfac2a674b688900646c88ac104013fdc81d76b8a220d67ff6d5ac9",
+      "sections": [
+        {
+          "text": "Два окремі кроки, не один виклик",
+          "anchor": "section-два-окремі-кроки-не-один-виклик",
+          "level": 2
+        },
+        {
+          "text": "Разом",
+          "anchor": "section-разом",
+          "level": 2
+        },
+        {
+          "text": "Підсумок: типи `UnityEngine`, які тут з'явились",
+          "anchor": "section-підсумок-типи-unityengine-які-тут-з-явились",
+          "level": 2
+        },
+        {
+          "text": "Пов'язане",
+          "anchor": "section-пов-язане",
+          "level": 2
+        }
+      ],
+      "matching": "identifier-candidates"
+    }
+  ]
+}
