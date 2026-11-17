@@ -1,0 +1,84 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>petpet/Notes/Unity_Basics/Coroutines_and_Scene_Loading.md</title><style>
+body{margin:0;background:#101923;color:#e1eaf2;font:16px/1.7 system-ui}.note-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;max-width:1800px;margin:auto;padding:24px}main{min-width:0}main p{max-width:105ch}main p,li,td,th{overflow-wrap:anywhere}.note-toc{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;padding-right:12px;font-size:14px}.note-toc ul{padding-left:20px}.note-toc li{margin:8px 0}a{color:#8edaff}h2,h3{scroll-margin-top:20px}h2{border-top:1px solid #375168;padding-top:24px}code{color:#64d6c4;font-family:Consolas,monospace}pre{padding:16px;background:#172534;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px;font-size:14px;line-height:1.6}pre code{color:#e1eaf2;white-space:inherit;overflow-wrap:inherit}.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #375168;padding:8px}blockquote{border-left:3px solid #d39df3;padding-left:16px}small{color:#acc0d0}@media(max-width:900px){.note-layout{display:block;padding:16px}.note-toc{position:static;max-height:35vh;margin-bottom:24px}pre{font-size:13px}}</style><div class="note-layout"><nav class="note-toc" aria-label="Зміст конспекту"><details open><summary>Зміст конспекту</summary><ul><li><a href="#section-scenemanager-і-scene"><code>SceneManager</code> і <code>Scene</code></a></li><li><a href="#section-scenemanager-loadsceneasync-і-asyncoperation"><code>SceneManager.LoadSceneAsync</code> і <code>AsyncOperation</code></a></li><li><a href="#section-корутина-яка-чекає-завершення">Корутина, яка чекає завершення</a></li><li><a href="#section-чому-потрібен-icoroutinerunner">Чому потрібен <code>ICoroutineRunner</code></a></li><li><a href="#section-підсумок-бібліотечні-типи-тут">Підсумок: бібліотечні типи тут</a></li><li><a href="#section-пов-язане">Пов&#x27;язане</a></li></ul></details></nav><main>
+<a href="../index.html">← До карти проєкту</a><p><small>HTML-копія збереженого Markdown. Оригінал: petpet/Notes/Unity_Basics/Coroutines_and_Scene_Loading.md</small></p><h1 id="section-корутини-та-асинхронне-завантаження-сцен">Корутини та асинхронне завантаження сцен</h1>
+<p>Уперше трапилось: урок 01, <code>SceneLoader.cs</code> — пояснення всіх Unity-викликів, з якими
+студент раніше не працював.</p>
+<h2 id="section-scenemanager-і-scene"><code>SceneManager</code> і <code>Scene</code></h2>
+<p><code>UnityEngine.SceneManagement.SceneManager</code> — статичний клас, точка входу до всього, що
+стосується сцен. Не створюється (<code>new SceneManager()</code> так не роблять), методи викликаються
+напряму: <code>SceneManager.LoadSceneAsync(...)</code>, <code>SceneManager.GetActiveScene()</code>.</p>
+<p><code>SceneManager.GetActiveScene().name</code> — <code>Scene</code> — легкий &quot;дескриптор&quot; завантаженої й
+показаної гравцю сцени (Unity дозволяє мати кілька завантажених сцен одночасно, але
+рівно одна з них — активна); <code>.name</code> — її ім&#x27;я (те саме, що в файлі <code>.unity</code>).</p>
+<h2 id="section-scenemanager-loadsceneasync-і-asyncoperation"><code>SceneManager.LoadSceneAsync</code> і <code>AsyncOperation</code></h2>
+<p><code>SceneManager.LoadScene(name)</code> (без <code>Async</code>) блокує весь потік, доки сцена не
+завантажиться — гра &quot;зависає&quot; на кадр і більше. <code>LoadSceneAsync(name)</code> натомість
+завантажує сцену <strong>у фоні</strong>, кадр за кадром, і одразу повертає керування далі по коду, а
+не блокує.</p>
+<p>Повертає об&#x27;єкт <code>AsyncOperation</code> — &quot;квиток&quot; на асинхронну операцію Unity (той самий тип
+використовується не тільки для сцен, а й, наприклад, для Addressables чи
+<code>UnityWebRequest</code>). У нього є властивість <code>isDone</code> (<code>bool</code>) — <code>true</code>, коли операція
+фактично завершилась.</p>
+<h2 id="section-корутина-яка-чекає-завершення">Корутина, яка чекає завершення</h2>
+<pre><code>private IEnumerator LoadScene(string sceneName, Action onLoaded)
+{
+    AsyncOperation sceneLoadOperation = SceneManager.LoadSceneAsync(sceneName);
+    while (!sceneLoadOperation.isDone)
+    {
+        yield return null;
+    }
+    onLoaded?.Invoke();
+}</code></pre>
+<p><code>IEnumerator</code> — стандартний .NET-інтерфейс для ітераторів, але Unity використовує його
+по-особливому для корутин через <code>MonoBehaviour.StartCoroutine</code> (звідси й
+<code>ICoroutineRunner</code> у проєкті — див. <code>PATTERNS.md</code>, DIP-приклад уроку 01).</p>
+<p><code>yield return null</code> — не &quot;поверни null&quot; у звичайному сенсі, а команда Unity: **&quot;призупини
+виконання цього методу тут, віддай керування далі, і продовж з цього самого місця на
+наступному кадрі&quot;**. Тому <code>while (!sceneLoadOperation.isDone) yield return null;</code>
+перевіряє <code>isDone</code> рівно раз на кадр, не блокуючи гру, доки сцена не довантажиться.</p>
+<h2 id="section-чому-потрібен-icoroutinerunner">Чому потрібен <code>ICoroutineRunner</code></h2>
+<p><code>SceneLoader</code> — чистий C#-клас (не <code>MonoBehaviour</code>), а корутини Unity вміє запускати
+тільки <code>MonoBehaviour</code>. Тому <code>SceneLoader</code> просить про це через абстракцію
+(<code>ICoroutineRunner</code>), а не стає сам <code>MonoBehaviour</code> і не шукає когось напряму. Детальніше
+— <code>Delegates_Events_and_Subscriptions.md</code> (../CSharp/Delegates_Events_and_Subscriptions.md) (як
+передається колбек <code>onLoaded</code>, викликаний саме тут, у кінці корутини) і
+<code>PATTERNS.md</code> (DIP).</p>
+<h2 id="section-підсумок-бібліотечні-типи-тут">Підсумок: бібліотечні типи тут</h2>
+<h3 id="section-scenemanager-namespace-unityengine-scenemanagement-статичний-клас"><code>SceneManager</code> (namespace <code>UnityEngine.SceneManagement</code>, статичний клас)</h3>
+<ul>
+<li><code>LoadSceneAsync(string sceneName)</code> → <code>AsyncOperation</code> — асинхронне завантаження</li>
+</ul>
+<p>  сцени за іменем.</p>
+<ul>
+<li><code>LoadScene(string sceneName)</code> → <code>void</code> — синхронний, блокуючий варіант (для</li>
+</ul>
+<p>  контрасту, у проєкті не використаний).</p>
+<ul>
+<li><code>GetActiveScene()</code> → <code>Scene</code> — поточна активна сцена.</li>
+</ul>
+<h3 id="section-scene-namespace-unityengine-scenemanagement-struct"><code>Scene</code> (namespace <code>UnityEngine.SceneManagement</code>, struct)</h3>
+<ul>
+<li><code>.name</code> → <code>string</code> — ім&#x27;я сцени (те саме, що назва файлу <code>.unity</code>).</li>
+</ul>
+<h3 id="section-asyncoperation-namespace-unityengine"><code>AsyncOperation</code> (namespace <code>UnityEngine</code>)</h3>
+<ul>
+<li><code>.isDone</code> → <code>bool</code> — чи операція вже завершилась. Той самий тип повертають й</li>
+</ul>
+<p>  інші асинхронні Unity-операції (Addressables, <code>UnityWebRequest</code>), не лише сцени.</p>
+<h3 id="section-ienumerator-namespace-system-collections"><code>IEnumerator</code> (namespace <code>System.Collections</code>)</h3>
+<p>Стандартний .NET-інтерфейс ітератора, який Unity використовує спеціально для
+корутин через <code>MonoBehaviour.StartCoroutine(IEnumerator routine)</code>. <code>yield return null</code>
+— команда &quot;призупинись до наступного кадру&quot;, не звичайне значення <code>null</code>.</p>
+<h3 id="section-action-namespace-system"><code>Action</code> (namespace <code>System</code>)</h3>
+<p><code>onLoaded</code> — колбек без аргументів, викликаний після завершення завантаження;
+детальніше в <code>Delegates_Events_and_Subscriptions.md</code> (../CSharp/Delegates_Events_and_Subscriptions.md).</p>
+<h2 id="section-пов-язане">Пов&#x27;язане</h2>
+<ul>
+<li><code>Delegates_Events_and_Subscriptions.md</code> (../CSharp/Delegates_Events_and_Subscriptions.md) —</li>
+</ul>
+<p>  <code>onLoaded</code>, який викликається тут після завершення завантаження.</p>
+<ul>
+<li><code>DontDestroyOnLoad.md</code> (DontDestroyOnLoad.md) — що стається з об&#x27;єктами сцени під час</li>
+</ul>
+<p>  цього завантаження.</p></main></div></html>

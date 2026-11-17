@@ -1,0 +1,194 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notes/CSharp/Generics.md</title><style>
+body{margin:0;background:#101923;color:#e1eaf2;font:16px/1.7 system-ui}.note-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;max-width:1800px;margin:auto;padding:24px}main{min-width:0}main p{max-width:105ch}main p,li,td,th{overflow-wrap:anywhere}.note-toc{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;padding-right:12px;font-size:14px}.note-toc ul{padding-left:20px}.note-toc li{margin:8px 0}a{color:#8edaff}h2,h3{scroll-margin-top:20px}h2{border-top:1px solid #375168;padding-top:24px}code{color:#64d6c4;font-family:Consolas,monospace}pre{padding:16px;background:#172534;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px;font-size:14px;line-height:1.6}pre code{color:#e1eaf2;white-space:inherit;overflow-wrap:inherit}.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #375168;padding:8px}blockquote{border-left:3px solid #d39df3;padding-left:16px}small{color:#acc0d0}@media(max-width:900px){.note-layout{display:block;padding:16px}.note-toc{position:static;max-height:35vh;margin-bottom:24px}pre{font-size:13px}}</style><div class="note-layout"><nav class="note-toc" aria-label="Зміст конспекту"><details open><summary>Зміст конспекту</summary><ul><li><a href="#section-що-це-і-навіщо">Що це і навіщо</a></li><li><a href="#section-мінімальний-ізольований-приклад">Мінімальний ізольований приклад</a></li><li><a href="#section-реальний-приклад-із-проєкту-gamestatemachine-enter-tstate">Реальний приклад із проєкту — <code>GameStateMachine.Enter&lt;TState&gt;()</code></a></li><li><a href="#section-dictionary-type-iexitablestate-generic-колекція"><code>Dictionary&lt;Type, IExitableState&gt;</code> — generic-колекція</a></li><li><a href="#section-помилка-яка-траплялась-один-where-на-кілька-типових-параметрів">Помилка, яка траплялась: один <code>where</code> на кілька типових параметрів</a></li><li><a href="#section-where-t-class-проти-where-t-конкретнийклас"><code>where T : class</code> проти <code>where T : КонкретнийКлас</code></a></li><li><a href="#section-обмеження-одного-типового-параметра-іншим-where-t2-t1">Обмеження одного типового параметра іншим (<code>where T2 : T1</code>)</a></li><li><a href="#section-скільки-типових-параметрів-можна-варто-мати">Скільки типових параметрів можна/варто мати</a></li><li><a href="#section-підсумок-бібліотечні-типи-що-тут-з-явились">Підсумок: бібліотечні типи, що тут з&#x27;явились</a></li><li><a href="#section-пов-язане">Пов&#x27;язане</a></li></ul></details></nav><main>
+<a href="../index.html">← До карти проєкту</a><p><small>HTML-копія збереженого Markdown. Оригінал: Notes/CSharp/Generics.md</small></p><h1 id="section-generics-узагальнені-типи-й-методи">Generics (узагальнені типи й методи)</h1>
+<p>Уперше трапилось: урок 01, спершу на ізольованих прикладах (<code>Box&lt;T&gt;</code>,
+<code>Pair&lt;TFirst, TSecond&gt;</code>, <code>ModeSwitcher</code>), потім закріплено на реальному коді —
+<code>GameStateMachine.Enter&lt;TState&gt;()</code>.</p>
+<h2 id="section-що-це-і-навіщо">Що це і навіщо</h2>
+<p>Generic — клас або метод, який параметризований типом: замість того, щоб писати окрему
+версію для <code>int</code>, окрему для <code>string</code>, окрему для кожного власного класу, пишеш один раз
+із &quot;заповнювачем типу&quot; (<code>T</code>, <code>TState</code>, будь-яке ім&#x27;я), а конкретний тип підставляється при
+використанні.</p>
+<p>Без generics довелось би або дублювати код під кожен тип, або працювати через <code>object</code>
+(втрачаючи типізацію — компілятор більше не перевіряє, що саме там лежить, і потрібні
+ручні каст-и всюди).</p>
+<h2 id="section-мінімальний-ізольований-приклад">Мінімальний ізольований приклад</h2>
+<pre><code>public class Box&lt;T&gt;
+{
+    private T _value;
+    public void Put(T value) =&gt; _value = value;
+    public T Take() =&gt; _value;
+}</code></pre>
+<p><code>Box&lt;int&gt;</code> зберігає <code>int</code>, <code>Box&lt;string&gt;</code> — <code>string</code>, той самий код класу обслуговує обидва
+випадки. Компілятор на етапі компіляції знає точний тип <code>T</code> для кожного використання —
+жодних кастів не треба.</p>
+<h2 id="section-реальний-приклад-із-проєкту-gamestatemachine-enter-tstate">Реальний приклад із проєкту — <code>GameStateMachine.Enter&lt;TState&gt;()</code></h2>
+<pre><code>public void Enter&lt;TState&gt;() where TState : class, IState
+{
+    _currentState?.Exit();
+    TState newState = _states[typeof(TState)] as TState;
+    _currentState = newState;
+    newState?.Enter();
+}</code></pre>
+<p>Виклик: <code>stateMachine.Enter&lt;BootstrapState&gt;()</code>. <code>TState</code> — тут <code>BootstrapState</code>, підставлено
+явно в кутових дужках при виклику (compile-time, без рефлексії &quot;на льоту&quot;).</p>
+<h3 id="section-generic-обмеження-where">Generic-обмеження (<code>where</code>)</h3>
+<p><code>where TState : class, IState</code> — це обіцянка компілятору: &quot;яким би конкретним типом не
+підставили <code>TState</code>, він точно клас (<code>class</code>) і точно реалізує <code>IState</code>&quot;. Без цього рядка
+рядок <code>newState?.Enter()</code> не скомпілювався б — компілятор не знав би, що в <code>TState</code> взагалі
+є метод <code>Enter()</code>.</p>
+<h3 id="section-downcast-усередині-generic-методу">Downcast усередині generic-методу</h3>
+<p><code>_states[typeof(TState)] as TState</code> — значення словника типізоване як <code>IExitableState</code>
+(загальніший тип), а <code>as TState</code> звужує (downcast) до конкретнішого. Детальніше про сам
+<code>as</code>-оператор і чому не прямий <code>(TState)</code>-каст — див. розбір цього рядка в чаті уроку 01
+(звужений тип, <code>?.Invoke()</code>-подібна оборонна логіка через <code>null</code>).</p>
+<h3 id="section-другий-приклад-enter-tstate-tpayload">Другий приклад — <code>Enter&lt;TState, TPayload&gt;</code></h3>
+<pre><code>public void Enter&lt;TState, TPayload&gt;(TPayload payload) where TState : class, IPayloadedState&lt;TPayload&gt;
+{
+    ...
+    newState?.Enter(payload);
+}</code></pre>
+<p>Два типові параметри одночасно (<code>TState</code>, <code>TPayload</code>), кожен зі своїм роллю в обмеженні:
+<code>TState</code> має реалізовувати <code>IPayloadedState&lt;TPayload&gt;</code> — тобто мати <code>Enter(TPayload)</code>
+саме з тим самим <code>TPayload</code>, який передається викликом. Приклад виклику:
+<code>Enter&lt;LoadLevelState, string&gt;(sceneName)</code>.</p>
+<h2 id="section-dictionary-type-iexitablestate-generic-колекція"><code>Dictionary&lt;Type, IExitableState&gt;</code> — generic-колекція</h2>
+<p><code>Dictionary&lt;TKey, TValue&gt;</code> — сам generic-клас з двох типових параметрів. У проєкті —
+<code>Dictionary&lt;Type, IExitableState&gt;</code>: ключ — <code>System.Type</code> (через <code>typeof(BootstrapState)</code>
+тощо), значення — спільний інтерфейс усіх станів. Один клас <code>Dictionary&lt;,&gt;</code> обслуговує
+будь-яку комбінацію ключ/значення без окремого коду для кожної.</p>
+<h2 id="section-помилка-яка-траплялась-один-where-на-кілька-типових-параметрів">Помилка, яка траплялась: один <code>where</code> на кілька типових параметрів</h2>
+<p>На ізольованому прикладі <code>Pair&lt;TFirst, TSecond&gt;</code> була спроба написати одну конструкцію
+на обидва параметри:</p>
+<pre><code>// НЕПРАВИЛЬНО:
+public class Pair&lt;TFirst, TSecond&gt; where TFirst : class, TSecond : IState</code></pre>
+<p>Це не компілюється так, як здається — кома всередині одного <code>where</code> додає **ще одну
+вимогу до того самого параметра** (<code>TFirst</code>), а не перемикає на <code>TSecond</code>. Правильно —
+окремий <code>where</code>-рядок для кожного типового параметра:</p>
+<pre><code>public class Pair&lt;TFirst, TSecond&gt;
+    where TFirst : class
+    where TSecond : IState
+{
+    ...
+}</code></pre>
+<h2 id="section-where-t-class-проти-where-t-конкретнийклас"><code>where T : class</code> проти <code>where T : КонкретнийКлас</code></h2>
+<p>Це дві різні речі, які легко сплутати:</p>
+<ul>
+<li><code>where T : class</code> — обмеження &quot;<strong>reference-тип</strong>&quot; (не структура/<code>int</code>/<code>enum</code> тощо), саме</li>
+</ul>
+<p>  так і використано в проєкті (<code>where TState : class, IState</code>). Це не успадкування від
+  якогось класу <code>class</code> — слово тут ключове, не назва типу.</p>
+<ul>
+<li><code>where T : КонкретнийКлас</code> (наприклад, <code>where T : MonoBehaviour</code>) — реальне обмеження на</li>
+</ul>
+<p>  успадкування: <code>T</code> має бути цим класом або його нащадком, і тоді на <code>T</code> доступні методи
+  саме цього класу.</p>
+<h2 id="section-обмеження-одного-типового-параметра-іншим-where-t2-t1">Обмеження одного типового параметра іншим (<code>where T2 : T1</code>)</h2>
+<p>Окремий випадок <code>where</code>, не показаний вище: обмеженням може бути не лише
+конкретний клас/інтерфейс чи <code>class</code>/<code>struct</code>, а **інший типовий параметр того
+самого методу**. Задача, де це трапляється: реєстратор сервісів, який приймає і
+&quot;під яким інтерфейсом шукати&quot; (<code>TIService</code>), і &quot;який клас реально створювати&quot;
+(<code>TService</code>) — і ці два типи повинні бути узгоджені між собою, інакше готовий
+об&#x27;єкт не вдасться привести до заявленого інтерфейсу.</p>
+<pre><code>public interface IService { }
+public interface IAssetProvider : IService { }
+public interface IInputService : IService { }
+public class AssetProvider : IAssetProvider { }
+public class InputService : IInputService { }
+
+static void RegisterService&lt;TIService, TService&gt;()
+    where TIService : class, IService
+    where TService : class, TIService // &lt;-- обмеження іншим типовим параметром
+{
+    Console.WriteLine($&quot;registering {typeof(TIService).Name} &lt;- {typeof(TService).Name}&quot;);
+}
+
+RegisterService&lt;IAssetProvider, AssetProvider&gt;(); // ОК, AssetProvider реалізує IAssetProvider
+RegisterService&lt;IInputService, AssetProvider&gt;();  // навмисно неправильна пара</code></pre>
+<pre><code>registering IAssetProvider &lt;- AssetProvider
+error CS0311: The type &#x27;AssetProvider&#x27; cannot be used as type parameter &#x27;TService&#x27; in the generic type or method &#x27;...RegisterService&lt;TIService, TService&gt;()&#x27;.
+There is no implicit reference conversion from &#x27;AssetProvider&#x27; to &#x27;IInputService&#x27;.</code></pre>
+<p><code>where TService : class, TIService</code> — на місці, де зазвичай стоїть конкретний
+інтерфейс (як <code>where TState : IState</code> вище), підставлено інший типовий параметр
+цього ж методу. Компілятор читає це як &quot;яким би типом не підставили <code>TService</code>,
+він має бути reference-конвертований саме в той тип, який підставили в
+<code>TIService</code> цього ж виклику&quot; — і перевіряє це **на кожному виклику окремо, під
+час компіляції**. Неправильна пара (<code>RegisterService&lt;IInputService, AssetProvider&gt;()</code>, де <code>AssetProvider</code> не реалізує <code>IInputService</code>) не
+компілюється взагалі — не падає з <code>InvalidCastException</code> десь у рантаймі після
+<code>(TIService)</code>-каста всередині методу.</p>
+<p>Реальне застосування — <code>AllServices.RegisterService&lt;TIService, TService&gt;()</code> у
+проєкті: <code>TService</code> там обмежений просто <code>where TService : class, IService</code>
+(жодного зв&#x27;язку з <code>TIService</code>), тому виклик на кшталт
+<code>RegisterService&lt;IInputService, AssetProvider&gt;()</code> зараз компілюється й падає
+лише в рантаймі, всередині <code>ServicesResolver.ResolveServiceWithTypes</code>, на
+рядку <code>(TIService)serviceInstant</code>. Заміна на <code>where TService : class, TIService</code> перенесла б цю перевірку на етап компіляції.</p>
+<h2 id="section-скільки-типових-параметрів-можна-варто-мати">Скільки типових параметрів можна/варто мати</h2>
+<p>Технічно — дуже багато (CLR дозволяє тисячі на метод/клас, обмеження рівня
+метаданих збірки, ніколи на практиці в це не впираєшся). Але кількість, яку
+<strong>варто</strong> використовувати — визначається не бажанням, а тим, скільки в конкретному
+методі/класі є <strong>справді незалежних</strong> типів, які вирішує викликач.</p>
+<p><strong>1 параметр</strong> — коли всі місця, де використовується тип, повинні бути <strong>тим самим</strong>
+типом:</p>
+<pre><code>public static T Max&lt;T&gt;(T a, T b) where T : IComparable&lt;T&gt;
+{
+    return a.CompareTo(b) &gt; 0 ? a : b;
+}
+// Max(3, 7) — обидва аргументи мають бути одним і тим самим T</code></pre>
+<p><strong>2 параметри</strong> — коли є дві незалежні &quot;невідомі&quot; (як <code>Enter&lt;TState, TPayload&gt;</code> вище:
+який стан і яким типом даних його нагодувати — одне з одним ніяк не пов&#x27;язане).</p>
+<p><strong>3 параметри</strong> — коли з&#x27;являється ще одна незалежна вісь, наприклад результат
+комбінування двох різних типів:</p>
+<pre><code>public static TResult Combine&lt;TA, TB, TResult&gt;(TA a, TB b, Func&lt;TA, TB, TResult&gt; combiner)
+{
+    return combiner(a, b);
+}
+// Combine(3, 4, (x, y) =&gt; x + y) — TA=int, TB=int, TResult=int, усі три виводяться самі</code></pre>
+<p><strong>4+ параметри — технічно працює, але вже сигнал зупинитись:</strong></p>
+<pre><code>public class Quad&lt;T1, T2, T3, T4&gt;
+{
+    public T1 A; public T2 B; public T3 C; public T4 D;
+}
+// виклик: SomeMethod&lt;int, string, bool, float&gt;(1, &quot;x&quot;, true, 2.5f) — уже важко читати</code></pre>
+<p>На цьому етапі правильніший хід — згрупувати частину типів у звичайний
+клас/<code>struct</code>/tuple (так само, як два гіпотетичних payload&#x27;и <code>Enter</code>-у стали б одним
+класом-контейнером замість <code>TPayload1, TPayload2</code>), а не множити типові параметри
+далі. .NET-родина <code>Action</code>/<code>Func</code> доходить до 16 — і навіть це вважається крайнім,
+рідко реально використовуваним випадком (див.
+<code>Delegates_Events_and_Subscriptions.md</code> (Delegates_Events_and_Subscriptions.md) §2).</p>
+<h2 id="section-підсумок-бібліотечні-типи-що-тут-з-явились">Підсумок: бібліотечні типи, що тут з&#x27;явились</h2>
+<p>Сам файл — про мовну фічу C# (generics), не про конкретну бібліотеку, але кілька
+реальних <code>.NET</code>-типів засвічені принагідно:</p>
+<h3 id="section-dictionary-tkey-tvalue-namespace-system-collections-generic"><code>Dictionary&lt;TKey, TValue&gt;</code> (namespace <code>System.Collections.Generic</code>)</h3>
+<p>generic-колекція &quot;ключ → значення&quot;. У проєкті — <code>Dictionary&lt;Type, IExitableState&gt;</code>:</p>
+<ul>
+<li><code>TKey</code> = <code>Type</code> (ключ — сам тип стану, через <code>typeof(BootstrapState)</code> тощо).</li>
+<li><code>TValue</code> = <code>IExitableState</code> (значення — спільний інтерфейс усіх станів).</li>
+<li>Індексатор <code>dictionary[key]</code> → <code>TValue</code> — саме так стан дістається в</li>
+</ul>
+<p>  <code>GameStateMachine.Enter&lt;TState&gt;()</code> (<code>_states[typeof(TState)]</code>).</p>
+<h3 id="section-icomparable-t-namespace-system"><code>IComparable&lt;T&gt;</code> (namespace <code>System</code>)</h3>
+<p>Інтерфейс-контракт &quot;уміє порівнювати себе з іншим об&#x27;єктом того самого типу&quot;.</p>
+<ul>
+<li>Метод: <code>int CompareTo(T other)</code> — аргумент <code>other</code> того самого типу <code>T</code>, повертає</li>
+</ul>
+<p>  <code>int</code> (<code>&lt; 0</code> — менше, <code>0</code> — рівне, <code>&gt; 0</code> — більше). Саме цей метод дозволяє
+  <code>Max&lt;T&gt;(T a, T b) where T : IComparable&lt;T&gt;</code> викликати <code>a.CompareTo(b)</code>.</p>
+<h3 id="section-func-ta-tb-tresult-namespace-system"><code>Func&lt;TA, TB, TResult&gt;</code> (namespace <code>System</code>)</h3>
+<p>generic-делегат із двох аргументів. У прикладі <code>Combine&lt;TA, TB, TResult&gt;</code> —
+<code>combiner</code> типу <code>Func&lt;TA, TB, TResult&gt;</code> приймає <code>TA a</code> й <code>TB b</code>, повертає <code>TResult</code>.
+Детальніше про всю родину <code>Action</code>/<code>Func</code> —
+<code>Delegates_Events_and_Subscriptions.md</code> (Delegates_Events_and_Subscriptions.md).</p>
+<h2 id="section-пов-язане">Пов&#x27;язане</h2>
+<ul>
+<li><code>Interfaces.md</code> (Interfaces.md) — навіщо взагалі інтерфейси, база перед</li>
+</ul>
+<p>  generic-обмеженнями на кшталт <code>where TState : IState</code>.</p>
+<ul>
+<li><code>Downcasting_and_as.md</code> (Downcasting_and_as.md) — детальніше про <code>as TState</code> у прикладі</li>
+</ul>
+<p>  вище.</p>
+<ul>
+<li><code>Delegates_Events_and_Subscriptions.md</code> (Delegates_Events_and_Subscriptions.md) —</li>
+</ul>
+<p>  інший спосіб параметризувати поведінку (через переданий метод, а не через тип).</p></main></div></html>

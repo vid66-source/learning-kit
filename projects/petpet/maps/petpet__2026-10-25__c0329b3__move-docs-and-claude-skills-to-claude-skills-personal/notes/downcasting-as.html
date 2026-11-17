@@ -1,0 +1,78 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>petpet/Notes/CSharp/Downcasting_and_as.md</title><style>
+body{margin:0;background:#101923;color:#e1eaf2;font:16px/1.7 system-ui}.note-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;max-width:1800px;margin:auto;padding:24px}main{min-width:0}main p{max-width:105ch}main p,li,td,th{overflow-wrap:anywhere}.note-toc{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;padding-right:12px;font-size:14px}.note-toc ul{padding-left:20px}.note-toc li{margin:8px 0}a{color:#8edaff}h2,h3{scroll-margin-top:20px}h2{border-top:1px solid #375168;padding-top:24px}code{color:#64d6c4;font-family:Consolas,monospace}pre{padding:16px;background:#172534;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px;font-size:14px;line-height:1.6}pre code{color:#e1eaf2;white-space:inherit;overflow-wrap:inherit}.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #375168;padding:8px}blockquote{border-left:3px solid #d39df3;padding-left:16px}small{color:#acc0d0}@media(max-width:900px){.note-layout{display:block;padding:16px}.note-toc{position:static;max-height:35vh;margin-bottom:24px}pre{font-size:13px}}</style><div class="note-layout"><nav class="note-toc" aria-label="Зміст конспекту"><details open><summary>Зміст конспекту</summary><ul><li><a href="#section-термінологія">Термінологія</a></li><li><a href="#section-ізольований-приклад-modeswitcher-idlemode">Ізольований приклад — <code>ModeSwitcher</code>/<code>IdleMode</code></a></li><li><a href="#section-реальний-код-gamestatemachine-cs">Реальний код — <code>GameStateMachine.cs</code></a></li><li><a href="#section-чому-as-а-не-tstate">Чому <code>as</code>, а не <code>(TState)</code></a></li><li><a href="#section-підсумок-бібліотечні-типи-тут">Підсумок: бібліотечні типи тут</a></li><li><a href="#section-пов-язане">Пов&#x27;язане</a></li></ul></details></nav><main>
+<a href="../index.html">← До карти проєкту</a><p><small>HTML-копія збереженого Markdown. Оригінал: petpet/Notes/CSharp/Downcasting_and_as.md</small></p><h1 id="section-downcast-і-оператор-as">Downcast і оператор <code>as</code></h1>
+<p>Уперше трапилось: ізольований приклад <code>ModeSwitcher</code>/<code>IdleMode</code> (перемикання активного
+&quot;режиму&quot; через каст), закріплено на реальному коді — рядок
+<code>TState newState = _states[typeof(TState)] as TState;</code> у <code>GameStateMachine</code>.</p>
+<h2 id="section-термінологія">Термінологія</h2>
+<ul>
+<li><strong>Upcast</strong> (розширення) — привести змінну до <strong>загальнішого</strong> типу (від нащадка до</li>
+</ul>
+<p>  предка). Завжди безпечно, компілятор дозволяє неявно: <code>IState s = new BootstrapState();</code></p>
+<ul>
+<li><strong>Downcast</strong> (звуження) — привести змінну до <strong>конкретнішого</strong> типу (від предка до</li>
+</ul>
+<p>  нащадка). Потенційно небезпечно — компілятор не може на 100% гарантувати заздалегідь,
+  що об&#x27;єкт справді має той конкретніший тип, тому потрібна явна вказівка й рантайм-
+  перевірка.</p>
+<h2 id="section-ізольований-приклад-modeswitcher-idlemode">Ізольований приклад — <code>ModeSwitcher</code>/<code>IdleMode</code></h2>
+<p>Форма, яку варто впізнавати:</p>
+<pre><code>IMode _activeMode;
+
+void SwitchTo&lt;TMode&gt;() where TMode : class, IMode
+{
+    _activeMode?.Exit();
+    TMode newMode = _modes[typeof(TMode)] as TMode;
+    _activeMode = newMode;
+    newMode?.Enter();
+}</code></pre>
+<p>Це той самий алгоритм, що й у <code>GameStateMachine.Enter&lt;TState&gt;()</code> — не копіювати один в
+один із проєктного коду, а впізнавати форму: дістати з колекції загальнішим типом →
+downcast до конкретного → присвоїти активним → викликати метод.</p>
+<h2 id="section-реальний-код-gamestatemachine-cs">Реальний код — <code>GameStateMachine.cs</code></h2>
+<pre><code>public void Enter&lt;TState&gt;() where TState : class, IState
+{
+    _currentState?.Exit();
+    TState newState = _states[typeof(TState)] as TState;
+    _currentState = newState;
+    newState?.Enter();
+}</code></pre>
+<ul>
+<li><code>_states[typeof(TState)]</code> — індексатор <code>Dictionary&lt;Type, IExitableState&gt;</code> завжди</li>
+</ul>
+<p>  повертає статичний тип <code>IExitableState</code> (тип значення словника), незалежно від того, що
+  реально лежить усередині.</p>
+<ul>
+<li><code>as TState</code> — downcast до <code>TState</code> (<code>class, IState</code>-обмежений — тобто похідний від</li>
+</ul>
+<p>  <code>IExitableState</code>, отже конкретніший). Приведення &quot;звужує&quot; тип із загальнішого до
+  конкретнішого.</p>
+<h2 id="section-чому-as-а-не-tstate">Чому <code>as</code>, а не <code>(TState)</code></h2>
+<ul>
+<li><code>(TState)newState</code> — прямий каст. Якщо приведення не вдається — кидає</li>
+</ul>
+<p>  <code>InvalidCastException</code> одразу.</p>
+<ul>
+<li><code>newState as TState</code> — якщо приведення не вдається, повертає <code>null</code> замість винятку.</li>
+</ul>
+<p>Саме тому в коді далі стоїть <code>newState?.Enter()</code> — оборонний виклик через <code>?.</code>: якби каст
+не вдався (на практиці тут завжди вдається, бо словник наповнюється консистентно), гра
+просто не викликала б <code>Enter()</code>, а не впала б винятком.</p>
+<p><code>as</code> працює тільки для reference-типів (класів/інтерфейсів) — звідси й вимога
+<code>where TState : class</code> у сигнатурі: без неї компілятор не дозволив би <code>as TState</code>,
+бо <code>TState</code> міг би виявитись структурою (<code>struct</code>), для якої <code>as</code> не існує.</p>
+<h2 id="section-підсумок-бібліотечні-типи-тут">Підсумок: бібліотечні типи тут</h2>
+<p><code>as</code> — оператор мови C#, не тип бібліотеки. Єдиний реальний бібліотечний тип, що
+тут задіяний:</p>
+<h3 id="section-dictionary-tkey-tvalue-namespace-system-collections-generic"><code>Dictionary&lt;TKey, TValue&gt;</code> (namespace <code>System.Collections.Generic</code>)</h3>
+<p>Той самий контейнер, що й у <code>Generics.md</code> (Generics.md) —
+<code>Dictionary&lt;Type, IExitableState&gt;</code>. Індексатор <code>_states[typeof(TState)]</code> повертає
+<code>IExitableState</code> (<code>TValue</code>) — це і є той &quot;загальніший тип&quot;, від якого <code>as TState</code>
+робить downcast до конкретнішого.</p>
+<h2 id="section-пов-язане">Пов&#x27;язане</h2>
+<ul>
+<li><code>Generics.md</code> (Generics.md) — сам метод, у якому цей downcast стається.</li>
+<li><code>Interfaces.md</code> (Interfaces.md) — чому загальніший/конкретніший тип тут — саме</li>
+</ul>
+<p>  інтерфейси, а не класи.</p></main></div></html>

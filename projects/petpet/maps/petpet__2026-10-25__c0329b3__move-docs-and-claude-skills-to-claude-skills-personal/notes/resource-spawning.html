@@ -1,0 +1,78 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>petpet/Notes/Unity_Basics/Resources_Load_and_Instantiate.md</title><style>
+body{margin:0;background:#101923;color:#e1eaf2;font:16px/1.7 system-ui}.note-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;max-width:1800px;margin:auto;padding:24px}main{min-width:0}main p{max-width:105ch}main p,li,td,th{overflow-wrap:anywhere}.note-toc{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;padding-right:12px;font-size:14px}.note-toc ul{padding-left:20px}.note-toc li{margin:8px 0}a{color:#8edaff}h2,h3{scroll-margin-top:20px}h2{border-top:1px solid #375168;padding-top:24px}code{color:#64d6c4;font-family:Consolas,monospace}pre{padding:16px;background:#172534;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px;font-size:14px;line-height:1.6}pre code{color:#e1eaf2;white-space:inherit;overflow-wrap:inherit}.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #375168;padding:8px}blockquote{border-left:3px solid #d39df3;padding-left:16px}small{color:#acc0d0}@media(max-width:900px){.note-layout{display:block;padding:16px}.note-toc{position:static;max-height:35vh;margin-bottom:24px}pre{font-size:13px}}</style><div class="note-layout"><nav class="note-toc" aria-label="Зміст конспекту"><details open><summary>Зміст конспекту</summary><ul><li><a href="#section-два-окремі-кроки-не-один-виклик">Два окремі кроки, не один виклик</a></li><li><a href="#section-разом">Разом</a></li><li><a href="#section-підсумок-типи-unityengine-які-тут-з-явились">Підсумок: типи <code>UnityEngine</code>, які тут з&#x27;явились</a></li><li><a href="#section-пов-язане">Пов&#x27;язане</a></li></ul></details></nav><main>
+<a href="../index.html">← До карти проєкту</a><p><small>HTML-копія збереженого Markdown. Оригінал: petpet/Notes/Unity_Basics/Resources_Load_and_Instantiate.md</small></p><h1 id="section-resources-load-і-object-instantiate"><code>Resources.Load</code> і <code>Object.Instantiate</code></h1>
+<p>Уперше трапилось: урок 02, <code>AssetProvider</code> — як створити ігровий об&#x27;єкт із префабу за
+рядком-шляхом.</p>
+<h2 id="section-два-окремі-кроки-не-один-виклик">Два окремі кроки, не один виклик</h2>
+<h3 id="section-крок-1-resources-load-t-path-дістати-сам-асет-креслення">Крок 1 — <code>Resources.Load&lt;T&gt;(path)</code>: дістати сам асет (&quot;креслення&quot;)</h3>
+<pre><code>GameObject prefab = Resources.Load&lt;GameObject&gt;(&quot;DebugSpawnTest&quot;);</code></pre>
+<ul>
+<li>Unity шукає файл усередині будь-якої папки, яка <strong>буквально називається <code>Resources</code></strong>,</li>
+</ul>
+<p>  де завгодно під <code>Assets/</code> — спеціальна, &quot;магічна&quot; для Unity назва папки: усе, що в ній
+  лежить, можна діставати за рядковим шляхом, без прямого посилання в інспекторі.</p>
+<ul>
+<li><code>path</code> — шлях <strong>відносно цієї папки</strong>, без розширення файлу. Приклади:</li>
+<li><code>Assets/Resources/DebugSpawnTest.prefab</code> → <code>&quot;DebugSpawnTest&quot;</code></li>
+<li><code>Assets/Resources/Prefabs/DebugSpawnTest.prefab</code> → <code>&quot;Prefabs/DebugSpawnTest&quot;</code></li>
+<li><code>&lt;GameObject&gt;</code> — типовий параметр, яким типом асета очікуєш результат (<code>&lt;AudioClip&gt;</code>,</li>
+</ul>
+<p>  <code>&lt;Sprite&gt;</code> тощо — той самий метод для будь-якого типу асету).</p>
+<ul>
+<li>Результат — посилання на сам <strong>префаб-асет</strong>, не на об&#x27;єкт у сцені. Аналогія: це</li>
+</ul>
+<p>  креслення будинку, а не сам будинок.</p>
+<h3 id="section-крок-2-object-instantiate-створити-живий-об-єкт-у-сцені-з-цього-креслення">Крок 2 — <code>Object.Instantiate(...)</code>: створити живий об&#x27;єкт у сцені з цього креслення</h3>
+<pre><code>GameObject instance = Object.Instantiate(prefab);
+GameObject instance = Object.Instantiate(prefab, at, Quaternion.identity);</code></pre>
+<ul>
+<li>Перша форма — клонує префаб із тим положенням/поворотом, які збережені в самому</li>
+</ul>
+<p>  префабі (найчастіше <code>(0,0,0)</code>, без повороту).</p>
+<ul>
+<li>Друга форма — явно задає світову позицію (<code>Vector3 at</code>) і поворот</li>
+</ul>
+<p>  (<code>Quaternion</code> — <code>Quaternion.identity</code> = &quot;без повороту&quot;, поки досить знати це значення,
+  не всю математику кватерніонів).</p>
+<ul>
+<li>Обидві форми повертають саме <code>GameObject</code>, без ручного касту — Unity сам вибирає</li>
+</ul>
+<p>  потрібний перевантажений варіант <code>Instantiate</code>, коли бачить, що переданий аргумент —
+  <code>GameObject</code>.</p>
+<h2 id="section-разом">Разом</h2>
+<pre><code>GameObject prefab = Resources.Load&lt;GameObject&gt;(path);
+return Object.Instantiate(prefab, at, Quaternion.identity);</code></pre>
+<p>Два виклики поспіль — перший дістає посилання на асет, другий створює з нього живий
+екземпляр у сцені.</p>
+<h2 id="section-підсумок-типи-unityengine-які-тут-з-явились">Підсумок: типи <code>UnityEngine</code>, які тут з&#x27;явились</h2>
+<h3 id="section-resources-namespace-unityengine-статичний-клас"><code>Resources</code> (namespace <code>UnityEngine</code>, статичний клас)</h3>
+<ul>
+<li><code>Load&lt;T&gt;(string path)</code> → <code>T</code> — <code>T</code> — будь-який тип асету (<code>GameObject</code>,</li>
+</ul>
+<p>  <code>AudioClip</code>, <code>Sprite</code>...), <code>path</code> — шлях відносно папки <code>Resources/</code>, без
+  розширення файлу.</p>
+<h3 id="section-object-namespace-unityengine-базовий-клас-unity-об-єктів-не-плутати-з-system-object"><code>Object</code> (namespace <code>UnityEngine</code>, базовий клас Unity-об&#x27;єктів; не плутати з <code>System.Object</code>)</h3>
+<ul>
+<li><code>Instantiate(Object original)</code> → <code>Object</code> — клонує асет із його власним</li>
+</ul>
+<p>  положенням/поворотом.</p>
+<ul>
+<li><code>Instantiate(Object original, Vector3 position, Quaternion rotation)</code> → <code>Object</code> —</li>
+</ul>
+<p>  клонує з явно заданою позицією (<code>Vector3</code> — три <code>float</code>: x/y/z) і поворотом.</p>
+<ul>
+<li>Обидва перевантаження повертають статичний тип <code>Object</code>, але Unity сам підбирає</li>
+</ul>
+<p>  конкретний варіант і по факту повертає той самий тип, що передали (<code>GameObject</code>
+  → <code>GameObject</code>), без ручного касту.</p>
+<h3 id="section-quaternion-namespace-unityengine-struct"><code>Quaternion</code> (namespace <code>UnityEngine</code>, struct)</h3>
+<ul>
+<li><code>Quaternion.identity</code> → <code>Quaternion</code> — статична властивість, значення &quot;без</li>
+</ul>
+<p>  повороту&quot;.</p>
+<h2 id="section-пов-язане">Пов&#x27;язане</h2>
+<ul>
+<li><code>Coroutines_and_Scene_Loading.md</code> (Coroutines_and_Scene_Loading.md) — інший приклад</li>
+</ul>
+<p>  Unity API, що працює з асетами/сценами (<code>SceneManager.LoadSceneAsync</code>).</p></main></div></html>

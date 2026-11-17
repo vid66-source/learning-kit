@@ -1,0 +1,540 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>petpet/Notes/Input/Input_System.md</title><style>
+body{margin:0;background:#101923;color:#e1eaf2;font:16px/1.7 system-ui}.note-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;max-width:1800px;margin:auto;padding:24px}main{min-width:0}main p{max-width:105ch}main p,li,td,th{overflow-wrap:anywhere}.note-toc{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;padding-right:12px;font-size:14px}.note-toc ul{padding-left:20px}.note-toc li{margin:8px 0}a{color:#8edaff}h2,h3{scroll-margin-top:20px}h2{border-top:1px solid #375168;padding-top:24px}code{color:#64d6c4;font-family:Consolas,monospace}pre{padding:16px;background:#172534;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px;font-size:14px;line-height:1.6}pre code{color:#e1eaf2;white-space:inherit;overflow-wrap:inherit}.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #375168;padding:8px}blockquote{border-left:3px solid #d39df3;padding-left:16px}small{color:#acc0d0}@media(max-width:900px){.note-layout{display:block;padding:16px}.note-toc{position:static;max-height:35vh;margin-bottom:24px}pre{font-size:13px}}</style><div class="note-layout"><nav class="note-toc" aria-label="Зміст конспекту"><details open><summary>Зміст конспекту</summary><ul><li><a href="#section-мапа-задач">Мапа задач</a></li><li><a href="#section-1-навіщо-новий-input-system-а-не-старий-input-getkey">1. Навіщо новий Input System, а не старий <code>Input.GetKey</code></a></li><li><a href="#section-2-asset-action-map-action-binding">2. Asset: Action Map, Action, Binding</a></li><li><a href="#section-3-generate-c-class-ланцюг-типів-від-файла-до-значення">3. <code>Generate C# Class</code> — ланцюг типів від файла до значення</a></li><li><a href="#section-4-enable-disable-найпоширеніша-перша-пастка">4. <code>Enable()</code> / <code>Disable()</code> — найпоширеніша перша пастка</a></li><li><a href="#section-5-poll-опитати-значення-коли-тобі-треба">5. Poll — опитати значення, коли тобі треба</a></li><li><a href="#section-6-events-started-performed-canceled">6. Events — <code>started</code> / <code>performed</code> / <code>canceled</code></a></li><li><a href="#section-7-підписка-сигнатура-обробника-і-лямбди">7. Підписка — сигнатура обробника і лямбди</a></li><li><a href="#section-8-inputaction-callbackcontext-що-в-ньому-є-і-коли-він-потрібен">8. <code>InputAction.CallbackContext</code> — що в ньому є і коли він потрібен</a></li><li><a href="#section-9-відписка-від-подій-inputaction">9. Відписка від подій <code>InputAction</code></a></li><li><a href="#section-10-через-інтерфейс-iplayeractions-згенерований">10. Через інтерфейс <code>IPlayerActions</code> (згенерований)</a></li><li><a href="#section-11-inputaction-без-asset-у-для-швидкого-тесту">11. <code>InputAction</code> без asset&#x27;у — для швидкого тесту</a></li><li><a href="#section-12-enum-и">12. Enum-и</a></li><li><a href="#section-13-що-віддає-наш-iinputservice">13. Що віддає наш <code>IInputService</code></a></li><li><a href="#section-14-заготовка-для-твого-співставлення-заповни-сам">14. Заготовка для твого співставлення (заповни сам)</a></li><li><a href="#section-пов-язане">Пов&#x27;язане</a></li></ul></details></nav><main>
+<a href="../index.html">← До карти проєкту</a><p><small>HTML-копія збереженого Markdown. Оригінал: petpet/Notes/Input/Input_System.md</small></p><h1 id="section-input-system-unityengine-inputsystem-довідник-за-задачами">Input System (<code>UnityEngine.InputSystem</code>) — довідник за задачами</h1>
+<p>Об&#x27;єднує три колишні конспекти: <code>Input_System.md</code> (концепції), <code>Input_System_Types_Reference.md</code>
+(що приймає й віддає кожен виклик) і <code>InputAction_Events_and_CallbackContext.md</code> (події й
+<code>CallbackContext</code> детально).</p>
+<p>Уперше трапилось: урок 03, <code>Input Actions</code> asset + <code>IInputService</code>/<code>InputService</code> — новий
+(package-based) Input System замість старого <code>Input.GetAxis</code>/<code>Input.GetKey</code>.</p>
+<p>Пакет <code>com.unity.inputsystem</code>, версія проєкту — <strong>1.14.2</strong>. Факти про дії проєкту (<code>Move</code>,
+<code>Jump</code>, <code>Fire</code>) взято з реального <code>Assets/Input/InputActions.inputactions</code> і згенерованого
+<code>InputActions.cs</code>. Виводу консолі немає: це API рушія, поза Unity воно не запускається;
+поведінка описана за документацією пакета.</p>
+<h2 id="section-мапа-задач">Мапа задач</h2>
+<div class="table-scroll"><table>
+<tr><th>Хочу</th><th>API</th><th>Повертає / приймає</th><th>Розділ</th></tr>
+<tr><td>Зрозуміти, з чого складається asset</td><td>Action Map → Action → Binding / Composite</td><td>—</td><td>2</td></tr>
+<tr><td>Отримати типізований доступ до дій з коду</td><td><code>Generate C# Class</code> → <code>new InputActions()</code></td><td><code>InputActions</code> → <code>PlayerActions</code> → <code>InputAction</code></td><td>3</td></tr>
+<tr><td>Увімкнути читання дій мапи</td><td><code>Player.Enable()</code> / <code>action.Enable()</code></td><td><code>void</code></td><td>4</td></tr>
+<tr><td>Поточний напрямок руху</td><td><code>action.ReadValue&lt;Vector2&gt;()</code></td><td><code>Vector2</code></td><td>5</td></tr>
+<tr><td>Чи затиснута кнопка зараз</td><td><code>action.IsPressed()</code></td><td><code>bool</code></td><td>5</td></tr>
+<tr><td>Чи натиснули / відпустили саме в цьому кадрі</td><td><code>WasPressedThisFrame()</code> / <code>WasReleasedThisFrame()</code></td><td><code>bool</code></td><td>5</td></tr>
+<tr><td>Числове значення кнопки (0..1)</td><td><code>action.ReadValue&lt;float&gt;()</code></td><td><code>float</code></td><td>5</td></tr>
+<tr><td>Відреагувати одразу, коли щось сталось</td><td><code>action.performed += handler</code></td><td><code>Action&lt;InputAction.CallbackContext&gt;</code></td><td>6, 7</td></tr>
+<tr><td>Розрізнити &quot;почав тиснути&quot; / &quot;утримав&quot; / &quot;відпустив зарано&quot;</td><td><code>Interaction</code> (<code>hold</code>) + <code>started</code>/<code>performed</code>/<code>canceled</code></td><td>—</td><td>6</td></tr>
+<tr><td>Значення в момент події</td><td><code>context.ReadValue&lt;T&gt;()</code></td><td><code>T</code></td><td>8</td></tr>
+<tr><td>Яка саме кнопка/вісь спрацювала</td><td><code>context.control</code></td><td><code>InputControl</code></td><td>8</td></tr>
+<tr><td>Відписатися правильно</td><td><code>-=</code> тим самим іменованим методом</td><td>—</td><td>9</td></tr>
+<tr><td>Отримувати всі події через інтерфейс</td><td><code>Player.AddCallbacks(IPlayerActions)</code></td><td><code>OnMove/OnJump/OnFire(CallbackContext)</code></td><td>10</td></tr>
+<tr><td>Створити дію без asset&#x27;у (для тесту)</td><td><code>new InputAction(...)</code>, <code>AddBinding(...)</code></td><td><code>InputAction</code></td><td>11</td></tr>
+<tr><td>У якій фазі дія</td><td><code>action.phase</code> / <code>context.phase</code></td><td><code>InputActionPhase</code></td><td>12</td></tr>
+<tr><td>Що бачить решта гри</td><td><code>IInputService</code></td><td><code>Vector2</code>, <code>event Action</code></td><td>13</td></tr>
+</table></div>
+<hr>
+<h2 id="section-1-навіщо-новий-input-system-а-не-старий-input-getkey">1. Навіщо новий Input System, а не старий <code>Input.GetKey</code></h2>
+<p>Старий (<code>UnityEngine.Input</code>) читає конкретні клавіші напряму в коді: <code>Input.GetKey(KeyCode.W)</code>.
+Прив&#x27;язка &quot;яка клавіша відповідає за рух вперед&quot; зашита в C#-код — щоб додати геймпад чи
+перебіндити клавішу, треба міняти код.</p>
+<p>Новий Input System розділяє це на два шари:</p>
+<ol>
+<li><strong>Дані</strong> (<code>.inputactions</code> asset) — які дії існують (&quot;Move&quot;, &quot;Jump&quot;) і якими фізичними</li>
+</ol>
+<p>   кнопками/осями вони викликаються. Редагується в Input Actions Editor, без коду.</p>
+<ol>
+<li><strong>Код</strong> — питає лише &quot;яке зараз значення дії Move&quot;, не знаючи, яка конкретно</li>
+</ol>
+<p>   клавіша/стік це викликала.</p>
+<p>Тому в проєкті лише один клас (<code>InputService</code>) імпортує <code>UnityEngine.InputSystem</code>
+напряму — решта гри залежить від <code>IInputService</code> (SRP + DIP, той самий принцип, що й
+<code>AssetProvider</code>/<code>Resources.Load</code> в
+<code>Resources_Load_and_Instantiate.md</code> (../Unity_Basics/Resources_Load_and_Instantiate.md)).</p>
+<h2 id="section-2-asset-action-map-action-binding">2. Asset: Action Map, Action, Binding</h2>
+<p>Input System — окремий package, не частина ядра Unity. Дані живуть у файлі-асеті
+(<code>Assets/Input/InputActions.inputactions</code>), який редагується у своєму вікні (подвійний
+клік по файлу).</p>
+<pre><code>InputActionAsset (&quot;InputActions&quot;)
+└── Action Map (&quot;Player&quot;)           — іменована група дій одного &quot;режиму&quot;
+    ├── Action (&quot;Move&quot;)             — дія, незалежна від конкретної клавіші
+    │   ├── Composite Binding (тип 2D Vector)
+    │   │   ├── Up    → W [Keyboard]
+    │   │   ├── Down  → S [Keyboard]
+    │   │   ├── Left  → A [Keyboard]
+    │   │   └── Right → D [Keyboard]
+    │   └── Binding → Left Stick [Gamepad]   (окремо, без композиту)
+    ├── Action (&quot;Jump&quot;)
+    │   └── Binding → Space [Keyboard]
+    └── Action (&quot;Fire&quot;)
+        └── Binding → Left Button [Mouse]</code></pre>
+<ul>
+<li><strong>Action Map</strong> — групування дій за &quot;режимом гравця&quot; (<code>Player</code> під час гри, окремий <code>UI</code></li>
+</ul>
+<p>  під час меню — у проєкті поки лише <code>Player</code>).</p>
+<ul>
+<li><strong>Action</strong> — сама дія гравця (<code>Move</code>, <code>Jump</code>), відв&#x27;язана від конкретної кнопки.</li>
+<li><strong>Binding</strong> — одна конкретна фізична кнопка/вісь, прив&#x27;язана до дії.</li>
+<li><strong>Composite Binding</strong> — кілька Binding, об&#x27;єднаних в одне значення (WASD → один</li>
+</ul>
+<p>  <code>Vector2</code>). Стік геймпада вже сам видає <code>Vector2</code>, тому <code>Left Stick</code> іде окремим простим
+  Binding поруч із композитом, не всередину нього.</p>
+<ul>
+<li><strong>Interaction</strong> (необов&#x27;язково) — правило &quot;коли саме вважати дію виконаною&quot;: за</li>
+</ul>
+<p>  замовчуванням немає (&quot;натиснуто&quot; = &quot;відбулось&quot;), або, наприклад, <code>Hold</code> (утримати N
+  секунд). Див. розділ 6.</p>
+<h3 id="section-action-type-button-vs-value"><code>Action Type</code>: <code>Button</code> vs <code>Value</code></h3>
+<ul>
+<li><strong><code>Button</code></strong> — дискретна подія: натиснуто / не натиснуто (внутрішньо <code>float 0</code>/<code>1</code>).</li>
+</ul>
+<p>  Для <code>Jump</code>, <code>Fire</code> — разових дій.</p>
+<ul>
+<li><strong><code>Value</code></strong> — безперервне значення, яке має сенс опитувати будь-якої миті: <code>float</code>,</li>
+</ul>
+<p>  <code>Vector2</code>, <code>Vector3</code>... Для <code>Move</code> — потрібен поточний напрямок, а не факт &quot;щось натиснуто&quot;.
+  Разом із ним обирається <strong><code>Control Type</code></strong> — конкретний тип значення (<code>Vector2</code> для <code>Move</code>).</p>
+<h3 id="section-дії-нашого-проєкту">Дії нашого проєкту</h3>
+<div class="table-scroll"><table>
+<tr><th>Дія</th><th><code>Action Type</code></th><th>Біндинги</th><th>Тип значення в коді</th></tr>
+<tr><td><code>Move</code></td><td><code>Value</code> (<code>Vector2</code>)</td><td>композит <code>2DVector</code>: W/A/S/D + <code>&lt;Gamepad&gt;/leftStick</code></td><td><code>Vector2</code></td></tr>
+<tr><td><code>Jump</code></td><td><code>Button</code></td><td><code>&lt;Keyboard&gt;/space</code></td><td><code>float</code> 0/1 (або <code>bool</code> через <code>IsPressed()</code>)</td></tr>
+<tr><td><code>Fire</code></td><td><code>Button</code></td><td><code>&lt;Mouse&gt;/leftButton</code></td><td><code>float</code> 0/1</td></tr>
+</table></div>
+<p><strong>Що лежить у <code>Vector2</code> від <code>Move</code>:</strong></p>
+<ul>
+<li>Вісь <strong>x</strong>: <code>D</code> → +1, <code>A</code> → −1. Вісь <strong>y</strong>: <code>W</code> → +1, <code>S</code> → −1. Тобто <code>W</code> = <code>(0, 1)</code>,</li>
+</ul>
+<p>  <code>D</code> = <code>(1, 0)</code>.</p>
+<ul>
+<li>Нічого не натиснуто → <code>(0, 0)</code>.</li>
+<li>Діагональ (<code>W</code>+<code>D</code>) за замовчуванням нормалізується: довжина 1, кожна компонента</li>
+</ul>
+<p>  ≈ <code>0.707</code>, а не <code>(1, 1)</code>.</p>
+<ul>
+<li>Стік геймпада: компоненти від −1 до 1, довжина не більша за 1, з мертвою зоною біля центру.</li>
+</ul>
+<h2 id="section-3-generate-c-class-ланцюг-типів-від-файла-до-значення">3. <code>Generate C# Class</code> — ланцюг типів від файла до значення</h2>
+<p>Чекбокс в Inspector&#x27;і самого asset&#x27;у. Без нього довелось би шукати дії за рядковими
+іменами (<code>asset.FindActionMap(&quot;Player&quot;).FindAction(&quot;Move&quot;)</code>) — одруківка в рядку
+виявиться лише в рантаймі. З ним Unity генерує клас-обгортку (ім&#x27;я/простір імен/шлях —
+поля там же, в Inspector&#x27;і) із типізованою властивістю на кожну мапу й дію.</p>
+<pre><code>Input Actions asset (Assets/Input/InputActions.inputactions)
+        │  &quot;Generate C# Class&quot;
+        ▼
+class InputActions : IInputActionCollection2, IDisposable     ← new InputActions()
+        │  властивість на мапу
+        ▼
+struct PlayerActions                                          ← inputActions.Player
+        │  властивість на дію
+        ▼
+InputAction                                                   ← .Move  .Jump  .Fire
+        │  ReadValue&lt;T&gt;() / події started, performed, canceled
+        ▼
+T (наприклад Vector2)  /  InputAction.CallbackContext</code></pre>
+<ul>
+<li><code>InputActions</code> — згенерований клас. Конструктор без параметрів.</li>
+<li><code>PlayerActions</code> — <code>struct</code> із властивістю на кожну дію плюс <code>Enable()</code>/<code>Disable()</code> для</li>
+</ul>
+<p>  всієї мапи і <code>AddCallbacks(...)</code>.</p>
+<ul>
+<li><code>InputAction</code> — сама дія; саме в неї є <code>ReadValue&lt;T&gt;()</code> і події. <code>_inputActions.Player.Jump</code></li>
+</ul>
+<p>  — це просто вже готовий, попередньо сконфігурований <code>InputAction</code> (той самий тип можна
+  створити й вручну — розділ 11).</p>
+<p>Той самий ланцюг у коді, кожен крок окремою змінною з явним типом:</p>
+<pre><code>InputActions actions = new InputActions();            // 1. об&#x27;єкт згенерованого класу
+InputActions.PlayerActions player = actions.Player;   // 2. мапа &quot;Player&quot;
+InputAction move = player.Move;                       // 3. дія &quot;Move&quot;
+InputAction jump = player.Jump;                       // 3. дія &quot;Jump&quot;
+
+player.Enable();                                      // 4. увімкнути всю мапу — без цього нічого не читається
+
+Vector2 direction = move.ReadValue&lt;Vector2&gt;();        // 5. опитати значення (poll), розділ 5
+jump.performed += OnJumpPerformed;                    // 6. підписатися на подію (event), розділи 6–7</code></pre>
+<div class="table-scroll"><table>
+<tr><th>Рядок</th><th>Що тут відбувається</th></tr>
+<tr><td>1</td><td><code>InputActions</code> — клас, який Unity згенерувала з asset&#x27;у (<code>Assets/Input/InputActions.cs</code>). <code>new</code> створює його об&#x27;єкт: усередині він завантажує всі мапи й дії</td></tr>
+<tr><td>2</td><td><code>.Player</code> — властивість, що повертає мапу <code>Player</code>. Її тип — <code>PlayerActions</code>, але він оголошений <strong>всередині</strong> класу <code>InputActions</code> (вкладений тип), тому ззовні пишеться повним ім&#x27;ям <code>InputActions.PlayerActions</code> — так само як <code>InputAction.CallbackContext</code> (розділ 8)</td></tr>
+<tr><td>3</td><td><code>.Move</code> / <code>.Jump</code> — властивості мапи, кожна повертає звичайний <code>InputAction</code> — одну дію</td></tr>
+<tr><td>4</td><td><code>Enable()</code> на мапі вмикає всі її дії разом (розділ 4)</td></tr>
+<tr><td>5</td><td>у дії питаємо поточне значення. <code>Move</code> налаштована як <code>Vector2</code>, тому й читаємо <code>Vector2</code></td></tr>
+<tr><td>6</td><td>на дію підписуємо метод <code>void OnJumpPerformed(InputAction.CallbackContext context)</code></td></tr>
+</table></div>
+<p>У проєкті (<code>InputService</code>) проміжних змінних немає — ланцюг пишеться одним виразом, але
+це ті самі кроки:</p>
+<pre><code>_inputActions = new InputActions();                                       // крок 1
+_inputActions.Player.Enable();                                            // кроки 2 + 4
+_inputActions.Player.Jump.performed += ctx =&gt; OnJumpPressed?.Invoke();    // кроки 2 + 3 + 6
+Vector2 moveDirection = _inputActions.Player.Move.ReadValue&lt;Vector2&gt;();   // кроки 2 + 3 + 5</code></pre>
+<h2 id="section-4-enable-disable-найпоширеніша-перша-пастка">4. <code>Enable()</code> / <code>Disable()</code> — найпоширеніша перша пастка</h2>
+<div class="table-scroll"><table>
+<tr><th>Виклик</th><th>Що робить</th><th>Повертає</th></tr>
+<tr><td><code>Player.Enable()</code></td><td>вмикає <strong>всі</strong> дії мапи <code>Player</code></td><td><code>void</code></td></tr>
+<tr><td><code>Player.Disable()</code></td><td>вимикає всі дії мапи</td><td><code>void</code></td></tr>
+<tr><td><code>action.Enable()</code> / <code>action.Disable()</code></td><td>одна дія</td><td><code>void</code></td></tr>
+<tr><td><code>action.enabled</code></td><td>чи увімкнена</td><td><code>bool</code></td></tr>
+</table></div>
+<p>Поки не викликано <code>Enable()</code>, <code>ReadValue&lt;T&gt;()</code> мовчки повертає нуль (<code>Vector2.zero</code>,
+<code>0f</code>), а події не спрацьовують — <strong>без винятку й без помилки в консолі</strong>.</p>
+<p><strong>Для майбутньої паузи:</strong> мапи незалежні одна від одної. <code>_inputActions.Player.Disable()</code>
+вимикає лише <code>Player</code>; якщо є ще мапа (наприклад, <code>Menu</code> для навігації по паузі
+клавіатурою/геймпадом), її вмикають окремо (<code>_inputActions.Menu.Enable()</code>). Якщо пауза
+керується лише мишкою через UI-кнопки (<code>Button.onClick</code>), окрема мапа не потрібна — клік
+обробляє <code>EventSystem</code>, незалежно від стану будь-якої Action Map.</p>
+<h2 id="section-5-poll-опитати-значення-коли-тобі-треба">5. Poll — опитати значення, коли тобі треба</h2>
+<p>Питаєш &quot;яке значення зараз&quot;, коли самому потрібно (найчастіше в <code>Update</code>). Підходить для
+<code>Move</code> — рух перевіряється щокадру.</p>
+<div class="table-scroll"><table>
+<tr><th>Задача</th><th>API</th><th>Тип</th><th>Примітка</th></tr>
+<tr><td>Поточне значення</td><td><code>ReadValue&lt;TValue&gt;()</code></td><td><code>TValue</code></td><td><code>TValue</code> має збігатись з типом дії: <code>Move</code> — <code>Vector2</code>, кнопка — <code>float</code></td></tr>
+<tr><td>Кнопка зараз затиснута</td><td><code>IsPressed()</code></td><td><code>bool</code></td><td></td></tr>
+<tr><td>Натиснули в цьому кадрі</td><td><code>WasPressedThisFrame()</code></td><td><code>bool</code></td><td><code>true</code> рівно один кадр</td></tr>
+<tr><td>Відпустили в цьому кадрі</td><td><code>WasReleasedThisFrame()</code></td><td><code>bool</code></td><td></td></tr>
+<tr><td>Дія &quot;виконалась&quot; у цьому кадрі</td><td><code>WasPerformedThisFrame()</code></td><td><code>bool</code></td><td></td></tr>
+<tr><td>Ім&#x27;я дії</td><td><code>name</code></td><td><code>string</code></td><td><code>&quot;Move&quot;</code>, <code>&quot;Jump&quot;</code></td></tr>
+<tr><td>Тип дії</td><td><code>type</code></td><td><code>InputActionType</code></td><td>розділ 12</td></tr>
+<tr><td>Поточна фаза</td><td><code>phase</code></td><td><code>InputActionPhase</code></td><td>розділ 12</td></tr>
+</table></div>
+<p><strong>Правило типів:</strong> <code>ReadValue&lt;T&gt;()</code> з не тим <code>T</code> кидає <code>InvalidOperationException</code> у
+рантаймі. Одноосьовий контрол / кнопка → <code>float</code>; стік / композит з 4 кнопок → <code>Vector2</code>.
+<code>ReadValue&lt;bool&gt;()</code> для кнопки не підходить — бери <code>IsPressed()</code>.</p>
+<h2 id="section-6-events-started-performed-canceled">6. Events — <code>started</code> / <code>performed</code> / <code>canceled</code></h2>
+<p>Усі три — <code>event Action&lt;InputAction.CallbackContext&gt;</code>. Unity сама викликає їх, коли щось
+відбувається; тобі не треба щокадру перевіряти &quot;чи натиснута кнопка&quot;. Підходить для
+дискретних дій (<code>Jump</code>, <code>Fire</code>). Той самий механізм C#-подій, що й <code>Action onLoaded</code> у
+<code>SceneLoader</code> (<code>Delegates_Events_and_Subscriptions.md</code> (../CSharp/Delegates_Events_and_Subscriptions.md)),
+тільки подію генерує Unity, а не проєкт.</p>
+<ul>
+<li><code>started</code> — момент початку взаємодії (кнопку почали тиснути).</li>
+<li><code>performed</code> — дія фактично відбулась (найчастіше потрібна саме ця).</li>
+<li><code>canceled</code> — взаємодію перервано (кнопку відпустили).</li>
+</ul>
+<p><strong>Коли спрацьовує кожна (без <code>Interaction</code>):</strong></p>
+<div class="table-scroll"><table>
+<tr><th>Дія</th><th><code>started</code></th><th><code>performed</code></th><th><code>canceled</code></th></tr>
+<tr><td><code>Button</code> (<code>Jump</code>, <code>Fire</code>)</td><td>у момент натискання</td><td>у момент натискання (одразу після <code>started</code>)</td><td>у момент відпускання</td></tr>
+<tr><td><code>Value</code> (<code>Move</code>)</td><td>коли значення вперше відхилилось від нуля</td><td><strong>щоразу</strong>, коли значення змінюється</td><td>коли значення повернулось до нуля</td></tr>
+</table></div>
+<p>Наслідок: <code>Jump.performed</code> — один виклик на натискання. <code>Move.performed</code> — багато
+викликів, тому рух зручніше опитувати <code>ReadValue&lt;Vector2&gt;()</code> (розділ 5), а не слухати.</p>
+<h3 id="section-з-interaction-фази-стають-справді-різними-моментами">З <code>Interaction</code> фази стають справді різними моментами</h3>
+<pre><code>_reloadAction = new InputAction(
+    &quot;Reload&quot;,
+    type: InputActionType.Button,
+    binding: &quot;&lt;Keyboard&gt;/r&quot;,
+    interactions: &quot;hold(duration=1)&quot;);   // тримай R секунду
+
+_reloadAction.started += context =&gt; Debug.Log(&quot;Reload: почав тиснути R&quot;);
+_reloadAction.performed += context =&gt; Debug.Log(&quot;Reload: утримав секунду — перезарядка!&quot;);
+_reloadAction.canceled += context =&gt; Debug.Log(&quot;Reload: відпустив R ЗАРАНО — скасовано&quot;);
+_reloadAction.Enable();</code></pre>
+<ul>
+<li>Натиснув <code>R</code> і відпустив раніше ніж за секунду → &quot;почав&quot;, потім &quot;скасовано&quot;.</li>
+</ul>
+<p>  <strong><code>performed</code> не спрацює.</strong></p>
+<ul>
+<li>Тримав ≥ 1 с → &quot;почав&quot; одразу, через секунду &quot;перезарядка!&quot;. <code>canceled</code> не спрацює.</li>
+</ul>
+<p>У <code>Jump</code> (без <code>Interaction</code>) <code>started</code> і <code>performed</code> спрацьовують в одну мить натискання.
+Саме <code>Interaction</code> визначає, коли дія вважається &quot;виконаною&quot;.</p>
+<h3 id="section-хто-викликає-invoke-для-цих-подій">Хто викликає <code>Invoke()</code> для цих подій</h3>
+<p>У нашому коді немає рядка <code>performed.Invoke(...)</code> — і це не пропуск. У будь-якого <code>event</code>
+рівно один &quot;власник&quot;, який має право його викликати (принцип &quot;видавця газети&quot; з
+<code>Delegates_Events_and_Subscriptions.md</code> (../CSharp/Delegates_Events_and_Subscriptions.md)).
+Для <code>OnJumpPressed</code> власник — наш <code>InputService</code>, тому <code>?.Invoke()</code> пишемо ми. Для
+<code>performed</code>/<code>started</code>/<code>canceled</code> власник — клас <code>InputAction</code> усередині пакета (код Unity).
+Наш код завжди лише з боку <code>+=</code>. Спрощена ілюстрація принципу (не реальний код Unity):</p>
+<pre><code>public class InputAction
+{
+    public event Action&lt;CallbackContext&gt; performed;
+
+    // Unity сама викликає це щокадру, читаючи стан заліза:
+    private void ProcessCurrentValue()
+    {
+        if (/* поріг Button пройдено, або Interaction каже &quot;виконано&quot; */)
+            performed?.Invoke(new CallbackContext(...));
+    }
+}</code></pre>
+<h3 id="section-коли-в-кадрі-приходять-колбеки">Коли в кадрі приходять колбеки</h3>
+<p>За замовчуванням (Input System → Update Mode: <strong>Process Events In Dynamic Update</strong>) події
+вводу обробляються раз на кадр, <strong>перед <code>Update</code></strong>, у головному потоці. Тобто колбеки
+приходять у ритмі кадрів, а не в ритмі фізики (<code>FixedUpdate</code>). <code>ReadValue&lt;T&gt;()</code> у
+будь-якому методі повертає останнє оброблене значення.</p>
+<h2 id="section-7-підписка-сигнатура-обробника-і-лямбди">7. Підписка — сигнатура обробника і лямбди</h2>
+<p>Обробник — метод (чи лямбда), що **приймає один <code>InputAction.CallbackContext</code> і повертає
+<code>void</code>**:</p>
+<pre><code>void Handler(InputAction.CallbackContext context) { }
+
+_inputActions.Player.Jump.performed += Handler;       // підписка
+_inputActions.Player.Jump.performed -= Handler;       // відписка</code></pre>
+<h3 id="section-дві-різні-події-в-inputservice-чужа-performed-і-своя-onjumppressed">Дві різні події в <code>InputService</code>: чужа <code>performed</code> і своя <code>OnJumpPressed</code></h3>
+<p>Увесь клас (реальний код, <code>Assets/CodeBase/Infrastructure/Input/InputService.cs</code>):</p>
+<pre><code>public class InputService : IInputService
+{
+    private readonly InputActions _inputActions;
+
+    public event Action OnJumpPressed;                                        // (А) НАША подія
+
+    public InputService()
+    {
+        _inputActions = new InputActions();
+        _inputActions.Player.Enable();
+        _inputActions.Player.Jump.performed += ctx =&gt; OnJumpPressed?.Invoke(); // (Б) міст
+    }
+
+    public Vector2 GetDirection()
+    {
+        Vector2 moveDirection = _inputActions.Player.Move.ReadValue&lt;Vector2&gt;();
+        return moveDirection;
+    }
+}</code></pre>
+<div class="table-scroll"><table>
+<tr><th>Подія</th><th>Чия</th><th>Тип</th><th>Хто викликає</th><th>Хто слухає</th></tr>
+<tr><td><code>_inputActions.Player.Jump.performed</code></td><td>Unity (пакет Input System)</td><td><code>event Action&lt;InputAction.CallbackContext&gt;</code></td><td>рушій, коли натиснули Space</td><td>лише <code>InputService</code></td></tr>
+<tr><td><code>OnJumpPressed</code></td><td><strong>наша</strong>, оголошена в рядку (А) і в <code>IInputService</code></td><td><code>event Action</code> (без параметрів)</td><td><code>InputService</code>, рядок (Б)</td><td><code>PlayerController</code> і будь-хто, хто отримав <code>IInputService</code></td></tr>
+</table></div>
+<p>Рядок (Б) — <strong>міст</strong> між ними: &quot;коли Unity скаже <code>performed</code> — я скажу <code>OnJumpPressed</code>&quot;.
+Ланцюг при натисканні Space:</p>
+<pre><code>Space → Unity: Jump.performed → лямбда з (Б) → OnJumpPressed?.Invoke() → PlayerController.Jump()</code></pre>
+<p>Навіщо дві події, а не одразу <code>performed</code> у <code>PlayerController</code>: тоді <code>PlayerController</code>
+мусив би знати про <code>InputActions</code> і <code>InputAction.CallbackContext</code>, тобто залежати від
+Unity Input System напряму. А так він знає лише <code>IInputService</code> з простою подією
+<code>Action</code> — і не зміниться, якщо ввід прийде з геймпада, AI чи тесту (DIP).</p>
+<p>Рядок (Б) по частинах:</p>
+<ul>
+<li><code>_inputActions</code> — поле типу <code>InputActions</code> (згенерований клас).</li>
+<li><code>.Player.Jump</code> — конкретний <code>InputAction</code>.</li>
+<li><code>.performed</code> — подія Unity типу <code>Action&lt;InputAction.CallbackContext&gt;</code>.</li>
+<li><code>ctx =&gt; OnJumpPressed?.Invoke()</code> — лямбда (анонімний метод) з одним параметром <code>ctx</code></li>
+</ul>
+<p>  типу <code>InputAction.CallbackContext</code>; сам <code>ctx</code> не використовується, тіло просто викликає
+  нашу подію (А). <code>?.</code> — &quot;виклич, лише якщо хтось підписаний (не <code>null</code>)&quot;.</p>
+<p><strong>Ті самі рядки (Б), записані по-різному</strong> — усі чотири роблять одне й те саме, і в усіх
+<code>OnJumpPressed</code> — це наша подія (А):</p>
+<pre><code>// 1 — як у проєкті: параметр з іменем ctx, не використовується
+_inputActions.Player.Jump.performed += ctx =&gt; OnJumpPressed?.Invoke();
+
+// 2 — параметр &quot;_&quot; (discard): явний сигнал &quot;параметр не потрібен&quot;
+_inputActions.Player.Jump.performed += _ =&gt; OnJumpPressed?.Invoke();
+
+// 3 — з явним типом параметра (зайве, тип і так виводиться)
+_inputActions.Player.Jump.performed += (InputAction.CallbackContext ctx) =&gt; OnJumpPressed?.Invoke();
+
+// 4 — іменований метод замість лямбди (метод — член того ж класу InputService)
+_inputActions.Player.Jump.performed += OnJumpPerformed;
+
+private void OnJumpPerformed(InputAction.CallbackContext ctx)
+{
+    OnJumpPressed?.Invoke();
+}</code></pre>
+<h3 id="section-action-inputaction-callbackcontext-по-частинах"><code>Action&lt;InputAction.CallbackContext&gt;</code> по частинах</h3>
+<pre><code>Action    &lt;    InputAction.CallbackContext    &gt;
+  │            │
+  │            └─ типовий аргумент: один конкретний тип,
+  │               яким параметризовано Action&lt;T&gt;
+  │
+  └─ generic-делегат з .NET (System.Action&lt;T&gt;):
+     &quot;посилання на метод, що приймає ОДИН параметр
+     типу T і нічого не повертає (void)&quot;
+
+InputAction   .   CallbackContext
+    │              │
+    │              └─ вкладений тип (struct), оголошений усередині InputAction
+    │
+    └─ зовнішній клас, що представляє одну гравецьку дію</code></pre>
+<p>Метод <code>OnJumpPerformed(InputAction.CallbackContext ctx)</code> з форми 4 збігається з цим
+один-в-один (один параметр того самого типу, <code>void</code>), тому компілюється при <code>+=</code>.</p>
+<p><strong><code>OnJumpPressed?.Invoke()</code></strong> — не новий метод, а виклик готового: кожен делегат має
+вбудований <code>Invoke()</code>, який генерує компілятор
+(<code>Delegates_Events_and_Subscriptions.md</code> (../CSharp/Delegates_Events_and_Subscriptions.md) §4).
+Оголошений тут лише сам обробник (лямбда чи <code>OnJumpPerformed</code>).</p>
+<p><strong>Що не скомпілюється:</strong></p>
+<pre><code>// ПОМИЛКА КОМПІЛЯЦІЇ — подія вимагає рівно один параметр, а тут нуль:
+// &quot;Delegate &#x27;Action&lt;InputAction.CallbackContext&gt;&#x27; does not take 0 arguments&quot;
+_inputActions.Player.Jump.performed += () =&gt; OnJumpPressed?.Invoke();</code></pre>
+<p><code>_</code> — не ключове слово, а ідентифікатор, який компілятор (з C# 9) розпізнає як
+&quot;discard&quot;: IDE не підсвічує його як невикористаний параметр, на відміну від <code>ctx</code>.</p>
+<h2 id="section-8-inputaction-callbackcontext-що-в-ньому-є-і-коли-він-потрібен">8. <code>InputAction.CallbackContext</code> — що в ньому є і коли він потрібен</h2>
+<p><code>CallbackContext</code> — <code>struct</code>, оголошений <strong>всередині</strong> класу <code>InputAction</code> (вкладений тип:
+існує лише в контексті дії). Той самий прийом в ізольованому вигляді:</p>
+<pre><code>public class Order
+{
+    public struct Item   // вкладений тип
+    {
+        public string Name;
+        public int Price;
+    }
+}
+
+Order.Item item = new Order.Item { Name = &quot;Меч&quot;, Price = 100 };</code></pre>
+<p>Це &quot;знімок&quot; саме цього одного спрацювання:</p>
+<div class="table-scroll"><table>
+<tr><th>Що дістати</th><th>Член</th><th>Тип</th></tr>
+<tr><td>Значення в момент події</td><td><code>ReadValue&lt;TValue&gt;()</code></td><td><code>TValue</code> (правило типів — розділ 5)</td></tr>
+<tr><td>Значення кнопки як булеве</td><td><code>ReadValueAsButton()</code></td><td><code>bool</code></td></tr>
+<tr><td>Значення без відомого типу</td><td><code>ReadValueAsObject()</code></td><td><code>object</code></td></tr>
+<tr><td>Яка дія</td><td><code>action</code></td><td><code>InputAction</code></td></tr>
+<tr><td>Яка фаза</td><td><code>phase</code></td><td><code>InputActionPhase</code></td></tr>
+<tr><td>Який контрол спрацював</td><td><code>control</code></td><td><code>InputControl</code> (<code>.name</code>, <code>.path</code>, <code>.displayName</code> — рядки)</td></tr>
+<tr><td>Час події (секунди від старту)</td><td><code>time</code></td><td><code>double</code></td></tr>
+<tr><td>Час початку взаємодії</td><td><code>startTime</code></td><td><code>double</code></td></tr>
+<tr><td>Тривалість від початку до події</td><td><code>duration</code></td><td><code>double</code></td></tr>
+<tr><td>Фаза як булеві прапорці</td><td><code>started</code>, <code>performed</code>, <code>canceled</code></td><td><code>bool</code></td></tr>
+</table></div>
+<h3 id="section-коли-context-не-потрібен-а-коли-обов-язковий">Коли <code>context</code> не потрібен, а коли обов&#x27;язковий</h3>
+<p><strong>Проста кнопка — можна ігнорувати</strong> (як <code>Jump</code> у <code>InputService</code>): сам факт &quot;клацнули&quot; —
+вся інформація.</p>
+<pre><code>_fireAction = new InputAction(&quot;Fire&quot;, binding: &quot;&lt;Mouse&gt;/leftButton&quot;);
+_fireAction.performed += _ =&gt; Shoot();
+_fireAction.Enable();</code></pre>
+<p><strong>Аналогове значення — обов&#x27;язковий:</strong> <code>performed</code> приходить щоразу з іншим числом, і без
+<code>context.ReadValue&lt;float&gt;()</code> обробник його не має звідки взяти.</p>
+<pre><code>_zoomAction = new InputAction(&quot;Zoom&quot;, type: InputActionType.Value, binding: &quot;&lt;Mouse&gt;/scroll/y&quot;);
+_zoomAction.performed += context =&gt;
+{
+    float scrollDelta = context.ReadValue&lt;float&gt;();
+    Debug.Log($&quot;Прокрутка: {scrollDelta}&quot;);
+};
+_zoomAction.Enable();</code></pre>
+<p><strong>Кілька біндингів на одну дію — обов&#x27;язковий,</strong> якщо треба знати, яка саме кнопка:</p>
+<pre><code>_fireAction = new InputAction(&quot;Fire&quot;);
+_fireAction.AddBinding(&quot;&lt;Keyboard&gt;/space&quot;);
+_fireAction.AddBinding(&quot;&lt;Mouse&gt;/leftButton&quot;);
+_fireAction.performed += context =&gt; Debug.Log($&quot;Fire triggered by: {context.control.displayName}&quot;);
+_fireAction.Enable();</code></pre>
+<div class="table-scroll"><table>
+<tr><th>Дія</th><th>Тип</th><th>Interaction</th><th>Чи потрібен <code>context</code></th><th>Навіщо</th></tr>
+<tr><td><code>Fire</code>/<code>Jump</code></td><td>Button</td><td>немає</td><td>ні (<code>_</code>)</td><td>сам факт натискання — вся інформація</td></tr>
+<tr><td><code>Zoom</code></td><td>Value</td><td>немає</td><td>так, <code>ReadValue&lt;float&gt;()</code></td><td>подія без значення безглузда</td></tr>
+<tr><td><code>Fire</code> (кілька біндингів)</td><td>Button</td><td>немає</td><td>так, <code>context.control</code></td><td>треба знати, яка саме кнопка</td></tr>
+<tr><td><code>Reload</code></td><td>Button</td><td><code>hold</code></td><td>не обов&#x27;язково, але фази реально різні</td><td>без Interaction всі три фази злиті в одну</td></tr>
+</table></div>
+<h2 id="section-9-відписка-від-подій-inputaction">9. Відписка від подій <code>InputAction</code></h2>
+<p>Загальний принцип — у
+<code>Delegates_Events_and_Subscriptions.md</code> (../CSharp/Delegates_Events_and_Subscriptions.md) §6.
+Застосування саме до <code>InputAction</code>:</p>
+<ul>
+<li><strong><code>InputService</code> (реальний проєкт):</strong> підписка в конструкторі, який виконується раз за</li>
+</ul>
+<p>  все життя гри. Підписник (<code>InputService</code>) і джерело (<code>_inputActions</code>, його ж поле)
+  живуть і помирають разом — відписуватись нема коли. Тому інлайн-лямбда там нормальна.</p>
+<ul>
+<li><strong><code>MonoBehaviour</code>, що слухає дію</strong> (тестові класи нижче, або будь-який компонент на</li>
+</ul>
+<p>  об&#x27;єкті, який можуть знищити раніше за кінець гри): потрібна явна відписка <code>-=</code> в
+  <code>OnDestroy()</code>.</p>
+<ul>
+<li><strong>Чому тоді іменований метод, а не лямбда:</strong> для <code>-=</code> потрібне посилання на <strong>той самий</strong></li>
+</ul>
+<p>  делегат, яким підписувались. Інлайн-лямбда щоразу створює <strong>новий</strong> об&#x27;єкт-делегат —
+  навіть з однаковим текстом <code>-=</code> стару підписку не знайде. Іменований метод — те саме
+  посилання і при <code>+=</code>, і при <code>-=</code>.</p>
+<h2 id="section-10-через-інтерфейс-iplayeractions-згенерований">10. Через інтерфейс <code>IPlayerActions</code> (згенерований)</h2>
+<p>Альтернатива підписці на кожну подію окремо:</p>
+<pre><code>public interface IPlayerActions
+{
+    void OnMove(InputAction.CallbackContext context);
+    void OnJump(InputAction.CallbackContext context);
+    void OnFire(InputAction.CallbackContext context);
+}</code></pre>
+<ul>
+<li><code>Player.AddCallbacks(instance)</code> (і <code>SetCallbacks</code>) підписує <code>OnMove</code> на <strong>всі три</strong> події</li>
+</ul>
+<p>  <code>Move</code> (<code>started</code>, <code>performed</code>, <code>canceled</code>), так само <code>OnJump</code>/<code>OnFire</code>. Тому всередині
+  треба перевіряти <code>context.phase</code> (або <code>context.performed</code>), інакше реакція піде на кожну фазу.</p>
+<h2 id="section-11-inputaction-без-asset-у-для-швидкого-тесту">11. <code>InputAction</code> без asset&#x27;у — для швидкого тесту</h2>
+<p>Той самий тип можна створити вручну, без <code>.inputactions</code> і генерації:</p>
+<ul>
+<li>Конструктор: <code>new InputAction(string name = null, InputActionType type = ..., string binding = null, string interactions = null)</code> —</li>
+</ul>
+<p>  усі параметри опційні; <code>binding</code> — шлях контролу (<code>&quot;&lt;Keyboard&gt;/space&quot;</code>), <code>interactions</code> —
+  правило (<code>&quot;hold(duration=1)&quot;</code>).</p>
+<ul>
+<li><code>AddBinding(string path)</code> — ще один фізичний контрол для тієї самої дії.</li>
+</ul>
+<p>Повний приклад (усі варіанти з розділів 6 і 8 разом, з правильною відпискою з розділу 9):</p>
+<pre><code>using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class WeaponInputTest : MonoBehaviour
+{
+    private InputAction _fireAction;
+    private InputAction _zoomAction;
+    private InputAction _reloadAction;
+
+    private void Awake()
+    {
+        _fireAction = new InputAction(&quot;Fire&quot;, binding: &quot;&lt;Mouse&gt;/leftButton&quot;);
+        _fireAction.performed += OnFirePerformed;
+
+        _zoomAction = new InputAction(&quot;Zoom&quot;, type: InputActionType.Value, binding: &quot;&lt;Mouse&gt;/scroll/y&quot;);
+        _zoomAction.performed += OnZoomPerformed;
+
+        _reloadAction = new InputAction(&quot;Reload&quot;, binding: &quot;&lt;Keyboard&gt;/r&quot;, interactions: &quot;hold(duration=1)&quot;);
+        _reloadAction.started += OnReloadStarted;
+        _reloadAction.performed += OnReloadPerformed;
+        _reloadAction.canceled += OnReloadCanceled;
+
+        _fireAction.Enable();
+        _zoomAction.Enable();
+        _reloadAction.Enable();
+    }
+
+    private void OnFirePerformed(InputAction.CallbackContext context) =&gt; Debug.Log(&quot;BANG!&quot;);
+
+    private void OnZoomPerformed(InputAction.CallbackContext context)
+        =&gt; Debug.Log($&quot;Zoom: {context.ReadValue&lt;float&gt;()}&quot;);
+
+    private void OnReloadStarted(InputAction.CallbackContext context) =&gt; Debug.Log(&quot;Reload: почав тиснути R&quot;);
+    private void OnReloadPerformed(InputAction.CallbackContext context) =&gt; Debug.Log(&quot;Reload: перезарядка!&quot;);
+    private void OnReloadCanceled(InputAction.CallbackContext context) =&gt; Debug.Log(&quot;Reload: скасовано, відпустив зарано&quot;);
+
+    private void OnDestroy()
+    {
+        _fireAction.performed -= OnFirePerformed;
+        _zoomAction.performed -= OnZoomPerformed;
+        _reloadAction.started -= OnReloadStarted;
+        _reloadAction.performed -= OnReloadPerformed;
+        _reloadAction.canceled -= OnReloadCanceled;
+    }
+}</code></pre>
+<h2 id="section-12-enum-и">12. Enum-и</h2>
+<ul>
+<li><code>InputActionType</code> (тип дії в <code>.inputactions</code>): <code>Value</code>, <code>Button</code>, <code>PassThrough</code>.</li>
+<li><code>InputActionPhase</code> (стан дії): <code>Disabled</code>, <code>Waiting</code>, <code>Started</code>, <code>Performed</code>, <code>Canceled</code>.</li>
+</ul>
+<h2 id="section-13-що-віддає-наш-iinputservice">13. Що віддає наш <code>IInputService</code></h2>
+<p>Решта гри бачить ввід лише через інтерфейс:</p>
+<pre><code>public interface IInputService : IService
+{
+    event Action OnJumpPressed;   // порожній Action, без CallbackContext
+    Vector2 GetDirection();       // = _inputActions.Player.Move.ReadValue&lt;Vector2&gt;()
+}</code></pre>
+<ul>
+<li><code>GetDirection()</code> → <code>Vector2</code> (розділ 2: <code>W</code> = <code>(0, 1)</code>).</li>
+<li><code>OnJumpPressed</code> → <code>Action</code> <strong>без параметрів</strong>: <code>CallbackContext</code> лишається всередині</li>
+</ul>
+<p>  <code>InputService</code>; споживачі його не бачать.</p>
+<hr>
+<h2 id="section-14-заготовка-для-твого-співставлення-заповни-сам">14. Заготовка для твого співставлення (заповни сам)</h2>
+<p>Ліві колонки — що дає ввід, середні — що приймають API руху з
+<code>Movement_Approaches.md</code> (../Physics_and_Movement/Movement_Approaches.md). Остання колонка —
+твоя: який крок перетворення потрібен між ними (порожня навмисно).</p>
+<div class="table-scroll"><table>
+<tr><th>Що дає ввід</th><th>Тип</th><th>Що приймає API руху</th><th>Тип</th><th>Перетворення (заповни сам)</th></tr>
+<tr><td><code>GetDirection()</code></td><td><code>Vector2</code></td><td><code>CharacterController.Move(...)</code></td><td><code>Vector3</code> (зсув за кадр)</td><td></td></tr>
+<tr><td><code>GetDirection()</code></td><td><code>Vector2</code></td><td><code>CharacterController.SimpleMove(...)</code></td><td><code>Vector3</code> (швидкість, y ігнорується)</td><td></td></tr>
+<tr><td><code>GetDirection()</code></td><td><code>Vector2</code></td><td><code>Rigidbody.AddForce(..., ForceMode)</code></td><td><code>Vector3</code>, <code>ForceMode</code></td><td></td></tr>
+<tr><td><code>OnJumpPressed</code></td><td><code>Action</code> (без параметрів)</td><td>що прикласти для стрибка</td><td>залежить від підходу (Movement_Approaches, розділи 2 і 3)</td><td></td></tr>
+<tr><td>—</td><td>—</td><td><code>CharacterController.isGrounded</code></td><td><code>bool</code></td><td></td></tr>
+</table></div>
+<p>Показуй заповнену таблицю — я перевірю, а не підкажу наперед.</p>
+<h2 id="section-пов-язане">Пов&#x27;язане</h2>
+<ul>
+<li><code>Delegates_Events_and_Subscriptions.md</code> (../CSharp/Delegates_Events_and_Subscriptions.md) —</li>
+</ul>
+<p>  механіка <code>event</code>/<code>Action</code>/лямбд і загальний принцип &quot;коли потрібна відписка&quot;.</p>
+<ul>
+<li><code>Movement_Approaches.md</code> (../Physics_and_Movement/Movement_Approaches.md) — API руху.</li>
+<li><code>Resources_Load_and_Instantiate.md</code> (../Unity_Basics/Resources_Load_and_Instantiate.md) —</li>
+</ul>
+<p>  інший приклад Unity API за власною абстракцією.</p></main></div></html>

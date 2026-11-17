@@ -1,0 +1,2215 @@
+{
+  "snapshot": "61f582e6d1f1528cdd108a848d654daf1cfb1e5de42fa36a1bce53837283d052",
+  "updated_from": {
+    "snapshot": "61f582e6d1f1528cdd108a848d654daf1cfb1e5de42fa36a1bce53837283d052",
+    "source_revision": {
+      "commit": "c0329b3d84a3f632d2ead1eb6154da86270b50cf",
+      "subject": "Move docs and Claude skills to claude-skills-personal",
+      "branch": "main",
+      "dirty": false
+    }
+  },
+  "responsibilities": [
+    {
+      "text": "Точка збирання гри в Unity. Bootstrapper означає початковий запуск: компонент отримує завісу зі сцени, створює Game та входить у BootstrapState. Сам не містить правил руху.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/GameBootstrapper.cs",
+          "line": 7
+        }
+      ],
+      "parts": [
+        {
+          "text": "Точка збирання гри в Unity",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". Bootstrapper означає початковий запуск: компонент отримує завісу зі сцени, створює Game та входить у BootstrapState. Сам не містить правил руху."
+        }
+      ]
+    },
+    {
+      "text": "Збирає звичайні C#-об’єкти: створює SceneLoader і GameStateMachine. Відділяє створення інфраструктури від Unity-компонента; залежності отримує в конструкторі.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/Game.cs",
+          "line": 7
+        }
+      ],
+      "parts": [
+        {
+          "text": "Збирає звичайні C#-об’єкти: створює SceneLoader і GameStateMachine",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". Відділяє створення інфраструктури від Unity-компонента; залежності отримує в конструкторі."
+        }
+      ]
+    },
+    {
+      "text": "Контракт запуску корутини: потрібен SceneLoader, щоб не залежати від конкретного GameBootstrapper. Реалізацією тут є Unity-компонент, переданий як інтерфейс.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/ICoroutineRunner.cs",
+          "line": 6
+        }
+      ],
+      "parts": [
+        {
+          "text": "Контракт запуску корутини: потрібен SceneLoader, щоб не залежати від конкретного GameBootstrapper",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". Реалізацією тут є Unity-компонент, переданий як інтерфейс."
+        }
+      ]
+    },
+    {
+      "text": "Завантажувач сцени. Якщо потрібна сцена вже активна — одразу викликає передане продовження; інакше запускає корутину, чекає isDone і лише тоді викликає продовження.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/SceneLoader.cs",
+          "line": 8
+        }
+      ],
+      "parts": [
+        {
+          "text": "Завантажувач сцени",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". Якщо потрібна сцена вже активна — одразу викликає передане продовження; інакше запускає корутину, чекає isDone і лише тоді викликає продовження."
+        }
+      ]
+    },
+    {
+      "text": "Машина станів: зберігає три заздалегідь створені стани та поточний стан. Під час переходу викликає Exit попереднього й Enter нового. Друга форма Enter переносить payload — дані переходу, тут назву сцени.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/GameStateMachine.cs",
+          "line": 11
+        }
+      ],
+      "parts": [
+        {
+          "text": "Машина станів: зберігає три заздалегідь створені стани та поточний стан",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". Під час переходу викликає Exit попереднього й Enter нового. Друга форма Enter переносить payload — дані переходу, тут назву сцени."
+        }
+      ]
+    },
+    {
+      "text": "Початковий стан. Реєструє сервіси саме в конструкторі; Enter лише передає назву Level_Arena до LoadLevelState. Це різні моменти запуску.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/BootstrapState.cs",
+          "line": 8
+        }
+      ],
+      "parts": [
+        {
+          "text": "Початковий стан",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". Реєструє сервіси саме в конструкторі; Enter лише передає назву Level_Arena до LoadLevelState. Це різні моменти запуску."
+        }
+      ]
+    },
+    {
+      "text": "Стан завантаження з рядковими даними переходу. Показує завісу, просить SceneLoader завантажити сцену, а в продовженні переходить у GameLoopState. Exit приховує завісу.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/LoadLevelState.cs",
+          "line": 6
+        }
+      ],
+      "parts": [
+        {
+          "text": "Стан завантаження з рядковими даними переходу",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". Показує завісу, просить SceneLoader завантажити сцену, а в продовженні переходить у GameLoopState. Exit приховує завісу."
+        }
+      ]
+    },
+    {
+      "text": "Стан гри. Поточний Enter знаходить prefab Player через сервіс ресурсів, створює екземпляр у (0, 1, 0), знаходить PlayerController і передає сервіс вводу. Власного покадрового циклу тут немає.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/GameLoopState.cs",
+          "line": 8
+        }
+      ],
+      "parts": [
+        {
+          "text": "Стан гри",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". Поточний Enter знаходить prefab Player через сервіс ресурсів, створює екземпляр у (0, 1, 0), знаходить PlayerController і передає сервіс вводу. Власного покадрового циклу тут немає."
+        }
+      ]
+    },
+    {
+      "text": "Спільний контракт виходу зі стану: Exit. Дає машині станів одну форму для зберігання обох різновидів станів.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/IExitableState.cs",
+          "line": 3
+        }
+      ],
+      "parts": [
+        {
+          "text": "Спільний контракт виходу зі стану: Exit",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". Дає машині станів одну форму для зберігання обох різновидів станів."
+        }
+      ]
+    },
+    {
+      "text": "Стан без даних входу: додає Enter() до IExitableState. Його реалізують BootstrapState і GameLoopState.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/IState.cs",
+          "line": 3
+        }
+      ],
+      "parts": [
+        {
+          "text": "Стан без даних входу: додає Enter() до IExitableState",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". Його реалізують BootstrapState і GameLoopState."
+        }
+      ]
+    },
+    {
+      "text": "Узагальнений стан із даними входу: додає Enter(TPayload) до Exit. У LoadLevelState тип даних — string; назва payload означає передану порцію даних, а не окремий Unity-об’єкт.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/IPayloadedState.cs",
+          "line": 3
+        }
+      ],
+      "parts": [
+        {
+          "text": "Узагальнений стан із даними входу: додає Enter(TPayload) до Exit",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". У LoadLevelState тип даних — string; назва payload означає передану порцію даних, а не окремий Unity-об’єкт."
+        }
+      ]
+    },
+    {
+      "text": "Service Locator — сховище сервісів за типом контракту. Instance надає один об’єкт сховища, RegisterService створює й записує сервіс, GetService повертає його. Пошук залежності тут відрізняється від її явної передачі в конструктор.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/Services/AllServices.cs",
+          "line": 8
+        }
+      ],
+      "parts": [
+        {
+          "text": "Service Locator — сховище сервісів за типом контракту",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". Instance надає один об’єкт сховища, RegisterService створює й записує сервіс, GetService повертає його. Пошук залежності тут відрізняється від її явної передачі в конструктор."
+        }
+      ]
+    },
+    {
+      "text": "Порожній маркер для допустимих сервісів у реєстрі. Не задає поведінки вводу або завантаження ресурсів.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/Services/IService.cs",
+          "line": 3
+        }
+      ],
+      "parts": [
+        {
+          "text": "Порожній маркер для допустимих сервісів у реєстрі",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". Не задає поведінки вводу або завантаження ресурсів."
+        }
+      ]
+    },
+    {
+      "text": "Експериментальний створювач сервісів через рефлексію: бере перший відкритий конструктор і рекурсивно створює його параметри. Лексична карта не бачить цей динамічний виклик; його перевірено вручну за ResolveRecursively.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Experimental/ServicesResolver.cs",
+          "line": 7
+        }
+      ],
+      "parts": [
+        {
+          "text": "Експериментальний створювач сервісів через рефлексію: бере перший відкритий конструктор і рекурсивно створює його параметри",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". Лексична карта не бачить цей динамічний виклик; його перевірено вручну за ResolveRecursively."
+        }
+      ]
+    },
+    {
+      "text": "Контракт сервісу ресурсів: завантажити prefab і створити екземпляр із позицією або без неї. Успадковує IService для участі в реєстрі.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/AssetManagement/IAssetProvider.cs",
+          "line": 6
+        }
+      ],
+      "parts": [
+        {
+          "text": "Контракт сервісу ресурсів: завантажити prefab і створити екземпляр із позицією або без неї",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". Успадковує IService для участі в реєстрі."
+        }
+      ]
+    },
+    {
+      "text": "Реалізація контракту ресурсів через Resources.Load і Object.Instantiate. Повертає знайдений ресурс або створений екземпляр; журналює завантаження. Це поточна реалізація проєкту, не рекомендація замінити її.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/AssetManagement/AssetProvider.cs",
+          "line": 5
+        }
+      ],
+      "parts": [
+        {
+          "text": "Реалізація контракту ресурсів через Resources.Load і Object.Instantiate",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". Повертає знайдений ресурс або створений екземпляр; журналює завантаження. Це поточна реалізація проєкту, не рекомендація замінити її."
+        }
+      ]
+    },
+    {
+      "text": "Контракт вводу: напрямок Vector2 та подія натискання стрибка. Споживач може залежати від контракту замість конкретного Input System.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/Input/IInputService.cs",
+          "line": 7
+        }
+      ],
+      "parts": [
+        {
+          "text": "Контракт вводу: напрямок Vector2 та подія натискання стрибка",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". Споживач може залежати від контракту замість конкретного Input System."
+        }
+      ]
+    },
+    {
+      "text": "Адаптер вводу: створює InputActions, вмикає карту Player, переводить Jump.performed у власну подію OnJumpPressed і читає Move у GetDirection.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/Input/InputService.cs",
+          "line": 6
+        }
+      ],
+      "parts": [
+        {
+          "text": "Адаптер вводу: створює InputActions, вмикає карту Player, переводить Jump.performed у власну подію OnJumpPressed і читає Move у GetDirection.",
+          "refs": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Loading curtain — завіса завантаження. Два методи змінюють активність саме того GameObject, де розміщений компонент. У сцені це Image всередині неактивного Curtain; це має значення для видимості.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/Logic/LoadingCurtain.cs",
+          "line": 5
+        }
+      ],
+      "parts": [
+        {
+          "text": "Loading curtain — завіса завантаження",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". Два методи змінюють активність саме того GameObject, де розміщений компонент. У сцені це Image всередині неактивного Curtain; це має значення для видимості."
+        }
+      ]
+    },
+    {
+      "text": "Компонент гравця на main. Серіалізовані поля _characterController, _moveSpeed і _jumpHeight заповнено в prefab. Сервіс вводу приходить через Construct, який також підписує Jump на OnJumpPressed. Update щокадру складає вертикальний і горизонтальний зсув та передає їх у CharacterController.Move. OnDestroy відписує Jump. Rigidbody-логіки тут немає.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 8
+        },
+        {
+          "file": "Assets/Resources/Player.prefab",
+          "line": 126
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 17
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 20
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 35
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 68
+        }
+      ],
+      "parts": [
+        {
+          "text": "Компонент гравця на main. Серіалізовані поля _characterController, _moveSpeed і _jumpHeight",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": " заповнено в prefab",
+          "refs": [
+            1
+          ]
+        },
+        {
+          "text": ". Сервіс вводу приходить через Construct",
+          "refs": [
+            2
+          ]
+        },
+        {
+          "text": ", який також підписує Jump на OnJumpPressed",
+          "refs": [
+            3
+          ]
+        },
+        {
+          "text": ". Update щокадру складає вертикальний і горизонтальний зсув та передає їх у CharacterController.Move",
+          "refs": [
+            4
+          ]
+        },
+        {
+          "text": ". OnDestroy відписує Jump",
+          "refs": [
+            5
+          ]
+        },
+        {
+          "text": ". Rigidbody-логіки тут немає."
+        }
+      ]
+    },
+    {
+      "text": "InputActions.cs — згенерована обгортка Input System 1.14.2. Містить опис дій Player/Move, Jump, Fire, доступ до карти та інтерфейс зворотних викликів. Напрямок: WASD або лівий стік; Jump: пробіл. Це допоміжний згенерований код, а не ще один рукописний сервіс.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/Input/InputActions.cs",
+          "line": 1
+        },
+        {
+          "file": "Assets/Input/InputActions.cs",
+          "line": 138
+        },
+        {
+          "file": "Assets/Input/InputActions.cs",
+          "line": 182
+        },
+        {
+          "file": "Assets/Input/InputActions.cs",
+          "line": 193
+        }
+      ],
+      "parts": [
+        {
+          "text": "InputActions.cs — згенерована обгортка Input System 1.14.2",
+          "refs": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "text": ". Містить опис дій Player/Move, Jump, Fire, доступ до карти та інтерфейс зворотних викликів. Напрямок: WASD або лівий стік; Jump: пробіл. Це допоміжний згенерований код, а не ще один рукописний сервіс."
+        }
+      ]
+    },
+    {
+      "text": "Bootstrap.unity — сцена запуску з активним кореневим Bootstraper, компонентом GameBootstrapper та вкладеною завісою. Level_Arena.unity — арена з площиною, світлом і камерою; у перевіреному тексті сцени немає посилань m_Script.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/Scenes/Bootstrap.unity",
+          "line": 238
+        },
+        {
+          "file": "Assets/Scenes/Bootstrap.unity",
+          "line": 269
+        },
+        {
+          "file": "Assets/Scenes/Level_Arena.unity",
+          "line": 138
+        },
+        {
+          "file": "Assets/Scenes/Level_Arena.unity",
+          "line": 337
+        }
+      ],
+      "parts": [
+        {
+          "text": "Bootstrap.unity — сцена запуску з активним кореневим Bootstraper, компонентом GameBootstrapper та вкладеною завісою",
+          "refs": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "text": ". Level_Arena.unity — арена з площиною, світлом і камерою; у перевіреному тексті сцени немає посилань m_Script."
+        }
+      ]
+    },
+    {
+      "text": "Player.prefab — активний кореневий Player із Transform, відображенням, CharacterController та ввімкненим PlayerController. Поле _characterController вказує на fileID того самого CharacterController; _moveSpeed = 6, _jumpHeight = 1.5. Це значення prefab; зміни в інспекторі сцени чи під час гри тут не перевірено.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/Resources/Player.prefab",
+          "line": 10
+        },
+        {
+          "file": "Assets/Resources/Player.prefab",
+          "line": 88
+        },
+        {
+          "file": "Assets/Resources/Player.prefab",
+          "line": 121
+        },
+        {
+          "file": "Assets/Resources/Player.prefab",
+          "line": 126
+        },
+        {
+          "file": "Assets/Resources/Player.prefab",
+          "line": 127
+        },
+        {
+          "file": "Assets/Resources/Player.prefab",
+          "line": 128
+        }
+      ],
+      "parts": [
+        {
+          "text": "Player.prefab — активний кореневий Player",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": " із Transform, відображенням, CharacterController",
+          "refs": [
+            1
+          ]
+        },
+        {
+          "text": " та ввімкненим PlayerController",
+          "refs": [
+            2
+          ]
+        },
+        {
+          "text": ". Поле _characterController вказує на fileID того самого CharacterController",
+          "refs": [
+            3
+          ]
+        },
+        {
+          "text": "; _moveSpeed = 6",
+          "refs": [
+            4
+          ]
+        },
+        {
+          "text": ", _jumpHeight = 1.5",
+          "refs": [
+            5
+          ]
+        },
+        {
+          "text": ". Це значення prefab; зміни в інспекторі сцени чи під час гри тут не перевірено."
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "text": "Створення: GameBootstrapper → Game → SceneLoader і GameStateMachine → три стани. Передача this у new Game дає SceneLoader доступ до запуску корутин через ICoroutineRunner.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/GameBootstrapper.cs",
+          "line": 14
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/Game.cs",
+          "line": 11
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/Game.cs",
+          "line": 13
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/GameStateMachine.cs",
+          "line": 19
+        }
+      ],
+      "parts": [
+        {
+          "text": "Створення: GameBootstrapper",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": " → Game → SceneLoader і GameStateMachine",
+          "refs": [
+            2
+          ]
+        },
+        {
+          "text": " → три стани",
+          "refs": [
+            3
+          ]
+        },
+        {
+          "text": ". Передача this у new Game",
+          "refs": [
+            1
+          ]
+        },
+        {
+          "text": " дає SceneLoader доступ до запуску корутин через ICoroutineRunner."
+        }
+      ]
+    },
+    {
+      "text": "Реалізація контрактів: GameBootstrapper реалізує ICoroutineRunner; BootstrapState і GameLoopState — IState; LoadLevelState — IPayloadedState<string>. IState та IPayloadedState успадковують IExitableState. Це перевірено за оголошеннями, а не за назвою типу.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/GameBootstrapper.cs",
+          "line": 7
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/BootstrapState.cs",
+          "line": 8
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/GameLoopState.cs",
+          "line": 8
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/LoadLevelState.cs",
+          "line": 6
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/IState.cs",
+          "line": 3
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/IPayloadedState.cs",
+          "line": 3
+        }
+      ],
+      "parts": [
+        {
+          "text": "Реалізація контрактів: GameBootstrapper реалізує ICoroutineRunner",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": "; BootstrapState",
+          "refs": [
+            1
+          ]
+        },
+        {
+          "text": " і GameLoopState",
+          "refs": [
+            2
+          ]
+        },
+        {
+          "text": " — IState; LoadLevelState",
+          "refs": [
+            3
+          ]
+        },
+        {
+          "text": " — IPayloadedState<string>. IState та",
+          "refs": [
+            4
+          ]
+        },
+        {
+          "text": " IPayloadedState успадковують IExitableState",
+          "refs": [
+            5
+          ]
+        },
+        {
+          "text": ". Це перевірено за оголошеннями, а не за назвою типу."
+        }
+      ]
+    },
+    {
+      "text": "Ін’єкція залежностей підтверджена конкретними викликами: GameStateMachine отримує сервіси з AllServices і передає їх у new GameLoopState; GameLoopState передає IInputService у PlayerController.Construct. Сам PlayerController сервіс у реєстрі не шукає.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/GameStateMachine.cs",
+          "line": 21
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/GameStateMachine.cs",
+          "line": 23
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/GameLoopState.cs",
+          "line": 27
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 17
+        }
+      ],
+      "parts": [
+        {
+          "text": "Ін’єкція залежностей підтверджена конкретними викликами: GameStateMachine отримує сервіси з AllServices",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": " і передає їх у new GameLoopState",
+          "refs": [
+            1
+          ]
+        },
+        {
+          "text": "; GameLoopState передає IInputService у PlayerController.Construct",
+          "refs": [
+            2,
+            3
+          ]
+        },
+        {
+          "text": ". Сам PlayerController сервіс у реєстрі не шукає."
+        }
+      ]
+    },
+    {
+      "text": "Динамічне створення: BootstrapState реєструє IAssetProvider → AssetProvider та IInputService → InputService. AllServices передає тип реалізації в ServicesResolver, який викликає конструктор через ConstructorInfo.Invoke, а результат зберігається під типом контракту.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/BootstrapState.cs",
+          "line": 31
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/Services/AllServices.cs",
+          "line": 19
+        },
+        {
+          "file": "Assets/CodeBase/Experimental/ServicesResolver.cs",
+          "line": 19
+        },
+        {
+          "file": "Assets/CodeBase/Experimental/ServicesResolver.cs",
+          "line": 24
+        }
+      ],
+      "parts": [
+        {
+          "text": "Динамічне створення: BootstrapState реєструє IAssetProvider → AssetProvider та IInputService → InputService",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". AllServices",
+          "refs": [
+            1
+          ]
+        },
+        {
+          "text": " передає тип реалізації в ServicesResolver",
+          "refs": [
+            2
+          ]
+        },
+        {
+          "text": ", який викликає конструктор через ConstructorInfo.Invoke",
+          "refs": [
+            3
+          ]
+        },
+        {
+          "text": ", а результат зберігається під типом контракту."
+        }
+      ]
+    },
+    {
+      "text": "Події: InputService підписаний на Jump.performed і викликає OnJumpPressed. PlayerController.Construct додає Jump як підписника, а OnDestroy знімає його, якщо сервіс уже передано. Прив’язку дії Jump до клавіш і пристроїв тут не перевірено.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/Input/InputService.cs",
+          "line": 16
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/Input/IInputService.cs",
+          "line": 9
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 20
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 67
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 68
+        }
+      ],
+      "parts": [
+        {
+          "text": "Події: InputService підписаний на Jump.performed і викликає OnJumpPressed",
+          "refs": [
+            0,
+            1
+          ]
+        },
+        {
+          "text": ". PlayerController.Construct додає Jump як підписника",
+          "refs": [
+            2
+          ]
+        },
+        {
+          "text": ", а OnDestroy знімає його, якщо сервіс уже передано",
+          "refs": [
+            3,
+            4
+          ]
+        },
+        {
+          "text": ". Прив’язку дії Jump до клавіш і пристроїв тут не перевірено."
+        }
+      ]
+    },
+    {
+      "text": "Серіалізація: Bootstrap fileID 327366084 має GUID GameBootstrapper і _curtain → 849449636. Цей компонент має GUID LoadingCurtain та належить Image 849449632; його батько Curtain 374643 неактивний. Посилання перевірено до об’єкта, а не лише за збігом GUID.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/Scenes/Bootstrap.unity",
+          "line": 260
+        },
+        {
+          "file": "Assets/Scenes/Bootstrap.unity",
+          "line": 272
+        },
+        {
+          "file": "Assets/Scenes/Bootstrap.unity",
+          "line": 349
+        },
+        {
+          "file": "Assets/Scenes/Bootstrap.unity",
+          "line": 304
+        },
+        {
+          "file": "Assets/Scenes/Bootstrap.unity",
+          "line": 143
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/GameBootstrapper.cs.meta",
+          "line": 2
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/Logic/LoadingCurtain.cs.meta",
+          "line": 2
+        }
+      ],
+      "parts": [
+        {
+          "text": "Серіалізація: Bootstrap fileID 327366084",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": " має GUID GameBootstrapper",
+          "refs": [
+            5
+          ]
+        },
+        {
+          "text": " і _curtain → 849449636",
+          "refs": [
+            1
+          ]
+        },
+        {
+          "text": ". Цей компонент",
+          "refs": [
+            2
+          ]
+        },
+        {
+          "text": " має GUID LoadingCurtain",
+          "refs": [
+            6
+          ]
+        },
+        {
+          "text": " та належить Image 849449632",
+          "refs": [
+            3
+          ]
+        },
+        {
+          "text": "; його батько Curtain 374643 неактивний",
+          "refs": [
+            4
+          ]
+        },
+        {
+          "text": ". Посилання перевірено до об’єкта, а не лише за збігом GUID."
+        }
+      ]
+    },
+    {
+      "text": "Межа видимості завіси: Show активує Image, але його батько Curtain записаний як неактивний. За Unity 2022.3 SetActive дочірнього об’єкта не активує неактивного батька. Отже, якщо ієрархія лишається такою, показ завіси не випливає з виклику Show. Це статичний висновок, а не спостереження Play Mode. Джерело: https://docs.unity3d.com/2022.3/Documentation/ScriptReference/GameObject.SetActive.html (перевірено 2026-10-23).",
+      "status": "inferred",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/Logic/LoadingCurtain.cs",
+          "line": 9
+        },
+        {
+          "file": "Assets/Scenes/Bootstrap.unity",
+          "line": 143
+        },
+        {
+          "file": "Assets/Scenes/Bootstrap.unity",
+          "line": 304
+        }
+      ],
+      "parts": [
+        {
+          "text": "Межа видимості завіси: Show активує Image",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ", але його батько Curtain записаний як неактивний",
+          "refs": [
+            1
+          ]
+        },
+        {
+          "text": ". За Unity 2022.3 SetActive дочірнього об’єкта",
+          "refs": [
+            2
+          ]
+        },
+        {
+          "text": " не активує неактивного батька. Отже, якщо ієрархія лишається такою, показ завіси не випливає з виклику Show. Це статичний висновок, а не спостереження Play Mode. Джерело: https://docs.unity3d.com/2022.3/Documentation/ScriptReference/GameObject.SetActive.html (перевірено 2026-10-23)."
+        }
+      ]
+    },
+    {
+      "text": "Рух через CharacterController: PlayerController не шукає компонент через GetComponent, а отримує посилання серіалізованим полем. Кожен кадр він читає isGrounded і викликає _characterController.Move. Rigidbody у цьому знімку не використовується.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 8
+        },
+        {
+          "file": "Assets/Resources/Player.prefab",
+          "line": 126
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 25
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 35
+        }
+      ],
+      "parts": [
+        {
+          "text": "Рух через CharacterController: PlayerController не шукає компонент через GetComponent, а отримує посилання серіалізованим полем",
+          "refs": [
+            0,
+            1
+          ]
+        },
+        {
+          "text": ". Кожен кадр він читає isGrounded",
+          "refs": [
+            2
+          ]
+        },
+        {
+          "text": " і викликає _characterController.Move",
+          "refs": [
+            3
+          ]
+        },
+        {
+          "text": ". Rigidbody у цьому знімку не використовується."
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "text": "0. Межі цієї карти. Реальний petPet, гілка main, HEAD c0329b3d84a3f632d2ead1eb6154da86270b50cf; git status --short порожній на початку. Unity 2022.3.62f2. Нижче — перевірений за текстом маршрут запуску, без запуску Unity чи компіляції. Поточна відкрита сцена Editor невідома; старт із Bootstrap є умовою сценарію.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "ProjectSettings/EditorBuildSettings.asset",
+          "line": 7
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/GameBootstrapper.cs",
+          "line": 12
+        }
+      ],
+      "parts": [
+        {
+          "text": "0. Межі цієї карти. Реальний petPet, гілка main, HEAD c0329b3d84a3f632d2ead1eb6154da86270b50cf; git status --short порожній на початку. Unity 2022.3.62f2. Нижче — перевірений за текстом маршрут запуску, без запуску Unity чи компіляції. Поточна відкрита сцена Editor невідома; старт із Bootstrap є умовою сценарію",
+          "refs": [
+            0,
+            1
+          ]
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    {
+      "text": "1. Вхід зі сцени. У Build Settings першою ввімкнено Bootstrap, потім Level_Arena. У Bootstrap є активний кореневий Bootstraper та ввімкнений GameBootstrapper. Сценарій починається з його Awake за умови завантаження цієї сцени. Умови Awake: Unity 2022.3, https://docs.unity3d.com/2022.3/Documentation/ScriptReference/MonoBehaviour.Awake.html (перевірено 2026-10-23).",
+      "status": "inferred",
+      "evidence": [
+        {
+          "file": "ProjectSettings/EditorBuildSettings.asset",
+          "line": 8
+        },
+        {
+          "file": "Assets/Scenes/Bootstrap.unity",
+          "line": 243
+        },
+        {
+          "file": "Assets/Scenes/Bootstrap.unity",
+          "line": 267
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/GameBootstrapper.cs",
+          "line": 12
+        }
+      ],
+      "parts": [
+        {
+          "text": "1. Вхід зі сцени. У Build Settings",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": " першою ввімкнено Bootstrap, потім Level_Arena. У Bootstrap є активний кореневий Bootstraper",
+          "refs": [
+            1
+          ]
+        },
+        {
+          "text": " та ввімкнений GameBootstrapper",
+          "refs": [
+            2
+          ]
+        },
+        {
+          "text": ". Сценарій починається з його Awake",
+          "refs": [
+            3
+          ]
+        },
+        {
+          "text": " за умови завантаження цієї сцени. Умови Awake: Unity 2022.3, https://docs.unity3d.com/2022.3/Documentation/ScriptReference/MonoBehaviour.Awake.html (перевірено 2026-10-23)."
+        }
+      ]
+    },
+    {
+      "text": "2. Занурення в new Game. Awake ще не дійшов до Enter<BootstrapState>: спочатку конструктор Game створює SceneLoader, потім GameStateMachine. Створення станів відбувається всередині цього виклику; після завершення керування повернеться в Awake.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/GameBootstrapper.cs",
+          "line": 14
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/Game.cs",
+          "line": 13
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/Game.cs",
+          "line": 14
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/GameStateMachine.cs",
+          "line": 16
+        }
+      ],
+      "parts": [
+        {
+          "text": "2. Занурення в new Game",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". Awake ще не дійшов до Enter<BootstrapState>: спочатку конструктор Game створює SceneLoader",
+          "refs": [
+            1
+          ]
+        },
+        {
+          "text": ", потім GameStateMachine",
+          "refs": [
+            2
+          ]
+        },
+        {
+          "text": ". Створення станів",
+          "refs": [
+            3
+          ]
+        },
+        {
+          "text": " відбувається всередині цього виклику; після завершення керування повернеться в Awake."
+        }
+      ]
+    },
+    {
+      "text": "3. Занурення в створення сервісів. Першим конструюється BootstrapState. Його конструктор викликає RegisterServices → AllServices.RegisterService → ServicesResolver → конструктор сервісу. Після повернення сервіс записується в словник; так створюються AssetProvider та InputService. InputService вже тут створює й вмикає InputActions.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/GameStateMachine.cs",
+          "line": 19
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/BootstrapState.cs",
+          "line": 19
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/BootstrapState.cs",
+          "line": 31
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/Services/AllServices.cs",
+          "line": 21
+        },
+        {
+          "file": "Assets/CodeBase/Experimental/ServicesResolver.cs",
+          "line": 24
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/Input/InputService.cs",
+          "line": 14
+        }
+      ],
+      "parts": [
+        {
+          "text": "3. Занурення в створення сервісів. Першим конструюється BootstrapState",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". Його конструктор",
+          "refs": [
+            1
+          ]
+        },
+        {
+          "text": " викликає RegisterServices",
+          "refs": [
+            2
+          ]
+        },
+        {
+          "text": " → AllServices.RegisterService",
+          "refs": [
+            3
+          ]
+        },
+        {
+          "text": " → ServicesResolver",
+          "refs": [
+            4
+          ]
+        },
+        {
+          "text": " → конструктор сервісу. Після повернення сервіс записується в словник; так створюються AssetProvider та InputService. InputService вже тут створює й вмикає InputActions",
+          "refs": [
+            5
+          ]
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    {
+      "text": "4. Повернення в конструктор машини станів. Після реєстрації сервісів створюється LoadLevelState; реєстр повертає обидва сервіси для new GameLoopState. Тому залежності GameLoopState вже існують до його Enter. Після завершення конструкторів Awake зберігає Game.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/GameStateMachine.cs",
+          "line": 20
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/GameStateMachine.cs",
+          "line": 21
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/GameStateMachine.cs",
+          "line": 23
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/GameBootstrapper.cs",
+          "line": 14
+        }
+      ],
+      "parts": [
+        {
+          "text": "4. Повернення в конструктор машини станів. Після реєстрації сервісів створюється LoadLevelState",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": "; реєстр повертає обидва сервіси",
+          "refs": [
+            1
+          ]
+        },
+        {
+          "text": " для new GameLoopState",
+          "refs": [
+            2
+          ]
+        },
+        {
+          "text": ". Тому залежності GameLoopState вже існують до його Enter. Після завершення конструкторів Awake зберігає Game",
+          "refs": [
+            3
+          ]
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    {
+      "text": "5. Вхід у початковий стан. Awake викликає DontDestroyOnLoad(this), потім Enter<BootstrapState>. У сцені Bootstraper є кореневим об’єктом; під ним Curtain та Image. Unity 2022.3 описує збереження цільового об’єкта й дочірніх: https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Object.DontDestroyOnLoad.html (перевірено 2026-10-23). Сам факт успішного переходу у виконанні тут не перевірено.",
+      "status": "inferred",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/GameBootstrapper.cs",
+          "line": 15
+        },
+        {
+          "file": "Assets/Scenes/Bootstrap.unity",
+          "line": 255
+        },
+        {
+          "file": "Assets/Scenes/Bootstrap.unity",
+          "line": 258
+        }
+      ],
+      "parts": [
+        {
+          "text": "5. Вхід у початковий стан. Awake викликає DontDestroyOnLoad(this)",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ", потім Enter<BootstrapState>. У сцені Bootstraper є кореневим об’єктом",
+          "refs": [
+            1
+          ]
+        },
+        {
+          "text": "; під ним Curtain та Image",
+          "refs": [
+            2
+          ]
+        },
+        {
+          "text": ". Unity 2022.3 описує збереження цільового об’єкта й дочірніх: https://docs.unity3d.com/2022.3/Documentation/ScriptReference/Object.DontDestroyOnLoad.html (перевірено 2026-10-23). Сам факт успішного переходу у виконанні тут не перевірено."
+        }
+      ]
+    },
+    {
+      "text": "6. Перехід до завантаження. Машина записує BootstrapState як поточний і викликає його Enter. Той одразу просить Enter<LoadLevelState, string>(\"Level_Arena\"). Машина викликає BootstrapState.Exit, записує LoadLevelState і передає йому назву сцени. Це вкладений перехід, а не три незалежні одночасні стани.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/GameStateMachine.cs",
+          "line": 30
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/BootstrapState.cs",
+          "line": 26
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/GameStateMachine.cs",
+          "line": 41
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/LoadLevelState.cs",
+          "line": 20
+        }
+      ],
+      "parts": [
+        {
+          "text": "6. Перехід до завантаження. Машина записує BootstrapState як поточний і викликає його Enter",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". Той одразу просить Enter<LoadLevelState, string>(\"Level_Arena\")",
+          "refs": [
+            1
+          ]
+        },
+        {
+          "text": ". Машина викликає BootstrapState.Exit",
+          "refs": [
+            2
+          ]
+        },
+        {
+          "text": ", записує LoadLevelState і передає йому назву сцени",
+          "refs": [
+            3
+          ]
+        },
+        {
+          "text": ". Це вкладений перехід, а не три незалежні одночасні стани."
+        }
+      ]
+    },
+    {
+      "text": "7. Завантаження та продовження. LoadLevelState.Enter викликає Show і SceneLoader.Load. Якщо сцена вже активна, onLoaded викликається одразу. Інакше Load повертається після запуску корутини; вона чекає isDone та викликає onLoaded пізніше. Порядок залежить від цієї гілки. Видимість завіси має окреме застереження в пояснених зв’язках.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/LoadLevelState.cs",
+          "line": 23
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/SceneLoader.cs",
+          "line": 15
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/SceneLoader.cs",
+          "line": 18
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/SceneLoader.cs",
+          "line": 24
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/SceneLoader.cs",
+          "line": 28
+        }
+      ],
+      "parts": [
+        {
+          "text": "7. Завантаження та продовження. LoadLevelState.Enter викликає Show і SceneLoader.Load",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". Якщо сцена вже активна",
+          "refs": [
+            1
+          ]
+        },
+        {
+          "text": ", onLoaded викликається одразу. Інакше Load повертається після запуску корутини",
+          "refs": [
+            2
+          ]
+        },
+        {
+          "text": "; вона чекає isDone",
+          "refs": [
+            3
+          ]
+        },
+        {
+          "text": " та викликає onLoaded пізніше",
+          "refs": [
+            4
+          ]
+        },
+        {
+          "text": ". Порядок залежить від цієї гілки. Видимість завіси має окреме застереження в пояснених зв’язках."
+        }
+      ]
+    },
+    {
+      "text": "8. Вхід у гру. onLoaded просить Enter<GameLoopState>; машина спочатку викликає LoadLevelState.Exit, що приховує завісу. Потім GameLoopState.Enter завантажує Resources/Player та створює екземпляр у (0, 1, 0). AssetProvider делегує створення Object.Instantiate й повертає об’єкт назад у GameLoopState.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/LoadLevelState.cs",
+          "line": 27
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/LoadLevelState.cs",
+          "line": 29
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/GameStateMachine.cs",
+          "line": 32
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/GameLoopState.cs",
+          "line": 24
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/AssetManagement/AssetProvider.cs",
+          "line": 10
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/AssetManagement/AssetProvider.cs",
+          "line": 28
+        },
+        {
+          "file": "Assets/Resources/Player.prefab",
+          "line": 17
+        }
+      ],
+      "parts": [
+        {
+          "text": "8. Вхід у гру. onLoaded просить Enter<GameLoopState>",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": "; машина спочатку викликає LoadLevelState.Exit",
+          "refs": [
+            2
+          ]
+        },
+        {
+          "text": ", що приховує завісу",
+          "refs": [
+            1
+          ]
+        },
+        {
+          "text": ". Потім GameLoopState.Enter завантажує Resources/Player",
+          "refs": [
+            3
+          ]
+        },
+        {
+          "text": " та створює екземпляр",
+          "refs": [
+            6
+          ]
+        },
+        {
+          "text": " у (0, 1, 0). AssetProvider",
+          "refs": [
+            4
+          ]
+        },
+        {
+          "text": " делегує створення Object.Instantiate",
+          "refs": [
+            5
+          ]
+        },
+        {
+          "text": " й повертає об’єкт назад у GameLoopState."
+        }
+      ]
+    },
+    {
+      "text": "9. Передача вводу і підписка на стрибок. На корені Player є компонент із GUID PlayerController. GameLoopState отримує його та викликає Construct(_inputService); Construct записує поле і підписує Jump на OnJumpPressed. Після цього машина станів маршрут не продовжує: далі рух іде з Update, який викликає Unity.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/Resources/Player.prefab",
+          "line": 120
+        },
+        {
+          "file": "Assets/Resources/Player.prefab",
+          "line": 123
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs.meta",
+          "line": 2
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/GameLoopState.cs",
+          "line": 26
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/GameLoopState.cs",
+          "line": 27
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 19
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 20
+        }
+      ],
+      "parts": [
+        {
+          "text": "9. Передача вводу і підписка на стрибок. На корені Player",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": " є компонент із GUID PlayerController",
+          "refs": [
+            1,
+            2
+          ]
+        },
+        {
+          "text": ". GameLoopState отримує його",
+          "refs": [
+            3
+          ]
+        },
+        {
+          "text": " та викликає Construct(_inputService)",
+          "refs": [
+            4
+          ]
+        },
+        {
+          "text": "; Construct записує поле",
+          "refs": [
+            5
+          ]
+        },
+        {
+          "text": " і підписує Jump на OnJumpPressed",
+          "refs": [
+            6
+          ]
+        },
+        {
+          "text": ". Після цього машина станів маршрут не продовжує: далі рух іде з Update, який викликає Unity."
+        }
+      ]
+    },
+    {
+      "text": "10. Кадр руху. Update спершу перевіряє: якщо контролер на землі і вертикальна швидкість від’ємна, вона стає GroundedVerticalSpeed = -2. Лише на землі напрямок читається з GetDirection і перетворюється з Vector2 (x, y) у Vector3 (x, 0, y); у повітрі лишається останній напрямок. VerticalMovement додає Physics.gravity.y * Time.deltaTime до швидкості і повертає зсув за кадр. HorizontalMovement множить напрямок на _moveSpeed * Time.deltaTime. Обидва зсуви йдуть в один виклик CharacterController.Move.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 23
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 25
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 11
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 29
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 40
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 52
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 53
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 46
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 35
+        }
+      ],
+      "parts": [
+        {
+          "text": "10. Кадр руху. Update",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": " спершу перевіряє: якщо контролер на землі і вертикальна швидкість від’ємна, вона стає GroundedVerticalSpeed = -2",
+          "refs": [
+            1,
+            2
+          ]
+        },
+        {
+          "text": ". Лише на землі напрямок читається з GetDirection",
+          "refs": [
+            3
+          ]
+        },
+        {
+          "text": " і перетворюється з Vector2 (x, y) у Vector3 (x, 0, y)",
+          "refs": [
+            4
+          ]
+        },
+        {
+          "text": "; у повітрі лишається останній напрямок. VerticalMovement додає Physics.gravity.y * Time.deltaTime до швидкості",
+          "refs": [
+            5
+          ]
+        },
+        {
+          "text": " і повертає зсув за кадр",
+          "refs": [
+            6
+          ]
+        },
+        {
+          "text": ". HorizontalMovement множить напрямок на _moveSpeed * Time.deltaTime",
+          "refs": [
+            7
+          ]
+        },
+        {
+          "text": ". Обидва зсуви йдуть в один виклик CharacterController.Move",
+          "refs": [
+            8
+          ]
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    {
+      "text": "11. Стрибок. Jump.performed у InputService викликає OnJumpPressed, а PlayerController.Jump діє лише за умови isGrounded. Тоді вертикальна швидкість стає Mathf.Sqrt(_jumpHeight * -2 * Physics.gravity.y). Наступні кадри Update змінюють її через VerticalMovement. Фізичний розбір цієї формули в мапі не виконується.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/Input/InputService.cs",
+          "line": 16
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 59
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 61
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 52
+        }
+      ],
+      "parts": [
+        {
+          "text": "11. Стрибок. Jump.performed у InputService викликає OnJumpPressed",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ", а PlayerController.Jump діє лише за умови isGrounded",
+          "refs": [
+            1
+          ]
+        },
+        {
+          "text": ". Тоді вертикальна швидкість стає Mathf.Sqrt(_jumpHeight * -2 * Physics.gravity.y)",
+          "refs": [
+            2
+          ]
+        },
+        {
+          "text": ". Наступні кадри Update змінюють її через VerticalMovement",
+          "refs": [
+            3
+          ]
+        },
+        {
+          "text": ". Фізичний розбір цієї формули в мапі не виконується."
+        }
+      ]
+    },
+    {
+      "text": "12. Порядок першого кадру. Construct викликається в тому ж Enter одразу після створення Player, а Update читає _inputService без перевірки на null. Що Unity не викличе Update до Construct, тут не перевірено ні документацією, ні Play Mode.",
+      "status": "unresolved",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/GameLoopState.cs",
+          "line": 25
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/GameLoopState.cs",
+          "line": 27
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 29
+        }
+      ],
+      "parts": [
+        {
+          "text": "12. Порядок першого кадру. Construct викликається в тому ж Enter одразу після створення Player",
+          "refs": [
+            0,
+            1
+          ]
+        },
+        {
+          "text": ", а Update читає _inputService без перевірки на null",
+          "refs": [
+            2
+          ]
+        },
+        {
+          "text": ". Що Unity не викличе Update до Construct, тут не перевірено ні документацією, ні Play Mode."
+        }
+      ]
+    }
+  ],
+  "roadmap": [
+    {
+      "text": "ЗРОБЛЕНО В КОДІ: збирання гри, три стани, реєстр/створення сервісів, завантаження сцени, створення Player, передача вводу, а на main ще й рух і стрибок через CharacterController. Це наявна структура; завершеність уроків, компіляція та Play Mode залишаються окремими неперевіреними фактами.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Infrastructure/GameBootstrapper.cs",
+          "line": 14
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/GameStateMachine.cs",
+          "line": 19
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/GameLoopState.cs",
+          "line": 24
+        },
+        {
+          "file": "Assets/CodeBase/Infrastructure/States/GameLoopState.cs",
+          "line": 27
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 35
+        },
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 61
+        }
+      ],
+      "parts": [
+        {
+          "text": "ЗРОБЛЕНО В КОДІ: збирання гри",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ", три стани, реєстр/створення сервісів",
+          "refs": [
+            1
+          ]
+        },
+        {
+          "text": ", завантаження сцени, створення Player",
+          "refs": [
+            2
+          ]
+        },
+        {
+          "text": ", передача вводу",
+          "refs": [
+            3
+          ]
+        },
+        {
+          "text": ", а на main ще й рух і стрибок через CharacterController",
+          "refs": [
+            4,
+            5
+          ]
+        },
+        {
+          "text": ". Це наявна структура; завершеність уроків, компіляція та Play Mode залишаються окремими неперевіреними фактами."
+        }
+      ],
+      "lesson": "00–04"
+    },
+    {
+      "text": "ПОТОЧНЕ В КОДІ: main містить рух на CharacterController. Гілка phisicsPractice (HEAD 139f3e0) цього коду не має: там PlayerController лише з Construct, див. збережену мапу 2026-10-23. Домовленість про Rigidbody — напрямок навчання з course_state.md, а не доказ реалізації.",
+      "status": "observed",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 35
+        },
+        {
+          "file": "Assets/Resources/Player.prefab",
+          "line": 88
+        }
+      ],
+      "parts": [
+        {
+          "text": "ПОТОЧНЕ В КОДІ: main містить рух на CharacterController",
+          "refs": [
+            0,
+            1
+          ]
+        },
+        {
+          "text": ". Гілка phisicsPractice (HEAD 139f3e0) цього коду не має: там PlayerController лише з Construct, див. збережену мапу 2026-10-23. Домовленість про Rigidbody — напрямок навчання з course_state.md, а не доказ реалізації."
+        }
+      ],
+      "lesson": "04"
+    },
+    {
+      "text": "ЗАПЛАНОВАНЕ РАНІШЕ: опційна Rigidbody-вправа на гілці phisicsPractice згідно з course_state.md; вона стосується руху, який тут зроблено через CharacterController. Ця карта описує main і стану вправи не показує. Питання кінематики з внутрішнього стану залишаються відкритими.",
+      "status": "planned",
+      "evidence": [
+        {
+          "file": "Assets/CodeBase/Player/PlayerController.cs",
+          "line": 35
+        }
+      ],
+      "parts": [
+        {
+          "text": "ЗАПЛАНОВАНЕ РАНІШЕ: опційна Rigidbody-вправа на гілці phisicsPractice згідно з course_state.md; вона стосується руху, який тут зроблено через CharacterController",
+          "refs": [
+            0
+          ]
+        },
+        {
+          "text": ". Ця карта описує main і стану вправи не показує. Питання кінематики з внутрішнього стану залишаються відкритими."
+        }
+      ],
+      "lesson": "04"
+    }
+  ],
+  "flow": {
+    "width": 1060,
+    "height": 2110,
+    "description": "Статична схема за перевіреним знімком коду, без запуску Unity. Суцільні стрілки — маршрут запуску; пунктир — створення залежностей та допоміжні виклики. Натисніть вузол, щоб відкрити код; ↑ повертає до схеми. PlayerController підписується на подію стрибка й щокадру читає напрямок; Update викликає Unity, а не код проєкту. Видимість завіси має застереження в поясненнях.",
+    "nodes": [
+      {
+        "id": "awake",
+        "x": 400,
+        "y": 30,
+        "title": "Вхід: GameBootstrapper.Awake",
+        "subtitle": "За умови запуску Bootstrap",
+        "file": "Assets/CodeBase/Infrastructure/GameBootstrapper.cs",
+        "line": 12
+      },
+      {
+        "id": "game",
+        "x": 400,
+        "y": 160,
+        "title": "new Game(this, curtain)",
+        "subtitle": "Збирання залежностей",
+        "file": "Assets/CodeBase/Infrastructure/GameBootstrapper.cs",
+        "line": 14
+      },
+      {
+        "id": "loader",
+        "x": 40,
+        "y": 290,
+        "title": "new SceneLoader",
+        "subtitle": "Отримує ICoroutineRunner",
+        "file": "Assets/CodeBase/Infrastructure/Game.cs",
+        "line": 13
+      },
+      {
+        "id": "fsm",
+        "x": 400,
+        "y": 290,
+        "title": "new GameStateMachine",
+        "subtitle": "Створює три стани",
+        "file": "Assets/CodeBase/Infrastructure/Game.cs",
+        "line": 14
+      },
+      {
+        "id": "bootstrap",
+        "x": 400,
+        "y": 420,
+        "title": "new BootstrapState",
+        "subtitle": "Реєстрація в конструкторі",
+        "file": "Assets/CodeBase/Infrastructure/States/GameStateMachine.cs",
+        "line": 19
+      },
+      {
+        "id": "services",
+        "x": 400,
+        "y": 550,
+        "title": "RegisterServices",
+        "subtitle": "AssetProvider та InputService",
+        "file": "Assets/CodeBase/Infrastructure/States/BootstrapState.cs",
+        "line": 31
+      },
+      {
+        "id": "resolver",
+        "x": 740,
+        "y": 680,
+        "title": "ServicesResolver",
+        "subtitle": "Рекурсивне створення сервісу",
+        "file": "Assets/CodeBase/Experimental/ServicesResolver.cs",
+        "line": 24
+      },
+      {
+        "id": "input",
+        "x": 40,
+        "y": 680,
+        "title": "InputService",
+        "subtitle": "Створює й вмикає InputActions",
+        "file": "Assets/CodeBase/Infrastructure/Input/InputService.cs",
+        "line": 14
+      },
+      {
+        "id": "return",
+        "x": 400,
+        "y": 810,
+        "title": "Повернення в Awake",
+        "subtitle": "Enter<BootstrapState>()",
+        "file": "Assets/CodeBase/Infrastructure/GameBootstrapper.cs",
+        "line": 16
+      },
+      {
+        "id": "enter",
+        "x": 400,
+        "y": 940,
+        "title": "BootstrapState.Enter",
+        "subtitle": "Перехід до LoadLevelState",
+        "file": "Assets/CodeBase/Infrastructure/States/BootstrapState.cs",
+        "line": 26
+      },
+      {
+        "id": "load",
+        "x": 400,
+        "y": 1070,
+        "title": "LoadLevelState.Enter",
+        "subtitle": "Show → SceneLoader.Load",
+        "file": "Assets/CodeBase/Infrastructure/States/LoadLevelState.cs",
+        "line": 23
+      },
+      {
+        "id": "scene",
+        "x": 40,
+        "y": 1200,
+        "title": "SceneLoader.Load",
+        "subtitle": "Активна сцена або корутина",
+        "file": "Assets/CodeBase/Infrastructure/SceneLoader.cs",
+        "line": 15
+      },
+      {
+        "id": "callback",
+        "x": 400,
+        "y": 1330,
+        "title": "onLoaded",
+        "subtitle": "Перехід до GameLoopState",
+        "file": "Assets/CodeBase/Infrastructure/States/LoadLevelState.cs",
+        "line": 27
+      },
+      {
+        "id": "loop",
+        "x": 400,
+        "y": 1460,
+        "title": "GameLoopState.Enter",
+        "subtitle": "Exit попереднього приховує завісу",
+        "file": "Assets/CodeBase/Infrastructure/States/GameLoopState.cs",
+        "line": 24
+      },
+      {
+        "id": "asset",
+        "x": 740,
+        "y": 1590,
+        "title": "AssetProvider",
+        "subtitle": "Resources.Load / Instantiate",
+        "file": "Assets/CodeBase/Infrastructure/AssetManagement/AssetProvider.cs",
+        "line": 10
+      },
+      {
+        "id": "player",
+        "x": 400,
+        "y": 1720,
+        "title": "PlayerController.Construct",
+        "subtitle": "Зберігає сервіс, підписує Jump",
+        "file": "Assets/CodeBase/Player/PlayerController.cs",
+        "line": 17
+      },
+      {
+        "id": "jump",
+        "x": 740,
+        "y": 1850,
+        "title": "PlayerController.Jump",
+        "subtitle": "Подія OnJumpPressed, лише на землі",
+        "file": "Assets/CodeBase/Player/PlayerController.cs",
+        "line": 57
+      },
+      {
+        "id": "update",
+        "x": 400,
+        "y": 1850,
+        "title": "PlayerController.Update",
+        "subtitle": "Кожен кадр, викликає Unity",
+        "file": "Assets/CodeBase/Player/PlayerController.cs",
+        "line": 23
+      },
+      {
+        "id": "move",
+        "x": 400,
+        "y": 1980,
+        "title": "CharacterController.Move",
+        "subtitle": "Горизонтальний + вертикальний зсув",
+        "file": "Assets/CodeBase/Player/PlayerController.cs",
+        "line": 35
+      }
+    ],
+    "edges": [
+      {
+        "from": "awake",
+        "to": "game",
+        "label": "створює",
+        "side": false
+      },
+      {
+        "from": "game",
+        "to": "loader",
+        "label": "створює",
+        "side": true
+      },
+      {
+        "from": "game",
+        "to": "fsm",
+        "label": "створює",
+        "side": false
+      },
+      {
+        "from": "fsm",
+        "to": "bootstrap",
+        "label": "створює першим",
+        "side": false
+      },
+      {
+        "from": "bootstrap",
+        "to": "services",
+        "label": "викликає",
+        "side": false
+      },
+      {
+        "from": "services",
+        "to": "resolver",
+        "label": "через AllServices",
+        "side": true
+      },
+      {
+        "from": "services",
+        "to": "input",
+        "label": "результат створення",
+        "side": true
+      },
+      {
+        "from": "services",
+        "to": "return",
+        "label": "після завершення всіх конструкторів",
+        "side": false
+      },
+      {
+        "from": "return",
+        "to": "enter",
+        "label": "викликає Enter",
+        "side": false
+      },
+      {
+        "from": "enter",
+        "to": "load",
+        "label": "вкладений перехід",
+        "side": false
+      },
+      {
+        "from": "load",
+        "to": "scene",
+        "label": "завантажує сцену",
+        "side": false
+      },
+      {
+        "from": "scene",
+        "to": "callback",
+        "label": "одразу або після isDone",
+        "side": false
+      },
+      {
+        "from": "callback",
+        "to": "loop",
+        "label": "через машину станів",
+        "side": false
+      },
+      {
+        "from": "loop",
+        "to": "asset",
+        "label": "створює Player",
+        "side": true
+      },
+      {
+        "from": "loop",
+        "to": "player",
+        "label": "отримує компонент і передає ввід",
+        "side": false
+      },
+      {
+        "from": "player",
+        "to": "jump",
+        "label": "підписує на OnJumpPressed",
+        "side": true
+      },
+      {
+        "from": "player",
+        "to": "update",
+        "label": "далі покадрово (Unity)",
+        "side": false
+      },
+      {
+        "from": "update",
+        "to": "move",
+        "label": "викликає",
+        "side": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>petpet/Notes/Unity_Basics/DontDestroyOnLoad.md</title><style>
+body{margin:0;background:#101923;color:#e1eaf2;font:16px/1.7 system-ui}.note-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;max-width:1800px;margin:auto;padding:24px}main{min-width:0}main p{max-width:105ch}main p,li,td,th{overflow-wrap:anywhere}.note-toc{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;padding-right:12px;font-size:14px}.note-toc ul{padding-left:20px}.note-toc li{margin:8px 0}a{color:#8edaff}h2,h3{scroll-margin-top:20px}h2{border-top:1px solid #375168;padding-top:24px}code{color:#64d6c4;font-family:Consolas,monospace}pre{padding:16px;background:#172534;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px;font-size:14px;line-height:1.6}pre code{color:#e1eaf2;white-space:inherit;overflow-wrap:inherit}.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #375168;padding:8px}blockquote{border-left:3px solid #d39df3;padding-left:16px}small{color:#acc0d0}@media(max-width:900px){.note-layout{display:block;padding:16px}.note-toc{position:static;max-height:35vh;margin-bottom:24px}pre{font-size:13px}}</style><div class="note-layout"><nav class="note-toc" aria-label="Зміст конспекту"><details open><summary>Зміст конспекту</summary><ul><li><a href="#section-навіщо">Навіщо</a></li><li><a href="#section-пастка-позначається-gameobject-і-його-діти-не-сестринські-об-єкти">Пастка: позначається GameObject і його ДІТИ, не сестринські об&#x27;єкти</a></li><li><a href="#section-правило-на-майбутнє">Правило на майбутнє</a></li><li><a href="#section-підсумок-бібліотечні-типи-тут">Підсумок: бібліотечні типи тут</a></li><li><a href="#section-пов-язане">Пов&#x27;язане</a></li></ul></details></nav><main>
+<a href="../index.html">← До карти проєкту</a><p><small>HTML-копія збереженого Markdown. Оригінал: petpet/Notes/Unity_Basics/DontDestroyOnLoad.md</small></p><h1 id="section-dontdestroyonload-і-межі-сцен"><code>DontDestroyOnLoad</code> і межі сцен</h1>
+<p>Уперше трапилось: урок 01, <code>GameBootstrapper.Awake()</code> — і практична пастка, знайдена й
+виправлена в сцені <code>Bootstrap</code> цього ж уроку.</p>
+<h2 id="section-навіщо">Навіщо</h2>
+<p>За замовчуванням <code>SceneManager.LoadSceneAsync(name)</code> (без додаткового режиму) вивантажує
+<strong>всі</strong> об&#x27;єкти поточної сцени, коли завантажує нову (<code>LoadSceneMode.Single</code>). Але дещо
+має пережити цей перехід — сам <code>GameBootstrapper</code> і побудований ним граф об&#x27;єктів
+(<code>Game</code>, <code>GameStateMachine</code>, стани), інакше вся FSM обнулиться разом зі зміною сцени.</p>
+<pre><code>private void Awake()
+{
+    _game = new Game(this, _curtain);
+    DontDestroyOnLoad(this);
+    _game.StateMachine.Enter&lt;BootstrapState&gt;();
+}</code></pre>
+<p><code>DontDestroyOnLoad(this)</code> (де <code>this</code> — сам <code>GameBootstrapper</code>, тобто його GameObject)
+позначає той конкретний GameObject незнищуваним при зміні сцени.</p>
+<h2 id="section-пастка-позначається-gameobject-і-його-діти-не-сестринські-об-єкти">Пастка: позначається GameObject і його ДІТИ, не сестринські об&#x27;єкти</h2>
+<p><code>DontDestroyOnLoad</code> зберігає позначений GameObject <strong>і всю його дочірню ієрархію</strong>
+(children, і children дітей, і так далі) — але <strong>не</strong> сусідні об&#x27;єкти на тому самому
+рівні сцени.</p>
+<p><strong>Що сталось у проєкті:</strong> <code>Curtain</code> (Canvas із чорним <code>Image</code> для <code>LoadingCurtain</code>) був
+окремим коренем сцени <code>Bootstrap</code>, а не дитиною <code>Bootstraper</code> (GameObject з
+<code>GameBootstrapper</code>). У <code>.unity</code>-файлі це видно по <code>m_Father: {fileID: 0}</code> в обох — обидва
+кореневі, на одному рівні.</p>
+<p>Наслідок: <code>DontDestroyOnLoad(this)</code> зберігав тільки <code>Bootstraper</code>, а <code>Curtain</code> знищувався
+разом із рештою сцени <code>Bootstrap</code> під час переходу на <code>Level_Arena</code>. Коли пізніше
+<code>LoadLevelState.Exit()</code> викликав <code>_loadingCurtain.Hide()</code> (уже після завантаження нової
+сцени) — об&#x27;єкт до цього моменту вже не існував → <code>MissingReferenceException</code>. І оскільки
+виняток стається всередині <code>Exit()</code>, який <code>GameStateMachine.Enter&lt;TState&gt;()</code> викликає <strong>до</strong>
+переключення на новий стан, виконання зупинилось би там же — <code>GameLoopState.Enter()</code>
+взагалі не встиг би викликатись.</p>
+<p><strong>Виправлення:</strong> перетягнути <code>Curtain</code> в Hierarchy так, щоб він став дочірнім об&#x27;єктом
+<code>Bootstraper</code>. Тоді <code>DontDestroyOnLoad(this)</code> зберігає всю гілку разом.</p>
+<h2 id="section-правило-на-майбутнє">Правило на майбутнє</h2>
+<p>Усе, що має пережити зміну сцени і при цьому не створюється через код (а лежить готовим
+GameObject&#x27;ом у сцені, як <code>Curtain</code>), має бути <strong>дитиною</strong> того GameObject, на якому
+викликається <code>DontDestroyOnLoad</code>, — а не окремим сусіднім об&#x27;єктом, хай навіть на вигляд
+пов&#x27;язаним.</p>
+<h2 id="section-підсумок-бібліотечні-типи-тут">Підсумок: бібліотечні типи тут</h2>
+<h3 id="section-monobehaviour-dontdestroyonload-object-target-namespace-unityengine"><code>MonoBehaviour.DontDestroyOnLoad(Object target)</code> (namespace <code>UnityEngine</code>)</h3>
+<ul>
+<li>Аргумент: <code>target</code> типу <code>UnityEngine.Object</code> (тут — <code>this</code>, сам компонент</li>
+</ul>
+<p>  <code>GameBootstrapper</code>; Unity під капотом захищає <strong>весь GameObject</strong>, на якому цей
+  компонент висить, і всю його дочірню ієрархію).</p>
+<ul>
+<li>Повертає: <code>void</code>. Ефект — побічний: помічає GameObject незнищуваним при</li>
+</ul>
+<p>  <code>SceneManager.LoadSceneAsync</code>.</p>
+<h2 id="section-пов-язане">Пов&#x27;язане</h2>
+<ul>
+<li><code>Coroutines_and_Scene_Loading.md</code> (Coroutines_and_Scene_Loading.md) — сам процес</li>
+</ul>
+<p>  завантаження нової сцени, під час якого стара вивантажується.</p></main></div></html>

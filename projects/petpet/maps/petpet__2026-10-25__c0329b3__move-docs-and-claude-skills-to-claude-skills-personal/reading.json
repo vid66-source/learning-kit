@@ -1,0 +1,953 @@
+{
+  "snapshot": "61f582e6d1f1528cdd108a848d654daf1cfb1e5de42fa36a1bce53837283d052",
+  "documents": [
+    {
+      "document": "petpet/Notes/CSharp/Reflection_Basics.md",
+      "sha256": "97801eacfd472e16645d8c87c390f39117f0eced0b44a0a94e1c1d5edc4955e3"
+    },
+    {
+      "document": "petpet/Notes/CSharp/Generics.md",
+      "sha256": "56c29a3013784941e5d3f6f9009459f0d49c22b02abdfc240acba070a82d2e45"
+    },
+    {
+      "document": "petpet/Notes/CSharp/Generics.md",
+      "sha256": "56c29a3013784941e5d3f6f9009459f0d49c22b02abdfc240acba070a82d2e45"
+    },
+    {
+      "document": "petpet/Notes/CSharp/Interfaces.md",
+      "sha256": "20a2f11453d105ac993f480ca58a6ba690708daaf58f990d349d69af517ed7df"
+    },
+    {
+      "document": "petpet/Notes/CSharp/Interfaces.md",
+      "sha256": "20a2f11453d105ac993f480ca58a6ba690708daaf58f990d349d69af517ed7df"
+    },
+    {
+      "document": "petpet/Notes/CSharp/Downcasting_and_as.md",
+      "sha256": "e78bbf6707a728f1d5235d87c3d226beb4d921453ce5a71524117634c2a5c513"
+    },
+    {
+      "document": "petpet/Notes/CSharp/Delegates_Events_and_Subscriptions.md",
+      "sha256": "6dd3d8eac4242b76eb2ed1dc95320f205609dd0d2675b6323aa5b7747eabca67"
+    },
+    {
+      "document": "petpet/Notes/CSharp/Delegates_Events_and_Subscriptions.md",
+      "sha256": "6dd3d8eac4242b76eb2ed1dc95320f205609dd0d2675b6323aa5b7747eabca67"
+    },
+    {
+      "document": "petpet/Notes/Unity_Basics/Coroutines_and_Scene_Loading.md",
+      "sha256": "aeef0afcfe854b428f29afc13929e0ba278f2856beab11cefc26ce365772253d"
+    },
+    {
+      "document": "petpet/Notes/Unity_Basics/Coroutines_and_Scene_Loading.md",
+      "sha256": "aeef0afcfe854b428f29afc13929e0ba278f2856beab11cefc26ce365772253d"
+    },
+    {
+      "document": "petpet/Notes/Unity_Basics/DontDestroyOnLoad.md",
+      "sha256": "2b1a139c4cf0746bb478f32e961e605cd4c08140f400c64bee1c07054dc14f83"
+    },
+    {
+      "document": "petpet/Notes/Unity_Basics/Resources_Load_and_Instantiate.md",
+      "sha256": "9f33e5a89cfac2a674b688900646c88ac104013fdc81d76b8a220d67ff6d5ac9"
+    },
+    {
+      "document": "petpet/Notes/Unity_Basics/Debug_Logging_and_Reflection.md",
+      "sha256": "bca8d4f632cf78e1729221b22160b7cdceeba4933b1ee8e90725b65dd801c2c4"
+    },
+    {
+      "document": "petpet/Notes/Input/Input_System.md",
+      "sha256": "b9a189514cd51ff2128e0178f307029e196044da9fa99cd502d31880c06bf99f"
+    },
+    {
+      "document": "petpet/Notes/Input/Input_System.md",
+      "sha256": "b9a189514cd51ff2128e0178f307029e196044da9fa99cd502d31880c06bf99f"
+    },
+    {
+      "document": "petpet/Notes/Input/Input_System.md",
+      "sha256": "b9a189514cd51ff2128e0178f307029e196044da9fa99cd502d31880c06bf99f"
+    },
+    {
+      "document": "petpet/Notes/Physics_and_Movement/Movement_Approaches.md",
+      "sha256": "e7a40cea911884f0f448d405c275b6ae4602402e967536642e95d4c87ea20aba"
+    }
+  ],
+  "files": {
+    "Assets/CodeBase/Experimental/ServicesResolver.cs": [
+      {
+        "title": "Рефлексія: створення об’єктів через конструктор",
+        "document": "petpet/Notes/CSharp/Reflection_Basics.md",
+        "sections": [
+          {
+            "title": "Отримання конструкторів",
+            "href": "notes/reflection-constructors.html#section-2-конструктори-типу-constructorinfo"
+          },
+          {
+            "title": "Параметри конструктора та їхні типи",
+            "href": "notes/reflection-constructors.html#section-3-параметри-конструктора-методу-parameterinfo"
+          },
+          {
+            "title": "Створення об’єкта через Invoke",
+            "href": "notes/reflection-constructors.html#section-4-створення-об-єкта-через-конструктор-invoke"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "GetConstructors",
+            "line": 19
+          },
+          {
+            "term": "GetParameters",
+            "line": 20
+          },
+          {
+            "term": "ParameterType",
+            "line": 23
+          },
+          {
+            "term": "Invoke",
+            "line": 24
+          }
+        ]
+      },
+      {
+        "title": "Generics: типові параметри й обмеження",
+        "document": "petpet/Notes/CSharp/Generics.md",
+        "sections": [
+          {
+            "title": "Реальний приклад із проєкту — GameStateMachine.Enter<TState>()",
+            "href": "notes/generic-constraints.html#section-реальний-приклад-із-проєкту-gamestatemachine-enter-tstate"
+          },
+          {
+            "title": "where T : class проти where T : КонкретнийКлас",
+            "href": "notes/generic-constraints.html#section-where-t-class-проти-where-t-конкретнийклас"
+          },
+          {
+            "title": "Обмеження одного типового параметра іншим (where T2 : T1)",
+            "href": "notes/generic-constraints.html#section-обмеження-одного-типового-параметра-іншим-where-t2-t1"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "where",
+            "line": 9
+          },
+          {
+            "term": "class",
+            "line": 7
+          }
+        ]
+      },
+      {
+        "title": "Маркерний інтерфейс IService",
+        "document": "petpet/Notes/CSharp/Interfaces.md",
+        "sections": [
+          {
+            "title": "Маркерні інтерфейси — інтерфейс зовсім без методів",
+            "href": "notes/service-marker.html#section-маркерні-інтерфейси-інтерфейс-зовсім-без-методів"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "IService",
+            "line": 9
+          }
+        ]
+      }
+    ],
+    "Assets/CodeBase/Infrastructure/Services/AllServices.cs": [
+      {
+        "title": "Generics: типові параметри й обмеження",
+        "document": "petpet/Notes/CSharp/Generics.md",
+        "sections": [
+          {
+            "title": "Реальний приклад із проєкту — GameStateMachine.Enter<TState>()",
+            "href": "notes/generic-constraints.html#section-реальний-приклад-із-проєкту-gamestatemachine-enter-tstate"
+          },
+          {
+            "title": "where T : class проти where T : КонкретнийКлас",
+            "href": "notes/generic-constraints.html#section-where-t-class-проти-where-t-конкретнийклас"
+          },
+          {
+            "title": "Обмеження одного типового параметра іншим (where T2 : T1)",
+            "href": "notes/generic-constraints.html#section-обмеження-одного-типового-параметра-іншим-where-t2-t1"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "where",
+            "line": 19
+          },
+          {
+            "term": "class",
+            "line": 8
+          }
+        ]
+      },
+      {
+        "title": "Generics: типізований словник",
+        "document": "petpet/Notes/CSharp/Generics.md",
+        "sections": [
+          {
+            "title": "Dictionary<Type, IExitableState> — generic-колекція",
+            "href": "notes/generic-dictionary.html#section-dictionary-type-iexitablestate-generic-колекція"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "Dictionary",
+            "line": 10
+          }
+        ]
+      },
+      {
+        "title": "Маркерний інтерфейс IService",
+        "document": "petpet/Notes/CSharp/Interfaces.md",
+        "sections": [
+          {
+            "title": "Маркерні інтерфейси — інтерфейс зовсім без методів",
+            "href": "notes/service-marker.html#section-маркерні-інтерфейси-інтерфейс-зовсім-без-методів"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "IService",
+            "line": 10
+          }
+        ]
+      },
+      {
+        "title": "Приведення типів: оператор as",
+        "document": "petpet/Notes/CSharp/Downcasting_and_as.md",
+        "sections": [
+          {
+            "title": "Реальний код — GameStateMachine.cs",
+            "href": "notes/downcasting-as.html#section-реальний-код-gamestatemachine-cs"
+          },
+          {
+            "title": "Чому as, а не (TState)",
+            "href": "notes/downcasting-as.html#section-чому-as-а-не-tstate"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "as",
+            "line": 28
+          }
+        ]
+      },
+      {
+        "title": "Діагностика: Debug.Log та стек викликів",
+        "document": "petpet/Notes/Unity_Basics/Debug_Logging_and_Reflection.md",
+        "sections": [
+          {
+            "title": "Читання стек-трейсу в Console",
+            "href": "notes/debug-logging.html#section-читання-стек-трейсу-в-console"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "Debug",
+            "line": 23
+          },
+          {
+            "term": "Log",
+            "line": 23
+          }
+        ]
+      }
+    ],
+    "Assets/CodeBase/Infrastructure/States/GameStateMachine.cs": [
+      {
+        "title": "Generics: типові параметри й обмеження",
+        "document": "petpet/Notes/CSharp/Generics.md",
+        "sections": [
+          {
+            "title": "Реальний приклад із проєкту — GameStateMachine.Enter<TState>()",
+            "href": "notes/generic-constraints.html#section-реальний-приклад-із-проєкту-gamestatemachine-enter-tstate"
+          },
+          {
+            "title": "where T : class проти where T : КонкретнийКлас",
+            "href": "notes/generic-constraints.html#section-where-t-class-проти-where-t-конкретнийклас"
+          },
+          {
+            "title": "Обмеження одного типового параметра іншим (where T2 : T1)",
+            "href": "notes/generic-constraints.html#section-обмеження-одного-типового-параметра-іншим-where-t2-t1"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "where",
+            "line": 30
+          },
+          {
+            "term": "class",
+            "line": 11
+          }
+        ]
+      },
+      {
+        "title": "Generics: типізований словник",
+        "document": "petpet/Notes/CSharp/Generics.md",
+        "sections": [
+          {
+            "title": "Dictionary<Type, IExitableState> — generic-колекція",
+            "href": "notes/generic-dictionary.html#section-dictionary-type-iexitablestate-generic-колекція"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "Dictionary",
+            "line": 13
+          }
+        ]
+      },
+      {
+        "title": "Контракти інтерфейсів станів",
+        "document": "petpet/Notes/CSharp/Interfaces.md",
+        "sections": [
+          {
+            "title": "Реальний приклад із проєкту",
+            "href": "notes/state-interfaces.html#section-реальний-приклад-із-проєкту"
+          },
+          {
+            "title": "Навіщо саме три вузькі, а не один товстий",
+            "href": "notes/state-interfaces.html#section-навіщо-саме-три-вузькі-а-не-один-товстий"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "IExitableState",
+            "line": 13
+          }
+        ]
+      },
+      {
+        "title": "Приведення типів: оператор as",
+        "document": "petpet/Notes/CSharp/Downcasting_and_as.md",
+        "sections": [
+          {
+            "title": "Реальний код — GameStateMachine.cs",
+            "href": "notes/downcasting-as.html#section-реальний-код-gamestatemachine-cs"
+          },
+          {
+            "title": "Чому as, а не (TState)",
+            "href": "notes/downcasting-as.html#section-чому-as-а-не-tstate"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "as",
+            "line": 34
+          }
+        ]
+      },
+      {
+        "title": "Діагностика: Debug.Log та стек викликів",
+        "document": "petpet/Notes/Unity_Basics/Debug_Logging_and_Reflection.md",
+        "sections": [
+          {
+            "title": "Читання стек-трейсу в Console",
+            "href": "notes/debug-logging.html#section-читання-стек-трейсу-в-console"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "Debug",
+            "line": 25
+          },
+          {
+            "term": "Log",
+            "line": 25
+          }
+        ]
+      }
+    ],
+    "Assets/CodeBase/Infrastructure/States/IExitableState.cs": [
+      {
+        "title": "Контракти інтерфейсів станів",
+        "document": "petpet/Notes/CSharp/Interfaces.md",
+        "sections": [
+          {
+            "title": "Реальний приклад із проєкту",
+            "href": "notes/state-interfaces.html#section-реальний-приклад-із-проєкту"
+          },
+          {
+            "title": "Навіщо саме три вузькі, а не один товстий",
+            "href": "notes/state-interfaces.html#section-навіщо-саме-три-вузькі-а-не-один-товстий"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "IExitableState",
+            "line": 3
+          }
+        ]
+      }
+    ],
+    "Assets/CodeBase/Infrastructure/States/IPayloadedState.cs": [
+      {
+        "title": "Контракти інтерфейсів станів",
+        "document": "petpet/Notes/CSharp/Interfaces.md",
+        "sections": [
+          {
+            "title": "Реальний приклад із проєкту",
+            "href": "notes/state-interfaces.html#section-реальний-приклад-із-проєкту"
+          },
+          {
+            "title": "Навіщо саме три вузькі, а не один товстий",
+            "href": "notes/state-interfaces.html#section-навіщо-саме-три-вузькі-а-не-один-товстий"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "IExitableState",
+            "line": 3
+          }
+        ]
+      }
+    ],
+    "Assets/CodeBase/Infrastructure/States/IState.cs": [
+      {
+        "title": "Контракти інтерфейсів станів",
+        "document": "petpet/Notes/CSharp/Interfaces.md",
+        "sections": [
+          {
+            "title": "Реальний приклад із проєкту",
+            "href": "notes/state-interfaces.html#section-реальний-приклад-із-проєкту"
+          },
+          {
+            "title": "Навіщо саме три вузькі, а не один товстий",
+            "href": "notes/state-interfaces.html#section-навіщо-саме-три-вузькі-а-не-один-товстий"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "IExitableState",
+            "line": 3
+          }
+        ]
+      }
+    ],
+    "Assets/CodeBase/Infrastructure/AssetManagement/IAssetProvider.cs": [
+      {
+        "title": "Маркерний інтерфейс IService",
+        "document": "petpet/Notes/CSharp/Interfaces.md",
+        "sections": [
+          {
+            "title": "Маркерні інтерфейси — інтерфейс зовсім без методів",
+            "href": "notes/service-marker.html#section-маркерні-інтерфейси-інтерфейс-зовсім-без-методів"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "IService",
+            "line": 6
+          }
+        ]
+      }
+    ],
+    "Assets/CodeBase/Infrastructure/Input/IInputService.cs": [
+      {
+        "title": "Маркерний інтерфейс IService",
+        "document": "petpet/Notes/CSharp/Interfaces.md",
+        "sections": [
+          {
+            "title": "Маркерні інтерфейси — інтерфейс зовсім без методів",
+            "href": "notes/service-marker.html#section-маркерні-інтерфейси-інтерфейс-зовсім-без-методів"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "IService",
+            "line": 7
+          }
+        ]
+      },
+      {
+        "title": "Делегати: оголошення події event",
+        "document": "petpet/Notes/CSharp/Delegates_Events_and_Subscriptions.md",
+        "sections": [
+          {
+            "title": "1. Що таке делегат",
+            "href": "notes/delegate-event.html#section-1-що-таке-делегат"
+          },
+          {
+            "title": "2. Скільки різних вбудованих делегатів є — Action/Func-родина",
+            "href": "notes/delegate-event.html#section-2-скільки-різних-вбудованих-делегатів-є-action-func--родина"
+          },
+          {
+            "title": "4. Довготривала підписка: event",
+            "href": "notes/delegate-event.html#section-4-довготривала-підписка-event"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "event",
+            "line": 9
+          },
+          {
+            "term": "Action",
+            "line": 9
+          }
+        ]
+      },
+      {
+        "title": "Контракт IInputService: напрямок та подія",
+        "document": "petpet/Notes/Input/Input_System.md",
+        "sections": [
+          {
+            "title": "13. Що віддає наш IInputService",
+            "href": "notes/input-contract.html#section-13-що-віддає-наш-iinputservice"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "IInputService",
+            "line": 7
+          },
+          {
+            "term": "GetDirection",
+            "line": 11
+          },
+          {
+            "term": "OnJumpPressed",
+            "line": 9
+          }
+        ]
+      }
+    ],
+    "Assets/CodeBase/Infrastructure/Services/IService.cs": [
+      {
+        "title": "Маркерний інтерфейс IService",
+        "document": "petpet/Notes/CSharp/Interfaces.md",
+        "sections": [
+          {
+            "title": "Маркерні інтерфейси — інтерфейс зовсім без методів",
+            "href": "notes/service-marker.html#section-маркерні-інтерфейси-інтерфейс-зовсім-без-методів"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "IService",
+            "line": 3
+          }
+        ]
+      }
+    ],
+    "Assets/CodeBase/Infrastructure/SceneLoader.cs": [
+      {
+        "title": "Делегат Action і одноразовий колбек",
+        "document": "petpet/Notes/CSharp/Delegates_Events_and_Subscriptions.md",
+        "sections": [
+          {
+            "title": "1. Що таке делегат",
+            "href": "notes/delegate-callback.html#section-1-що-таке-делегат"
+          },
+          {
+            "title": "2. Скільки різних вбудованих делегатів є — Action/Func-родина",
+            "href": "notes/delegate-callback.html#section-2-скільки-різних-вбудованих-делегатів-є-action-func--родина"
+          },
+          {
+            "title": "3. Одноразовий колбек: Action як звичайний параметр",
+            "href": "notes/delegate-callback.html#section-3-одноразовий-колбек-action-як-звичайний-параметр"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "Action",
+            "line": 13
+          },
+          {
+            "term": "onLoaded",
+            "line": 13
+          }
+        ]
+      },
+      {
+        "title": "Корутина та завантаження сцени",
+        "document": "petpet/Notes/Unity_Basics/Coroutines_and_Scene_Loading.md",
+        "sections": [
+          {
+            "title": "SceneManager.LoadSceneAsync і AsyncOperation",
+            "href": "notes/scene-coroutine.html#section-scenemanager-loadsceneasync-і-asyncoperation"
+          },
+          {
+            "title": "Корутина, яка чекає завершення",
+            "href": "notes/scene-coroutine.html#section-корутина-яка-чекає-завершення"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "LoadSceneAsync",
+            "line": 23
+          },
+          {
+            "term": "IEnumerator",
+            "line": 21
+          },
+          {
+            "term": "isDone",
+            "line": 24
+          }
+        ]
+      },
+      {
+        "title": "Запуск корутин через ICoroutineRunner",
+        "document": "petpet/Notes/Unity_Basics/Coroutines_and_Scene_Loading.md",
+        "sections": [
+          {
+            "title": "Чому потрібен ICoroutineRunner",
+            "href": "notes/coroutine-runner.html#section-чому-потрібен-icoroutinerunner"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "StartCoroutine",
+            "line": 18
+          },
+          {
+            "term": "IEnumerator",
+            "line": 21
+          }
+        ]
+      }
+    ],
+    "Assets/CodeBase/Infrastructure/Input/InputService.cs": [
+      {
+        "title": "Делегати: оголошення події event",
+        "document": "petpet/Notes/CSharp/Delegates_Events_and_Subscriptions.md",
+        "sections": [
+          {
+            "title": "1. Що таке делегат",
+            "href": "notes/delegate-event.html#section-1-що-таке-делегат"
+          },
+          {
+            "title": "2. Скільки різних вбудованих делегатів є — Action/Func-родина",
+            "href": "notes/delegate-event.html#section-2-скільки-різних-вбудованих-делегатів-є-action-func--родина"
+          },
+          {
+            "title": "4. Довготривала підписка: event",
+            "href": "notes/delegate-event.html#section-4-довготривала-підписка-event"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "event",
+            "line": 10
+          },
+          {
+            "term": "Action",
+            "line": 10
+          }
+        ]
+      },
+      {
+        "title": "Input System: увімкнення, poll та підписка",
+        "document": "petpet/Notes/Input/Input_System.md",
+        "sections": [
+          {
+            "title": "3. Generate C# Class — ланцюг типів від файла до значення",
+            "href": "notes/input-poll-events.html#section-3-generate-c-class-ланцюг-типів-від-файла-до-значення"
+          },
+          {
+            "title": "4. Enable() / Disable() — найпоширеніша перша пастка",
+            "href": "notes/input-poll-events.html#section-4-enable-disable-найпоширеніша-перша-пастка"
+          },
+          {
+            "title": "5. Poll — опитати значення, коли тобі треба",
+            "href": "notes/input-poll-events.html#section-5-poll-опитати-значення-коли-тобі-треба"
+          },
+          {
+            "title": "6. Events — started / performed / canceled",
+            "href": "notes/input-poll-events.html#section-6-events-started-performed-canceled"
+          },
+          {
+            "title": "7. Підписка — сигнатура обробника і лямбди",
+            "href": "notes/input-poll-events.html#section-7-підписка-сигнатура-обробника-і-лямбди"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "InputActions",
+            "line": 8
+          },
+          {
+            "term": "Enable",
+            "line": 15
+          },
+          {
+            "term": "ReadValue",
+            "line": 21
+          },
+          {
+            "term": "performed",
+            "line": 16
+          }
+        ]
+      },
+      {
+        "title": "Контракт IInputService: напрямок та подія",
+        "document": "petpet/Notes/Input/Input_System.md",
+        "sections": [
+          {
+            "title": "13. Що віддає наш IInputService",
+            "href": "notes/input-contract.html#section-13-що-віддає-наш-iinputservice"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "IInputService",
+            "line": 6
+          },
+          {
+            "term": "GetDirection",
+            "line": 19
+          },
+          {
+            "term": "OnJumpPressed",
+            "line": 10
+          }
+        ]
+      }
+    ],
+    "Assets/CodeBase/Infrastructure/ICoroutineRunner.cs": [
+      {
+        "title": "Запуск корутин через ICoroutineRunner",
+        "document": "petpet/Notes/Unity_Basics/Coroutines_and_Scene_Loading.md",
+        "sections": [
+          {
+            "title": "Чому потрібен ICoroutineRunner",
+            "href": "notes/coroutine-runner.html#section-чому-потрібен-icoroutinerunner"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "StartCoroutine",
+            "line": 6
+          },
+          {
+            "term": "IEnumerator",
+            "line": 6
+          }
+        ]
+      }
+    ],
+    "Assets/CodeBase/Infrastructure/GameBootstrapper.cs": [
+      {
+        "title": "DontDestroyOnLoad: межі сцен та ієрархія",
+        "document": "petpet/Notes/Unity_Basics/DontDestroyOnLoad.md",
+        "sections": [
+          {
+            "title": "Пастка: позначається GameObject і його ДІТИ, не сестринські об'єкти",
+            "href": "notes/scene-persistence.html#section-пастка-позначається-gameobject-і-його-діти-не-сестринські-об-єкти"
+          },
+          {
+            "title": "Правило на майбутнє",
+            "href": "notes/scene-persistence.html#section-правило-на-майбутнє"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "DontDestroyOnLoad",
+            "line": 15
+          }
+        ]
+      }
+    ],
+    "Assets/CodeBase/Infrastructure/AssetManagement/AssetProvider.cs": [
+      {
+        "title": "Resources.Load та Object.Instantiate",
+        "document": "petpet/Notes/Unity_Basics/Resources_Load_and_Instantiate.md",
+        "sections": [
+          {
+            "title": "Два окремі кроки, не один виклик",
+            "href": "notes/resource-spawning.html#section-два-окремі-кроки-не-один-виклик"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "Resources",
+            "line": 10
+          },
+          {
+            "term": "Load",
+            "line": 10
+          },
+          {
+            "term": "Instantiate",
+            "line": 21
+          }
+        ]
+      },
+      {
+        "title": "Діагностика: Debug.Log та стек викликів",
+        "document": "petpet/Notes/Unity_Basics/Debug_Logging_and_Reflection.md",
+        "sections": [
+          {
+            "title": "Читання стек-трейсу в Console",
+            "href": "notes/debug-logging.html#section-читання-стек-трейсу-в-console"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "Debug",
+            "line": 12
+          },
+          {
+            "term": "Log",
+            "line": 12
+          }
+        ]
+      }
+    ],
+    "Assets/CodeBase/Infrastructure/States/BootstrapState.cs": [
+      {
+        "title": "Діагностика: Debug.Log та стек викликів",
+        "document": "petpet/Notes/Unity_Basics/Debug_Logging_and_Reflection.md",
+        "sections": [
+          {
+            "title": "Читання стек-трейсу в Console",
+            "href": "notes/debug-logging.html#section-читання-стек-трейсу-в-console"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "Debug",
+            "line": 24
+          },
+          {
+            "term": "Log",
+            "line": 24
+          }
+        ]
+      }
+    ],
+    "Assets/CodeBase/Infrastructure/States/GameLoopState.cs": [
+      {
+        "title": "Діагностика: Debug.Log та стек викликів",
+        "document": "petpet/Notes/Unity_Basics/Debug_Logging_and_Reflection.md",
+        "sections": [
+          {
+            "title": "Читання стек-трейсу в Console",
+            "href": "notes/debug-logging.html#section-читання-стек-трейсу-в-console"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "Debug",
+            "line": 23
+          },
+          {
+            "term": "Log",
+            "line": 23
+          }
+        ]
+      }
+    ],
+    "Assets/CodeBase/Infrastructure/States/LoadLevelState.cs": [
+      {
+        "title": "Діагностика: Debug.Log та стек викликів",
+        "document": "petpet/Notes/Unity_Basics/Debug_Logging_and_Reflection.md",
+        "sections": [
+          {
+            "title": "Читання стек-трейсу в Console",
+            "href": "notes/debug-logging.html#section-читання-стек-трейсу-в-console"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "Debug",
+            "line": 22
+          },
+          {
+            "term": "Log",
+            "line": 22
+          }
+        ]
+      }
+    ],
+    "Assets/CodeBase/Player/PlayerController.cs": [
+      {
+        "title": "Контракт IInputService: напрямок та подія",
+        "document": "petpet/Notes/Input/Input_System.md",
+        "sections": [
+          {
+            "title": "13. Що віддає наш IInputService",
+            "href": "notes/input-contract.html#section-13-що-віддає-наш-iinputservice"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "IInputService",
+            "line": 12
+          },
+          {
+            "term": "GetDirection",
+            "line": 29
+          },
+          {
+            "term": "OnJumpPressed",
+            "line": 20
+          }
+        ]
+      },
+      {
+        "title": "Рух: CharacterController",
+        "document": "petpet/Notes/Physics_and_Movement/Movement_Approaches.md",
+        "sections": [
+          {
+            "title": "2. CharacterController",
+            "href": "notes/movement-character-controller.html#section-2-charactercontroller"
+          },
+          {
+            "title": "6. Типові пастки",
+            "href": "notes/movement-character-controller.html#section-6-типові-пастки"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "CharacterController",
+            "line": 8
+          },
+          {
+            "term": "Move",
+            "line": 35
+          }
+        ]
+      }
+    ],
+    "Assets/Input/InputActions.cs": [
+      {
+        "title": "Input System: згенеровані колбеки",
+        "document": "petpet/Notes/Input/Input_System.md",
+        "sections": [
+          {
+            "title": "3. Generate C# Class — ланцюг типів від файла до значення",
+            "href": "notes/input-generated-callbacks.html#section-3-generate-c-class-ланцюг-типів-від-файла-до-значення"
+          },
+          {
+            "title": "8. InputAction.CallbackContext — що в ньому є і коли він потрібен",
+            "href": "notes/input-generated-callbacks.html#section-8-inputaction-callbackcontext-що-в-ньому-є-і-коли-він-потрібен"
+          },
+          {
+            "title": "10. Через інтерфейс IPlayerActions (згенерований)",
+            "href": "notes/input-generated-callbacks.html#section-10-через-інтерфейс-iplayeractions-згенерований"
+          }
+        ],
+        "evidence": [
+          {
+            "term": "IPlayerActions",
+            "line": 313
+          },
+          {
+            "term": "CallbackContext",
+            "line": 454
+          },
+          {
+            "term": "AddCallbacks",
+            "line": 362
+          }
+        ]
+      }
+    ]
+  }
+}

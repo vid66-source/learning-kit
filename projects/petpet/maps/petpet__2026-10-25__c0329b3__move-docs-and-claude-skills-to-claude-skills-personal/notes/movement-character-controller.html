@@ -1,0 +1,186 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>petpet/Notes/Physics_and_Movement/Movement_Approaches.md</title><style>
+body{margin:0;background:#101923;color:#e1eaf2;font:16px/1.7 system-ui}.note-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;max-width:1800px;margin:auto;padding:24px}main{min-width:0}main p{max-width:105ch}main p,li,td,th{overflow-wrap:anywhere}.note-toc{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;padding-right:12px;font-size:14px}.note-toc ul{padding-left:20px}.note-toc li{margin:8px 0}a{color:#8edaff}h2,h3{scroll-margin-top:20px}h2{border-top:1px solid #375168;padding-top:24px}code{color:#64d6c4;font-family:Consolas,monospace}pre{padding:16px;background:#172534;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px;font-size:14px;line-height:1.6}pre code{color:#e1eaf2;white-space:inherit;overflow-wrap:inherit}.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #375168;padding:8px}blockquote{border-left:3px solid #d39df3;padding-left:16px}small{color:#acc0d0}@media(max-width:900px){.note-layout{display:block;padding:16px}.note-toc{position:static;max-height:35vh;margin-bottom:24px}pre{font-size:13px}}</style><div class="note-layout"><nav class="note-toc" aria-label="Зміст конспекту"><details open><summary>Зміст конспекту</summary><ul><li><a href="#section-мапа-задач">Мапа задач</a></li><li><a href="#section-1-transform-рух-без-фізики">1. <code>transform</code> — рух без фізики</a></li><li><a href="#section-2-charactercontroller">2. <code>CharacterController</code></a></li><li><a href="#section-3-rigidbody">3. <code>Rigidbody</code></a></li><li><a href="#section-4-порівняння">4. Порівняння</a></li><li><a href="#section-5-що-обирати-best-practice">5. Що обирати (best practice)</a></li><li><a href="#section-6-типові-пастки">6. Типові пастки</a></li><li><a href="#section-7-де-це-в-нашому-проєкті">7. Де це в нашому проєкті</a></li></ul></details></nav><main>
+<a href="../index.html">← До карти проєкту</a><p><small>HTML-копія збереженого Markdown. Оригінал: petpet/Notes/Physics_and_Movement/Movement_Approaches.md</small></p><h1 id="section-рух-об-єктів-transform-charactercontroller-rigidbody-довідник-за-задачами">Рух об&#x27;єктів: <code>transform</code>, <code>CharacterController</code>, <code>Rigidbody</code> — довідник за задачами</h1>
+<p>Це не інструкція до уроку 04 і не готовий розв&#x27;язок: у файлі <strong>немає</strong> повного
+<code>PlayerController</code>, немає готового стрибка. Це довідник за принципом **&quot;хочу зробити X →
+який підхід, ключовий API, що з ним відбувається&quot;**. Кожен розділ самодостатній.</p>
+<p>Версія Unity проєкту — <strong>2022.3.62f2</strong>: у цій версії <code>Rigidbody.velocity</code> і
+<code>Rigidbody.drag</code> (у Unity 6 вони перейменовані на <code>linearVelocity</code> і <code>linearDamping</code>).
+Виводу консолі тут немає навмисно: це API рушія, поза Unity не запускається; поведінка
+описана за офіційною документацією (Unity Manual → &quot;Character Controllers&quot;, &quot;Rigidbody&quot;;
+Scripting API → <code>CharacterController</code>, <code>Rigidbody</code>, <code>ForceMode</code>, <code>Physics</code>).</p>
+<h2 id="section-мапа-задач">Мапа задач</h2>
+<div class="table-scroll"><table>
+<tr><th>Хочу</th><th>Підхід</th><th>Ключовий API</th><th>Колізії зі світом</th><th>Хто власник позиції</th><th>Розділ</th></tr>
+<tr><td>Просто перемістити об&#x27;єкт (камера, UI, ефект, телепорт)</td><td><code>transform</code></td><td><code>transform.position</code>, <code>Translate</code></td><td><strong>немає</strong></td><td>твій код</td><td>1</td></tr>
+<tr><td>Рухати персонажа з колізіями, керуючи повністю сам</td><td><code>CharacterController</code></td><td><code>Move(Vector3)</code>, <code>SimpleMove(Vector3)</code></td><td>є, автоматично</td><td>твій код</td><td>2</td></tr>
+<tr><td>Дати рушію рахувати рух: сила, інерція, відскок, штовханина</td><td><code>Rigidbody</code> (не кінематичний)</td><td><code>AddForce</code>, <code>velocity</code></td><td>є, фізичні</td><td>фізичний рушій</td><td>3</td></tr>
+<tr><td>Рухати вручну, але щоб об&#x27;єкт штовхав інші фізичні тіла (платформа, двері)</td><td><code>Rigidbody</code> + <code>isKinematic</code></td><td><code>MovePosition</code>, <code>MoveRotation</code></td><td>штовхає, сам не штовхається</td><td>твій код</td><td>3</td></tr>
+<tr><td>Знати, чи персонаж стоїть на землі</td><td>залежить від підходу</td><td><code>CharacterController.isGrounded</code> / <code>Physics.CheckSphere</code>/<code>Raycast</code></td><td>—</td><td>—</td><td>2, 3</td></tr>
+<tr><td>Реагувати на зіткнення</td><td>залежить від підходу</td><td><code>OnControllerColliderHit</code> / <code>OnCollisionEnter</code> / <code>OnTriggerEnter</code></td><td>—</td><td>—</td><td>2, 3</td></tr>
+</table></div>
+<hr>
+<h2 id="section-1-transform-рух-без-фізики">1. <code>transform</code> — рух без фізики</h2>
+<p><code>transform.position</code>/<code>Translate</code> просто виставляють нові координати. Рушій не перевіряє,
+чи там щось стоїть.</p>
+<pre><code>// об&#x27;єкт пройде крізь стіну і підлогу — колізій тут немає
+transform.position += direction * speed * Time.deltaTime;</code></pre>
+<p>Підходить для того, чого фізика не стосується: камера, елементи UI, візуальні ефекти,
+телепорт у задану точку. <strong>Для персонажа, який ходить по рівню, — не підходить.</strong></p>
+<h2 id="section-2-charactercontroller">2. <code>CharacterController</code></h2>
+<p><strong>Що це.</strong> Компонент-капсула, який сам є колайдером, але <strong>не є фізичним тілом</strong> (на об&#x27;єкті
+не має бути <code>Rigidbody</code>). Не падає і не штовхається сам. Рухається лише через виклики, які
+ти робиш у коді. Колізії зі світом обробляє автоматично: не дасть пройти крізь стіну,
+піднімається на невеликі сходи, може ковзати схилом.</p>
+<h3 id="section-api">API</h3>
+<div class="table-scroll"><table>
+<tr><th>Задача</th><th>API</th><th>Повертає</th><th>Примітка</th></tr>
+<tr><td>Зсунути персонажа на задану відстань</td><td><code>Move(Vector3 motion)</code></td><td><code>CollisionFlags</code></td><td><code>motion</code> — <strong>зсув за кадр</strong>, а не швидкість; множити на <code>Time.deltaTime</code>. Гравітацію <strong>не</strong> застосовує</td></tr>
+<tr><td>Рух зі швидкістю, гравітація вбудована</td><td><code>SimpleMove(Vector3 speed)</code></td><td><code>bool</code> (чи на землі)</td><td>Вісь Y ігнорується → стрибок цим методом неможливий; швидкість в одиницях за секунду</td></tr>
+<tr><td>Чи торкався землі під час останнього <code>Move</code></td><td><code>isGrounded</code></td><td><code>bool</code></td><td>Відображає результат <strong>останнього</strong> <code>Move</code>/<code>SimpleMove</code></td></tr>
+<tr><td>З якими боками щось зіткнулось</td><td>значення <code>CollisionFlags</code></td><td>flags</td><td><code>Below</code>, <code>Above</code>, <code>Sides</code></td></tr>
+<tr><td>Реальна швидкість після останнього руху</td><td><code>velocity</code></td><td><code>Vector3</code></td><td>Лише читання</td></tr>
+<tr><td>Форма капсули</td><td><code>height</code>, <code>radius</code>, <code>center</code></td><td><code>float</code>/<code>Vector3</code></td><td>Центр — в локальних координатах</td></tr>
+<tr><td>Найкрутіший схил, на який можна підійти</td><td><code>slopeLimit</code></td><td><code>float</code> (градуси)</td><td>За замовчуванням 45</td></tr>
+<tr><td>Найвища сходинка, яку персонаж переступить</td><td><code>stepOffset</code></td><td><code>float</code></td><td>За замовчуванням 0.3</td></tr>
+<tr><td>&quot;Товщина шкіри&quot; — зазор для колізій</td><td><code>skinWidth</code></td><td><code>float</code></td><td>За замовчуванням 0.08</td></tr>
+<tr><td>Мінімальний зсув, нижче якого рух ігнорується</td><td><code>minMoveDistance</code></td><td><code>float</code></td><td>За замовчуванням 0.001</td></tr>
+</table></div>
+<pre><code>// зсув за кадр і перевірка, чи упиралась капсула знизу в поверхню
+CollisionFlags flags = _controller.Move(displacement);
+bool touchedBelow = (flags &amp; CollisionFlags.Below) != 0;</code></pre>
+<h3 id="section-зіткнення-й-тригери">Зіткнення й тригери</h3>
+<ul>
+<li><code>OnCollisionEnter/Stay/Exit</code> для <code>CharacterController</code> <strong>не викликаються</strong>. Замість них —</li>
+</ul>
+<p>  <code>OnControllerColliderHit(ControllerColliderHit hit)</code>, який викликається, коли контролер
+  вдарився об колайдер під час <code>Move</code>. У <code>hit</code> є <code>collider</code>, <code>gameObject</code>, <code>normal</code>,
+  <code>moveDirection</code>.</p>
+<ul>
+<li>Тригер-колайдери на <code>CharacterController</code> реагують: <code>OnTriggerEnter</code> спрацьовує (підбір</li>
+</ul>
+<p>  предметів, зони).</p>
+<ul>
+<li><code>CharacterController</code> <strong>не штовхає</strong> <code>Rigidbody</code> сам — якщо це потрібно, реалізуєш у</li>
+</ul>
+<p>  <code>OnControllerColliderHit</code>.</p>
+<h3 id="section-що-не-робить-за-тебе">Що не робить за тебе</h3>
+<ul>
+<li>Не застосовує гравітацію (крім <code>SimpleMove</code>). Вертикальну швидкість і падіння ти</li>
+</ul>
+<p>  обчислюєш сам і додаєш до зсуву в <code>Move</code>.</p>
+<ul>
+<li>Не знає про &quot;стрибок&quot; — це лише твій зсув угору, який ти рахуєш.</li>
+</ul>
+<h2 id="section-3-rigidbody">3. <code>Rigidbody</code></h2>
+<p><strong>Що це.</strong> Справжнє фізичне тіло: гравітація, тертя, інерція, зіткнення обробляє фізичний
+рушій за фіксованими кроками. Ти не задаєш позицію, а прикладаєш силу чи швидкість.</p>
+<h3 id="section-api-8">API</h3>
+<div class="table-scroll"><table>
+<tr><th>Задача</th><th>API</th><th>Примітка</th></tr>
+<tr><td>Прикласти силу</td><td><code>AddForce(Vector3, ForceMode)</code></td><td>Один з чотирьох <code>ForceMode</code>, див. нижче</td></tr>
+<tr><td>Виставити швидкість напряму</td><td><code>velocity</code> (2022.3)</td><td>Обходить сили; у Unity 6 — <code>linearVelocity</code></td></tr>
+<tr><td>Рухати кінематичне тіло</td><td><code>MovePosition(Vector3)</code>, <code>MoveRotation(Quaternion)</code></td><td>Працює з <code>isKinematic = true</code>, застосовується на кроці фізики</td></tr>
+<tr><td>Вимкнути/увімкнути фізику руху</td><td><code>isKinematic</code></td><td>Кінематичне: не реагує на сили, але штовхає інші тіла</td></tr>
+<tr><td>Гравітація</td><td><code>useGravity</code></td><td></td></tr>
+<tr><td>Опір повітря</td><td><code>drag</code> (2022.3)</td><td>У Unity 6 — <code>linearDamping</code></td></tr>
+<tr><td>Заборонити перекидання</td><td><code>constraints = RigidbodyConstraints.FreezeRotation</code></td><td>Інакше капсулу перекидає</td></tr>
+<tr><td>Згладити рух між фізичними кроками</td><td><code>interpolation = RigidbodyInterpolation.Interpolate</code></td><td>Прибирає &quot;тремтіння&quot; візуалу</td></tr>
+<tr><td>Не пролітати крізь тонкі стіни на швидкості</td><td><code>collisionDetectionMode</code></td><td><code>Discrete</code> / <code>Continuous</code> / <code>ContinuousDynamic</code> / <code>ContinuousSpeculative</code></td></tr>
+</table></div>
+<h3 id="section-forcemode-чотири-режими-addforce"><code>ForceMode</code> — чотири режими <code>AddForce</code></h3>
+<div class="table-scroll"><table>
+<tr><th>Режим</th><th>Дія</th><th>Враховує масу</th></tr>
+<tr><td><code>Force</code></td><td>безперервна сила (кожен фізичний крок)</td><td>так</td></tr>
+<tr><td><code>Acceleration</code></td><td>безперервне прискорення</td><td>ні</td></tr>
+<tr><td><code>Impulse</code></td><td>миттєвий поштовх (наприклад, стрибок)</td><td>так</td></tr>
+<tr><td><code>VelocityChange</code></td><td>миттєва зміна швидкості</td><td>ні</td></tr>
+</table></div>
+<pre><code>_rigidbody.AddForce(force, ForceMode.Impulse);                         // миттєвий поштовх
+_rigidbody.MovePosition(_rigidbody.position + displacement);           // кінематичне тіло</code></pre>
+<h3 id="section-правила-роботи-з-фізикою">Правила роботи з фізикою</h3>
+<ul>
+<li>Фізичний код — у <code>FixedUpdate</code>, не в <code>Update</code>. Крок фізики за замовчуванням 0.02 с</li>
+</ul>
+<p>  (Project Settings → Time → Fixed Timestep), а кадри йдуть у нерегулярному ритмі.</p>
+<ul>
+<li>Ввід зчитується в кадрі (<code>Update</code> чи подія Input System), а прикладання сили —</li>
+</ul>
+<p>  на кроці фізики. Ці дві частини між собою узгоджуєш ти.</p>
+<ul>
+<li><code>transform.position</code> на <strong>не</strong>кінематичному <code>Rigidbody</code> не виставляй: це телепорт, що</li>
+</ul>
+<p>  ламає інтерполяцію і фізику. Для переміщення — <code>rb.position</code>/<code>MovePosition</code>.</p>
+<ul>
+<li>Чи стоїть тіло на землі, сам <code>Rigidbody</code> не знає. Звичайний шлях — запит до фізики:</li>
+</ul>
+<p>  <code>Physics.CheckSphere</code>, <code>Physics.Raycast</code>, <code>Physics.SphereCast</code> (шар землі задають через
+  <code>LayerMask</code>).</p>
+<ul>
+<li>Зіткнення: <code>OnCollisionEnter/Stay/Exit</code>, тригери: <code>OnTriggerEnter/Stay/Exit</code>.</li>
+</ul>
+<hr>
+<h2 id="section-4-порівняння">4. Порівняння</h2>
+<div class="table-scroll"><table>
+<tr><th>Критерій</th><th><code>transform</code></th><th><code>CharacterController</code></th><th><code>Rigidbody</code></th></tr>
+<tr><td>Хто власник позиції</td><td>ти</td><td>ти</td><td>фізичний рушій</td></tr>
+<tr><td>Колізії зі світом</td><td>немає</td><td>є</td><td>є</td></tr>
+<tr><td>Гравітація</td><td>немає</td><td>ти сам (крім <code>SimpleMove</code>)</td><td>вбудована</td></tr>
+<tr><td>Стоїть на землі</td><td>—</td><td><code>isGrounded</code></td><td>свій запит (<code>Raycast</code>/<code>CheckSphere</code>)</td></tr>
+<tr><td>Сходи й схили</td><td>немає</td><td>вбудовано (<code>stepOffset</code>, <code>slopeLimit</code>)</td><td>пишеш сам, капсула чіпляється за ребра</td></tr>
+<tr><td>Миттєва зупинка й точна швидкість</td><td>так</td><td>так</td><td>ні (інерція, тертя), доводиться боротись</td></tr>
+<tr><td>Реакція на вибух/штовханину</td><td>немає</td><td>лише якщо напишеш</td><td>природна</td></tr>
+<tr><td>Коли рахується</td><td>будь-коли</td><td>у <code>Move</code></td><td>на кроці фізики (<code>FixedUpdate</code>)</td></tr>
+<tr><td>Колбеки зіткнень</td><td>—</td><td><code>OnControllerColliderHit</code>, <code>OnTriggerEnter</code></td><td><code>OnCollision*</code>, <code>OnTrigger*</code></td></tr>
+</table></div>
+<h2 id="section-5-що-обирати-best-practice">5. Що обирати (best practice)</h2>
+<ul>
+<li><strong>Гравець шутера/екшену, керований клавішами</strong> — <code>CharacterController</code> (або власний</li>
+</ul>
+<p>  кінематичний контролер). Причина: потрібні миттєва відповідь на ввід і точна швидкість,
+  а не інерція. Існують і сторонні кінематичні контролери, коли вбудованого не вистачає
+  (складні схили, рухомі платформи).</p>
+<ul>
+<li><strong>Речі, для яких фізичність — сам геймплей</strong> (транспорт, м&#x27;ячі, ящики, ragdoll) —</li>
+</ul>
+<p>  <code>Rigidbody</code>.</p>
+<ul>
+<li><strong>Рухома платформа чи двері, що мають штовхати інші тіла</strong> — кінематичний <code>Rigidbody</code></li>
+</ul>
+<p>  (<code>isKinematic</code>) із <code>MovePosition</code>.</p>
+<ul>
+<li><strong>Камера, UI, ефекти</strong> — <code>transform</code>.</li>
+<li><strong>Ворог із <code>NavMeshAgent</code></strong> — рухає агент; якщо потрібен <code>Rigidbody</code>, роби його</li>
+</ul>
+<p>  кінематичним, щоб не було двох &quot;власників&quot; позиції.</p>
+<ul>
+<li><strong>Не змішуй</strong> <code>CharacterController</code> і некінематичний <code>Rigidbody</code> на одному об&#x27;єкті — два</li>
+</ul>
+<p>  рушії руху воюють між собою.</p>
+<h2 id="section-6-типові-пастки">6. Типові пастки</h2>
+<div class="table-scroll"><table>
+<tr><th>Симптом</th><th>Причина</th><th>Як виправити</th></tr>
+<tr><td>Персонаж застрягає, дивно поводиться, подвійні події</td><td>На примітиві Capsule залишився власний <code>CapsuleCollider</code> поруч із <code>CharacterController</code></td><td>Видалити <code>CapsuleCollider</code>: контролер сам є колайдером</td></tr>
+<tr><td>Після <code>transform.position = x</code> персонаж лишається на старому місці</td><td>Увімкнений <code>CharacterController</code> перезаписує позицію</td><td>На час телепорту вимкнути контролер (<code>enabled = false</code>), виставити позицію, увімкнути; або <code>Physics.SyncTransforms()</code></td></tr>
+<tr><td>Персонаж рухається різно швидко залежно від FPS</td><td>У <code>Move</code> передано швидкість без <code>Time.deltaTime</code></td><td><code>Move</code> приймає зсув за кадр</td></tr>
+<tr><td><code>isGrounded</code> то <code>true</code>, то <code>false</code> на рівній підлозі</td><td>Він відображає результат лише останнього <code>Move</code>; якщо зсуву вниз нема, контакту з підлогою &quot;нема&quot;</td><td>Щокадру додавай до зсуву невеликий рух вниз (постійний &quot;притиск&quot; до землі) і викликай <code>Move</code> кожного кадру; на землі не обнуляй вертикальну швидкість, а став її на невелике від&#x27;ємне значення (наприклад −2), інакше контакт втрачається</td></tr>
+<tr><td>Персонаж падає крізь підлогу при спавні</td><td>Капсула створена нижче поверхні підлоги</td><td>Низ капсули (<code>позиція.y + center.y − height/2</code>) має бути не нижче за підлогу</td></tr>
+<tr><td><code>Rigidbody</code>-персонажа перекидає</td><td>Не заморожено обертання</td><td><code>constraints = FreezeRotation</code></td></tr>
+<tr><td><code>Rigidbody</code> &quot;тремтить&quot; на екрані</td><td>Рух у <code>FixedUpdate</code>, візуал у <code>Update</code>, без інтерполяції</td><td><code>interpolation = Interpolate</code></td></tr>
+<tr><td>Швидка куля/об&#x27;єкт пролітає крізь тонку стіну</td><td><code>collisionDetectionMode = Discrete</code></td><td><code>Continuous</code> або <code>ContinuousDynamic</code></td></tr>
+<tr><td>Фізика працює по-різному на різних комп&#x27;ютерах</td><td>Прикладання сил у <code>Update</code></td><td>Переносити у <code>FixedUpdate</code></td></tr>
+</table></div>
+<h2 id="section-7-де-це-в-нашому-проєкті">7. Де це в нашому проєкті</h2>
+<ul>
+<li>Урок 04: рухаємо <code>CharacterController</code>; опційне ДЗ ⭐ — те саме на <code>Rigidbody</code>.</li>
+<li>Поточний <code>Assets/Resources/Player.prefab</code> — примітив Capsule; поки на ньому лише</li>
+</ul>
+<p>  <code>CapsuleCollider</code>, тобто пастка з розділу 6 (дубль колайдера) настане, щойно
+  додаси <code>CharacterController</code> і не приберешь колайдер.</p>
+<ul>
+<li>Ворогів у уроці 08 рухатиме <code>NavMeshAgent</code> (кінематичний), а не <code>Rigidbody</code> — див. розділ 5.</li>
+</ul>
+<p>Джерела: <code>https://docs.unity3d.com/ScriptReference/CharacterController.html</code>,
+<code>https://docs.unity3d.com/ScriptReference/Rigidbody.html</code> (документація за версією
+2022.3 доступна вибором версії у правому верхньому куті сторінки).</p></main></div></html>

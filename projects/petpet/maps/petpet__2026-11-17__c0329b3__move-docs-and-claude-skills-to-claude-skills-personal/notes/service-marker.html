@@ -1,0 +1,68 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notes/CSharp/Interfaces.md</title><style>
+body{margin:0;background:#101923;color:#e1eaf2;font:16px/1.7 system-ui}.note-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;max-width:1800px;margin:auto;padding:24px}main{min-width:0}main p{max-width:105ch}main p,li,td,th{overflow-wrap:anywhere}.note-toc{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;padding-right:12px;font-size:14px}.note-toc ul{padding-left:20px}.note-toc li{margin:8px 0}a{color:#8edaff}h2,h3{scroll-margin-top:20px}h2{border-top:1px solid #375168;padding-top:24px}code{color:#64d6c4;font-family:Consolas,monospace}pre{padding:16px;background:#172534;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px;font-size:14px;line-height:1.6}pre code{color:#e1eaf2;white-space:inherit;overflow-wrap:inherit}.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #375168;padding:8px}blockquote{border-left:3px solid #d39df3;padding-left:16px}small{color:#acc0d0}@media(max-width:900px){.note-layout{display:block;padding:16px}.note-toc{position:static;max-height:35vh;margin-bottom:24px}pre{font-size:13px}}</style><div class="note-layout"><nav class="note-toc" aria-label="Зміст конспекту"><details open><summary>Зміст конспекту</summary><ul><li><a href="#section-ізольований-приклад">Ізольований приклад</a></li><li><a href="#section-реальний-приклад-із-проєкту">Реальний приклад із проєкту</a></li><li><a href="#section-навіщо-саме-три-вузькі-а-не-один-товстий">Навіщо саме три вузькі, а не один товстий</a></li><li><a href="#section-маркерні-інтерфейси-інтерфейс-зовсім-без-методів">Маркерні інтерфейси — інтерфейс зовсім без методів</a></li><li><a href="#section-підсумок-бібліотечні-типи-тут">Підсумок: бібліотечні типи тут</a></li><li><a href="#section-пов-язане">Пов&#x27;язане</a></li></ul></details></nav><main>
+<a href="../index.html">← До карти проєкту</a><p><small>HTML-копія збереженого Markdown. Оригінал: Notes/CSharp/Interfaces.md</small></p><h1 id="section-інтерфейси-навіщо">Інтерфейси — навіщо</h1>
+<p>Уперше трапилось: урок 01, коли застряг на написанні <code>GameStateMachine</code> — розібрано з
+нуля на ізольованому прикладі, перед тим як повертатись до generic-обмежень і самого
+класу.</p>
+<h2 id="section-ізольований-приклад">Ізольований приклад</h2>
+<pre><code>public interface ICanMakeSound
+{
+    void MakeSound();
+}
+
+public class Dog : ICanMakeSound
+{
+    public void MakeSound() =&gt; Console.WriteLine(&quot;Гав!&quot;);
+}
+
+public class Cat : ICanMakeSound
+{
+    public void MakeSound() =&gt; Console.WriteLine(&quot;Няв!&quot;);
+}</code></pre>
+<p>Ідея: код, який хоче &quot;змусити когось видати звук&quot;, не повинен знати, чи це <code>Dog</code>, чи
+<code>Cat</code>, чи будь-хто ще — йому достатньо знати, що об&#x27;єкт <strong>уміє</strong> <code>MakeSound()</code>:</p>
+<pre><code>void MakeItSound(ICanMakeSound animal) =&gt; animal.MakeSound();
+
+MakeItSound(new Dog()); // &quot;Гав!&quot;
+MakeItSound(new Cat()); // &quot;Няв!&quot;</code></pre>
+<p>Інтерфейс — контракт &quot;що об&#x27;єкт уміє робити&quot;, без жодної прив&#x27;язки до того, <strong>як</strong> саме
+він це робить усередині. Клас, що реалізує інтерфейс, зобов&#x27;язаний надати тіло для
+кожного його методу — інакше не скомпілюється.</p>
+<h2 id="section-реальний-приклад-із-проєкту">Реальний приклад із проєкту</h2>
+<pre><code>public interface IExitableState { void Exit(); }
+public interface IState : IExitableState { void Enter(); }
+public interface IPayloadedState&lt;TPayload&gt; : IExitableState { void Enter(TPayload payload); }</code></pre>
+<p><code>BootstrapState</code>, <code>LoadLevelState</code>, <code>GameLoopState</code> — три зовсім різні класи з різною
+логікою всередині, але <code>GameStateMachine</code> працює з ними тільки через ці контракти
+(<code>IExitableState</code>/<code>IState</code>/<code>IPayloadedState&lt;TPayload&gt;</code>), не знаючи наперед, який саме
+клас отримає. Це той самий принцип, що й <code>ICanMakeSound</code> вище, тільки на реальному коді.</p>
+<h2 id="section-навіщо-саме-три-вузькі-а-не-один-товстий">Навіщо саме три вузькі, а не один товстий</h2>
+<p>Якби існував один <code>IState</code> одразу з <code>Enter()</code> <strong>і</strong> <code>Enter(TPayload)</code>, кожен клас, якому
+не потрібен параметр (<code>BootstrapState</code>, <code>GameLoopState</code>), був би змушений реалізувати
+метод &quot;для галочки&quot;, яким ніколи не користується. Це Interface Segregation Principle —
+детальніше в <code>PATTERNS.md</code>, розділ уроку 01.</p>
+<h2 id="section-маркерні-інтерфейси-інтерфейс-зовсім-без-методів">Маркерні інтерфейси — інтерфейс зовсім без методів</h2>
+<p>Уперше трапилось: урок 02, <code>IService</code> — інтерфейс, у якому немає жодного методу:</p>
+<pre><code>public interface IService { }</code></pre>
+<p>На перший погляд безглуздо — навіщо контракт, який нічого не обіцяє? Сенс тут не в
+методах, а в самому факті &quot;цей клас належить до такої категорії&quot; — компілятор уміє
+перевіряти належність до інтерфейсу так само, як для звичайного, навіть якщо той
+порожній. Це дозволяє написати generic-обмеження на кшталт <code>where TService : IService</code> —
+метод прийме тільки те, що явно позначило себе цим маркером, і відхилить усе інше (навіть
+якщо в того &quot;усього іншого&quot; технічно є потрібні поля чи методи). Це просто спосіб сказати
+компілятору &quot;ось ця група типів — навмисно одна категорія&quot;, без спільної поведінки.</p>
+<h2 id="section-підсумок-бібліотечні-типи-тут">Підсумок: бібліотечні типи тут</h2>
+<p>Цей файл — про мовну фічу C# (інтерфейси), не про конкретну бібліотеку. Усі типи в
+прикладах (<code>ICanMakeSound</code>, <code>Dog</code>, <code>Cat</code>, <code>IExitableState</code>, <code>IState</code>,
+<code>IPayloadedState&lt;TPayload&gt;</code>, <code>IService</code>) — навчальні або проєктні, не з <code>.NET</code>/Unity
+бібліотек. Єдиний зовнішній тип, що трапляється — <code>Console</code> (namespace <code>System</code>),
+метод <code>Console.WriteLine(string)</code> → <code>void</code>, той самий, що й в усіх інших
+ізольованих C#-прикладах у цих конспектах (не Unity — тому не <code>Debug.Log</code>, дивись
+різницю в <code>Debug_Logging_and_Reflection.md</code> (../Unity_Basics/Debug_Logging_and_Reflection.md)).</p>
+<h2 id="section-пов-язане">Пов&#x27;язане</h2>
+<ul>
+<li><code>Generics.md</code> (Generics.md) — <code>where T : IState</code> використовує саме цю ідею: обмежити</li>
+</ul>
+<p>  тип не через успадкування від класу, а через &quot;уміє робити X&quot; (або, у випадку маркера,
+  просто &quot;належить до X&quot;).</p></main></div></html>

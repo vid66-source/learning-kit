@@ -1,0 +1,300 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>petpet/Notes/CSharp/Delegates_Events_and_Subscriptions.md</title><style>
+body{margin:0;background:#101923;color:#e1eaf2;font:16px/1.7 system-ui}.note-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;max-width:1800px;margin:auto;padding:24px}main{min-width:0}main p{max-width:105ch}main p,li,td,th{overflow-wrap:anywhere}.note-toc{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;padding-right:12px;font-size:14px}.note-toc ul{padding-left:20px}.note-toc li{margin:8px 0}a{color:#8edaff}h2,h3{scroll-margin-top:20px}h2{border-top:1px solid #375168;padding-top:24px}code{color:#64d6c4;font-family:Consolas,monospace}pre{padding:16px;background:#172534;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px;font-size:14px;line-height:1.6}pre code{color:#e1eaf2;white-space:inherit;overflow-wrap:inherit}.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #375168;padding:8px}blockquote{border-left:3px solid #d39df3;padding-left:16px}small{color:#acc0d0}@media(max-width:900px){.note-layout{display:block;padding:16px}.note-toc{position:static;max-height:35vh;margin-bottom:24px}pre{font-size:13px}}</style><div class="note-layout"><nav class="note-toc" aria-label="Зміст конспекту"><details open><summary>Зміст конспекту</summary><ul><li><a href="#section-1-що-таке-делегат">1. Що таке делегат</a></li><li><a href="#section-2-скільки-різних-вбудованих-делегатів-є-action-func--родина">2. Скільки різних вбудованих делегатів є — <code>Action</code>/<code>Func</code>-родина</a></li><li><a href="#section-3-одноразовий-колбек-action-як-звичайний-параметр">3. Одноразовий колбек: <code>Action</code> як звичайний параметр</a></li><li><a href="#section-4-довготривала-підписка-event">4. Довготривала підписка: <code>event</code></a></li><li><a href="#section-5-подія-з-параметром-event-action-t">5. Подія з параметром: <code>event Action&lt;T&gt;</code></a></li><li><a href="#section-6-одне-джерело-кілька-різних-подій-одночасно">6. Одне джерело — кілька різних подій одночасно</a></li><li><a href="#section-7-інші-форми-подій-які-трапляться-поза-цим-проєктом-для-впізнавання-не-для-використання-тут">7. Інші форми подій, які трапляться поза цим проєктом (для впізнавання, не для використання тут)</a></li><li><a href="#section-підсумок-делегатні-типи-бібліотеки-які-тут-з-явились">Підсумок: делегатні типи бібліотеки, які тут з&#x27;явились</a></li><li><a href="#section-пов-язане">Пов&#x27;язане</a></li></ul></details></nav><main>
+<a href="../index.html">← До карти проєкту</a><p><small>HTML-копія збереженого Markdown. Оригінал: petpet/Notes/CSharp/Delegates_Events_and_Subscriptions.md</small></p><h1 id="section-делегати-event-і-підписки">Делегати, <code>event</code> і підписки</h1>
+<p>Уперше трапилось: урок 01, <code>SceneLoader.Load(...)</code> / <code>LoadLevelState.onLoaded</code> (делегат
+як одноразовий колбек). Урок 03 додав другий випадок — довготривала підписка
+(<code>event</code>) для <code>IInputService</code>, і третій — подія, яка передає параметр
+(<code>InputAction.CallbackContext</code>). Це один об&#x27;єднаний конспект, бо всі три — варіації
+однієї механіки (делегат), не три різні теми.</p>
+<h2 id="section-1-що-таке-делегат">1. Що таке делегат</h2>
+<p>Делегат — тип, значенням якого є <strong>посилання на метод</strong>, а не на дані. Усі &quot;звичайні&quot;
+типи (<code>int</code>, <code>string</code>, твій власний клас) описують дані; делегат описує &quot;щось, що можна
+викликати&quot; — конкретний метод з певною сигнатурою (параметри + тип результату).</p>
+<h2 id="section-2-скільки-різних-вбудованих-делегатів-є-action-func--родина">2. Скільки різних вбудованих делегатів є — <code>Action</code>/<code>Func</code>-родина</h2>
+<p>.NET визначає дві родини готових generic-делегатів, розрізнені лише кількістю
+параметрів і тим, чи є результат:</p>
+<div class="table-scroll"><table>
+<tr><th>Тип</th><th>Параметрів</th><th>Повертає</th></tr>
+<tr><td><code>Action</code></td><td>0</td><td>нічого (<code>void</code>)</td></tr>
+<tr><td><code>Action&lt;T&gt;</code></td><td>1</td><td>нічого</td></tr>
+<tr><td><code>Action&lt;T1, T2&gt;</code></td><td>2</td><td>нічого</td></tr>
+<tr><td>...</td><td>до 16 типів-параметрів</td><td>нічого</td></tr>
+<tr><td><code>Func&lt;TResult&gt;</code></td><td>0</td><td><code>TResult</code></td></tr>
+<tr><td><code>Func&lt;T, TResult&gt;</code></td><td>1</td><td><code>TResult</code></td></tr>
+<tr><td>...</td><td>до 16 типів-параметрів</td><td><code>TResult</code></td></tr>
+</table></div>
+<p>Тобто &quot;скільки їх&quot; — не фіксоване мале число: <code>Action</code>/<code>Func</code> є з 0 до 16
+параметрів, обираєш за тим, скільки аргументів приймає метод, який хочеш передати.
+На практиці рідко потрібно більше 1-2. У проєкті поки трапились тільки <code>Action</code> (0
+параметрів) і <code>Action&lt;InputAction.CallbackContext&gt;</code> (1 параметр).</p>
+<p>Є ще третій варіант — <strong>власний named delegate</strong> через ключове слово <code>delegate</code>:</p>
+<pre><code>public delegate void ScoredHandler(int points);</code></pre>
+<p>Робить те саме, що <code>Action&lt;int&gt;</code>, але з власною, читабельнішою назвою типу замість
+generic-запису. У проєкті поки не знадобився — <code>Action</code>/<code>Action&lt;T&gt;</code> покривають усе, що
+є, і <code>event Action&lt;int&gt; Scored</code> виглядає не гірше за <code>event ScoredHandler Scored</code>.</p>
+<h2 id="section-3-одноразовий-колбек-action-як-звичайний-параметр">3. Одноразовий колбек: <code>Action</code> як звичайний параметр</h2>
+<p><strong>Приклад із проєкту</strong> — <code>LoadLevelState.cs</code> / <code>SceneLoader.cs</code> (урок 01):</p>
+<pre><code>// LoadLevelState.cs
+public void Enter(string sceneName)
+{
+    _loadingCurtain.Show();
+    _sceneLoader.Load(sceneName, onLoaded);
+}
+
+private void onLoaded() =&gt; _stateMachine.Enter&lt;GameLoopState&gt;();</code></pre>
+<pre><code>// SceneLoader.cs
+public void Load(string sceneName, Action onLoaded = null)
+{
+    if (SceneManager.GetActiveScene().name == sceneName)
+        onLoaded?.Invoke();
+    else
+        _coroutineRunner.StartCoroutine(LoadScene(sceneName, onLoaded));
+}</code></pre>
+<p><code>_sceneLoader.Load(sceneName, onLoaded)</code> передає <code>onLoaded</code> <strong>без дужок</strong> — не
+викликає, а передає посилання на метод. Компілятор сам загортає пару &quot;цей метод + цей
+екземпляр <code>LoadLevelState</code>&quot; у делегат-об&#x27;єкт (<strong>method group conversion</strong>), бо
+цільовий параметр очікує <code>Action</code>. <code>Action onLoaded</code> усередині <code>SceneLoader</code> — це
+звичайний параметр методу, той самий механізм, що й <code>string sceneName</code> поруч, тільки
+тип інший; окрема змінна не потрібна, сам параметр і є &quot;місцем зберігання&quot; на час
+виконання методу.</p>
+<p><code>onLoaded?.Invoke()</code> виконує метод, загорнутий у делегат; <code>?.</code> захищає від
+<code>NullReferenceException</code>, якщо викликати <code>Load</code> без колбека (звідси й <code>= null</code> за
+замовчуванням у сигнатурі).</p>
+<p><strong>Чому саме так, а не прямий виклик:</strong> якби <code>SceneLoader</code> сам викликав щось на
+кшталт <code>_stateMachine.Enter&lt;GameLoopState&gt;()</code> напряму, він був би змушений знати про
+<code>GameStateMachine</code> — зайва залежність і порушення SRP. Через <code>Action</code>-колбек
+<code>SceneLoader</code> каже &quot;я завантажу сцену і повідомлю, викликавши те, що мені дали&quot;, і
+йому байдуже, що саме викликається.</p>
+<p>Це — <strong>одноразовий</strong> колбек: викликається рівно один раз, після чого делегат нікому
+більше не потрібен. Наступний розділ — інший випадок: коли треба підписатись
+надовго і отримувати сповіщення про <strong>кожне</strong> повторення події.</p>
+<h2 id="section-4-довготривала-підписка-event">4. Довготривала підписка: <code>event</code></h2>
+<p><code>event Action Ringing</code> — спрощено, <strong>список посилань на методи</strong> (multicast
+delegate), який зберігає клас-власник. <code>+=</code> не викликає нічого — він <strong>додає</strong> метод
+у цей список. <code>-=</code> — <strong>видаляє</strong> з нього. Коли власник робить <code>Ringing?.Invoke()</code>, він
+проходить по всьому поточному списку й викликає кожен метод, що там є:</p>
+<pre><code>_alarmClock.Ringing += OnAlarm;    // список: [OnAlarm]
+_alarmClock.Ringing += OnSnooze;   // список: [OnAlarm, OnSnooze]
+_alarmClock.TriggerAlarm();        // викличе ОБИДВА
+_alarmClock.Ringing -= OnAlarm;    // список: [OnSnooze]</code></pre>
+<p>Ніякої магії — це такий самий список, як <code>List&lt;Action&gt;</code>, тільки з вбудованою мовною
+підтримкою <code>+=</code>/<code>-=</code>/<code>Invoke()</code> замість <code>.Add()</code>/<code>.Remove()</code>/<code>foreach</code>.</p>
+<p><strong>Звідки береться сам метод <code>Invoke()</code>:</strong> це не щось, що треба писати самому —
+<strong>кожен</strong> делегат (<code>Action</code>, <code>Action&lt;T&gt;</code>, <code>Func&lt;T&gt;</code>, будь-який) автоматично має
+вбудовані методи <code>Invoke()</code>/<code>BeginInvoke()</code>/<code>EndInvoke()</code>, згенеровані компілятором
+разом із самим типом делегата. <code>Ringing?.Invoke()</code> — це не оголошення нового методу,
+а виклик <strong>уже готового</strong> методу на об&#x27;єкті <code>Ringing</code> (з <code>?.</code> перед ним, щоб не
+впасти на <code>NullReferenceException</code>, якщо підписників ще нема). Метод, який реально
+<strong>написаний</strong> тут — це <code>TriggerAlarm()</code> (чи інша функція, всередині якої стоїть цей
+рядок).</p>
+<p><strong>Наскрізний приклад (ізольований):</strong></p>
+<pre><code>public interface IAlarmClock
+{
+    event Action Ringing;
+}
+
+public class AlarmClock : IAlarmClock
+{
+    public event Action Ringing;
+
+    public void TriggerAlarm() =&gt; Ringing?.Invoke();
+}
+
+// десь у споживачі:
+_alarmClock.Ringing += OnAlarm;   // підписка
+_alarmClock.Ringing -= OnAlarm;   // відписка
+
+void OnAlarm() { /* ... */ }</code></pre>
+<h3 id="section-чому-подія-оголошується-в-класі-що-її-викликає-а-не-в-тому-хто-підписується">Чому подія оголошується в класі, що її викликає, а не в тому, хто підписується</h3>
+<p>Знання &quot;коли саме настав момент X&quot; фізично є тільки в <code>AlarmClock</code> — він один
+слідкує за часом. Право сказати &quot;зараз!&quot; (викликати <code>Invoke()</code>) має належати тому,
+хто це знає. Якби подія жила деінде (наприклад, у <code>Player</code>), <code>AlarmClock</code> був би
+змушений тримати посилання на конкретний клас <code>Player</code>, щоб якось йому про це
+сповістити напряму — а це вже пряма залежність.</p>
+<p><strong>Аналогія:</strong> газета (видавництво) веде список підписників і сама вирішує, коли
+надрукувати номер і розіслати. Підписник не може змусити газету щось надрукувати —
+він тільки каже &quot;додай мене в список&quot; / &quot;прибери мене&quot;. Право <em>ініціювати</em> розсилку
+лишається за видавцем.</p>
+<h3 id="section-навіщо-саме-event-а-не-звичайне-публічне-поле">Навіщо саме <code>event</code>, а не звичайне публічне поле</h3>
+<p>Без слова <code>event</code> — <code>public Action Ringing;</code> — це теж скомпілюється і <code>+=</code>/<code>-=</code> теж
+працюватимуть. Але звичайне поле <strong>не захищене</strong>: чужий клас може випадково:</p>
+<pre><code>_alarmClock.Ringing = SomeHandler;   // ПЕРЕЗАПИСУЄ весь список — усі попередні
+                                       // підписники мовчки зникають
+_alarmClock.Ringing.Invoke();         // чужий клас сам &quot;вдає&quot; AlarmClock і
+                                       // ініціює подію, хоча нічого не сталось</code></pre>
+<p><code>event</code> забороняє обидві дії <strong>на рівні компілятора</strong> — ззовні класу-власника
+дозволені лише <code>+=</code>/<code>-=</code>. Це та сама ідея інкапсуляції, що й <code>private</code>-поле з
+публічним get-only-доступом — тільки для делегатів.</p>
+<h3 id="section-чому-це-послаблює-залежність-не-лише-про-захист-від-помилок">Чому це послаблює залежність (не лише про захист від помилок)</h3>
+<p><strong>Без event (жорстка залежність):</strong></p>
+<pre><code>public class AlarmClock
+{
+    private Player _player;               // AlarmClock ЗМУШЕНИЙ знати клас Player
+
+    public void TriggerAlarm() =&gt; _player.WakeUp();
+}</code></pre>
+<p>Якщо завтра з&#x27;явиться ще й <code>Robot</code>, якому теж треба реагувати — доведеться лізти
+всередину <code>AlarmClock</code> і дописувати виклик. Порушення OCP.</p>
+<p><strong>З event (слабка залежність):</strong></p>
+<pre><code>public class AlarmClock
+{
+    public event Action Ringing;          // знає лише про System.Action
+    public void TriggerAlarm() =&gt; Ringing?.Invoke();
+}</code></pre>
+<p><code>Player</code>, <code>Robot</code>, чи хто завгодно ще підписується сам, без жодної правки
+<code>AlarmClock</code>. <code>AlarmClock</code> навіть не знає, чи є взагалі хтось підписаний — звідси
+<code>?.</code> перед <code>Invoke</code>: якщо список порожній (<code>null</code>), виклику просто не станеться.</p>
+<h2 id="section-5-подія-з-параметром-event-action-t">5. Подія з параметром: <code>event Action&lt;T&gt;</code></h2>
+<p>Усе вище — події <strong>без</strong> параметра: підписник дізнається лише &quot;щось сталось&quot;, без
+деталей. Але подія може передавати дані підписнику — так само, як звичайний метод
+приймає параметри.</p>
+<p><strong>Ізольований приклад:</strong></p>
+<pre><code>public class Referee
+{
+    // подія з параметром: підписник отримає int (скільки очок забито)
+    public event Action&lt;int&gt; Scored;
+
+    public void Score(int points) =&gt; Scored?.Invoke(points);
+}
+
+public class Scoreboard
+{
+    private readonly Referee _referee;
+
+    public Scoreboard(Referee referee)
+    {
+        _referee = referee;
+        _referee.Scored += OnScored;   // підписка — у конструкторі
+    }
+
+    // сигнатура ОБОВ&#x27;ЯЗКОВО має відповідати Action&lt;int&gt;:
+    // один параметр int, повертає void
+    private void OnScored(int points) =&gt; Console.WriteLine($&quot;+{points} очок!&quot;);
+}</code></pre>
+<p>Ключове: коли підписуєшся методом (<code>+= OnScored</code>, без дужок), компілятор перевіряє,
+що <strong>сигнатура методу</strong> (типи параметрів, тип результату) збігається з типом
+делегата події. <code>OnScored()</code> без параметра тут не скомпілюється.</p>
+<p><strong>Проєкція на новий Input System (урок 03):</strong> <code>_inputActions.Player.Jump.performed</code>
+має тип <code>Action&lt;InputAction.CallbackContext&gt;</code> — той самий принцип, що <code>Action&lt;int&gt;</code>
+вище, тільки замість <code>int</code> — об&#x27;єкт <code>InputAction.CallbackContext</code> (з нього можна
+дістати <code>context.ReadValue&lt;T&gt;()</code>, якщо деталі натискання потрібні; для простого
+&quot;кнопку натиснуто&quot; параметр можна ігнорувати в тілі обробника).</p>
+<h2 id="section-6-одне-джерело-кілька-різних-подій-одночасно">6. Одне джерело — кілька різних подій одночасно</h2>
+<p>До цього уроку кожен клас у проєкті мав щонайбільше одну релевантну подію
+(<code>onLoaded</code>). Новий Input System показує інший випадок: **одна дія має відразу три
+окремі, незалежні події**, кожна для свого моменту:</p>
+<ul>
+<li><code>action.started</code> — момент початку взаємодії (кнопку почали тиснути).</li>
+<li><code>action.performed</code> — дія фактично відбулась (для кнопки — зазвичай той самий момент,</li>
+</ul>
+<p>  що й <code>started</code>; для аналогових/утримуваних дій може відрізнятись).</p>
+<ul>
+<li><code>action.canceled</code> — взаємодію перервано (кнопку відпустили).</li>
+</ul>
+<p>Підписуєшся окремо на ту (ті), що потрібні — необов&#x27;язково на всі три. Це не новий
+механізм, а три окремі екземпляри <code>event Action&lt;InputAction.CallbackContext&gt;</code> на
+одному об&#x27;єкті <code>action</code>.</p>
+<p><strong>Не забувати відписатись</strong>, якщо підписався — той самий принцип, що вже
+застосований для завіси в <code>LoadLevelState.Exit()</code>: підписка без відписки — витік
+пам&#x27;яті/пізніше подвійний виклик обробника, якщо об&#x27;єкт перестворюється. Детальніше,
+з конкретними прикладами коли саме потрібно, а коли ні (і чому лямбда заважає
+відписатись) — <code>Input_System.md</code> (../Input/Input_System.md) §9.</p>
+<h2 id="section-7-інші-форми-подій-які-трапляться-поза-цим-проєктом-для-впізнавання-не-для-використання-тут">7. Інші форми подій, які трапляться поза цим проєктом (для впізнавання, не для використання тут)</h2>
+<ul>
+<li><strong><code>EventHandler</code>/<code>EventHandler&lt;TEventArgs&gt;</code></strong> — старий (.NET, ще з часів WinForms)</li>
+</ul>
+<p>  конвенційний формат події: <code>void Handler(object sender, TEventArgs e)</code> — перший
+  параметр завжди &quot;хто викликав&quot;, другий — дані у спеціальному класі-нащадку
+  <code>EventArgs</code>. Побачиш його в багатьох чужих/старіших C#-кодбейзах. У цьому проєкті
+  не використовується — <code>Action</code>/<code>Action&lt;T&gt;</code> простіше, і <code>sender</code> тут нікому не
+  потрібен.</p>
+<ul>
+<li><strong><code>UnityEvent</code>/<code>UnityEvent&lt;T&gt;</code></strong> (<code>UnityEngine.Events</code>) — Unity-специфічний аналог</li>
+</ul>
+<p>  <code>event</code>, який можна налаштувати <strong>в Inspector&#x27;і</strong> (наприклад, <code>Button.onClick</code> у
+  UI). Це окремий клас (не мовна конструкція <code>event</code>), серіалізується Unity. Підписка
+  через <code>.AddListener(method)</code>/<code>.RemoveListener(method)</code> замість <code>+=</code>/<code>-=</code>, та сама
+  ідея &quot;список методів&quot;:</p>
+<pre><code>  using UnityEngine;
+  using UnityEngine.UI;
+
+  public class PauseMenuTest : MonoBehaviour
+  {
+      [SerializeField] private Button _resumeButton;
+
+      private void Awake() =&gt; _resumeButton.onClick.AddListener(OnResumeClicked);
+
+      private void OnResumeClicked() =&gt; Debug.Log(&quot;Resume clicked!&quot;);
+
+      private void OnDestroy() =&gt; _resumeButton.onClick.RemoveListener(OnResumeClicked);
+  }</code></pre>
+<p>  Той самий принцип &quot;рушій сам нічого не зберігає, лише виявляє й диспетчерить&quot;, що
+  й у Input System (§6 вище, і детальніше в
+  <code>Input_System.md</code> (../Input/Input_System.md) §6):
+  Unity <code>EventSystem</code> щокадру сама перевіряє клік мишкою/дотик, знаходить <strong>конкретну</strong>
+  кнопку під курсором і викликає <strong>її власний</strong> <code>onClick.Invoke()</code> — сам <code>EventSystem</code>
+  списку підписників не тримає, це власність кожної окремої кнопки. У цьому проєкті
+  сервіси — звичайні C#-класи без Inspector, тому <code>UnityEvent</code> поки не застосовується;
+  знадобиться, коли з&#x27;явиться перший UI-екран (наприклад, меню паузи).</p>
+<h2 id="section-підсумок-делегатні-типи-бібліотеки-які-тут-з-явились">Підсумок: делегатні типи бібліотеки, які тут з&#x27;явились</h2>
+<h3 id="section-action-action-t1-t16-namespace-system"><code>Action</code> / <code>Action&lt;T1, ..., T16&gt;</code> (namespace <code>System</code>)</h3>
+<p>Готовий generic-делегат: &quot;посилання на метод, що повертає <code>void</code>&quot;. Кількість
+типових параметрів = кількість аргументів методу, на який посилається.</p>
+<ul>
+<li><code>Action</code> — 0 аргументів. У проєкті: <code>Action onLoaded</code> (<code>SceneLoader.Load</code>).</li>
+<li><code>Action&lt;T&gt;</code> — 1 аргумент типу <code>T</code>. У проєкті: <code>Action&lt;InputAction.CallbackContext&gt;</code></li>
+</ul>
+<p>  (подія <code>.performed</code>/<code>.started</code>/<code>.canceled</code>).</p>
+<ul>
+<li>Кожен екземпляр <code>Action</code>/<code>Action&lt;T&gt;</code> має вбудовані <code>Invoke()</code> /</li>
+</ul>
+<p>  <code>BeginInvoke()</code>/<code>EndInvoke()</code> — генеруються компілятором автоматично, писати їх
+  самому не треба.</p>
+<h3 id="section-func-tresult-func-t1-t16-tresult-namespace-system"><code>Func&lt;TResult&gt;</code> / <code>Func&lt;T1, ..., T16, TResult&gt;</code> (namespace <code>System</code>)</h3>
+<p>Той самий принцип, що <code>Action</code>, але метод <strong>повертає</strong> значення типу <code>TResult</code>
+(останній типовий параметр — завжди результат). У проєкті поки не застосований
+(лише в ізольованому прикладі <code>Combine</code> з <code>Generics.md</code> (Generics.md)).</p>
+<h3 id="section-власний-delegate-ключове-слово-мови-не-тип-з-бібліотеки">Власний <code>delegate</code> (ключове слово мови, не тип з бібліотеки)</h3>
+<p><code>public delegate void ScoredHandler(int points);</code> — оголошує <strong>новий</strong> тип
+делегата з іменем <code>ScoredHandler</code> замість generic-запису <code>Action&lt;int&gt;</code>. У проєкті
+не використано.</p>
+<h3 id="section-event-мовна-конструкція-не-тип"><code>event</code> (мовна конструкція, не тип)</h3>
+<p><code>event Action Ringing;</code> — поле-делегат із обмеженим доступом ззовні (лише
+<code>+=</code>/<code>-=</code>, не пряме присвоєння чи <code>Invoke()</code>). Не окремий тип бібліотеки, а
+модифікатор на полі типу-делегата.</p>
+<h3 id="section-eventhandler-eventhandler-teventargs-namespace-system"><code>EventHandler</code> / <code>EventHandler&lt;TEventArgs&gt;</code> (namespace <code>System</code>)</h3>
+<p>Готовий delegate-тип старої (WinForms-часів) конвенції:
+<code>void Handler(object sender, TEventArgs e)</code> — рівно два аргументи: <code>sender</code>
+(<code>object</code>, хто викликав) і <code>e</code> (дані, похідні від <code>EventArgs</code>). У проєкті не
+використовується.</p>
+<h3 id="section-unityevent-unityevent-t-namespace-unityengine-events"><code>UnityEvent</code> / <code>UnityEvent&lt;T&gt;</code> (namespace <code>UnityEngine.Events</code>)</h3>
+<p>Unity-специфічний клас (не мовна <code>event</code>), серіалізований, налаштовуваний в
+Inspector&#x27;і.</p>
+<ul>
+<li>Методи: <code>.AddListener(UnityAction)</code> / <code>.RemoveListener(UnityAction)</code> — де</li>
+</ul>
+<p>  <code>UnityAction</code> — Unity-власний делегат-еквівалент <code>Action</code>.</p>
+<ul>
+<li><code>Button.onClick</code> (namespace <code>UnityEngine.UI</code>, на компоненті <code>Button</code>) —</li>
+</ul>
+<p>  властивість типу <code>Button.ButtonClickedEvent</code> (нащадок <code>UnityEvent</code>, 0
+  аргументів). Приклад з файлу: <code>_resumeButton.onClick.AddListener(OnResumeClicked)</code>.</p>
+<h2 id="section-пов-язане">Пов&#x27;язане</h2>
+<ul>
+<li><code>Generics.md</code> (Generics.md) — інший спосіб параметризувати поведінку (через тип, а</li>
+</ul>
+<p>  не через переданий метод).</p>
+<ul>
+<li><code>Input_System.md</code> (../Input/Input_System.md) — де саме в новому Input System трапляються</li>
+</ul>
+<p>  <code>started</code>/<code>performed</code>/<code>canceled</code> і <code>CallbackContext</code>.</p>
+<ul>
+<li><code>Input_System.md</code> (../Input/Input_System.md) §6–9 —</li>
+</ul>
+<p>  поглиблений розбір тих самих подій на реальних прикладах (<code>Value</code>-дії, кілька
+  біндингів, <code>Hold</code> interaction), вкладений тип <code>CallbackContext</code>.</p>
+<ul>
+<li><code>Coroutines_and_Scene_Loading.md</code> (../Unity_Basics/Coroutines_and_Scene_Loading.md) — <code>onLoaded</code>,</li>
+</ul>
+<p>  який викликається після завершення корутини завантаження.</p></main></div></html>

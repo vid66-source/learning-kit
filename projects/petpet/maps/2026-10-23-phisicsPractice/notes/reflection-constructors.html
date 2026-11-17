@@ -1,0 +1,725 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>petpet/Notes/CSharp/Reflection_Basics.md</title><style>
+body{margin:0;background:#101923;color:#e1eaf2;font:16px/1.7 system-ui}.note-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;max-width:1800px;margin:auto;padding:24px}main{min-width:0}main p{max-width:105ch}main p,li,td,th{overflow-wrap:anywhere}.note-toc{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;padding-right:12px;font-size:14px}.note-toc ul{padding-left:20px}.note-toc li{margin:8px 0}a{color:#8edaff}h2,h3{scroll-margin-top:20px}h2{border-top:1px solid #375168;padding-top:24px}code{color:#64d6c4;font-family:Consolas,monospace}pre{padding:16px;background:#172534;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px;font-size:14px;line-height:1.6}pre code{color:#e1eaf2;white-space:inherit;overflow-wrap:inherit}.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #375168;padding:8px}blockquote{border-left:3px solid #d39df3;padding-left:16px}small{color:#acc0d0}@media(max-width:900px){.note-layout{display:block;padding:16px}.note-toc{position:static;max-height:35vh;margin-bottom:24px}pre{font-size:13px}}</style><div class="note-layout"><nav class="note-toc" aria-label="Зміст конспекту"><details open><summary>Зміст конспекту</summary><ul><li><a href="#section-мапа-задач">Мапа задач</a></li><li><a href="#section-0-масиви-й-як-читати-всі-форми-в-цьому-файлі">0. Масиви й <code>[]</code> — як читати всі форми в цьому файлі</a></li><li><a href="#section-1-тип-об-єкта-type">1. Тип об&#x27;єкта — <code>Type</code></a></li><li><a href="#section-2-конструктори-типу-constructorinfo">2. Конструктори типу — <code>ConstructorInfo</code></a></li><li><a href="#section-3-параметри-конструктора-методу-parameterinfo">3. Параметри конструктора/методу — <code>ParameterInfo</code></a></li><li><a href="#section-4-створення-об-єкта-через-конструктор-invoke">4. Створення об&#x27;єкта через конструктор — <code>Invoke</code></a></li><li><a href="#section-5-виклик-методу-на-вже-створеному-об-єкті-getmethod-invoke">5. Виклик методу на вже створеному об&#x27;єкті — <code>GetMethod</code> + <code>Invoke</code></a></li><li><a href="#section-6-generic-метод-коли-тип-параметр-невідомий-заздалегідь-makegenericmethod">6. Generic-метод, коли тип-параметр невідомий заздалегідь — <code>MakeGenericMethod</code></a></li><li><a href="#section-7-generic-тип-коли-сам-тип-невідомий-заздалегідь-makegenerictype">7. Generic-тип, коли сам тип невідомий заздалегідь — <code>MakeGenericType</code></a></li><li><a href="#section-8-стан-generic-типу-шаблон-закритий-частково-закритий">8. Стан generic-типу: шаблон / закритий / частково закритий</a></li><li><a href="#section-9-обмеження-where-generic-параметра-в-рефлексії">9. Обмеження (<code>where</code>) generic-параметра в рефлексії</a></li><li><a href="#section-10-вибір-одного-конструктора-з-кількох-жадібна-стратегія">10. Вибір одного конструктора з кількох — &quot;жадібна&quot; стратегія</a></li><li><a href="#section-пов-язане">Пов&#x27;язане</a></li></ul></details></nav><main>
+<a href="../index.html">← До карти проєкту</a><p><small>HTML-копія збереженого Markdown. Оригінал: petpet/Notes/CSharp/Reflection_Basics.md</small></p><h1 id="section-рефлексія-довідник-за-задачами">Рефлексія — довідник за задачами</h1>
+<p>Це не інструкція до конкретного ДЗ і не готовий розв&#x27;язок — довідник по API
+<code>System.Reflection</code>, організований за принципом **&quot;хочу зробити X → який API,
+що він повертає, коли застосовувати&quot;**. Кожен розділ самодостатній. Приклади —
+навмисно ізольовані, непов&#x27;язані з жодним конкретним класом проєкту. Кожен блок
+&quot;ВИВІД&quot; — реально запущений код (окремий консольний .NET-проєкт), вивід
+скопійований з консолі, не вигаданий.</p>
+<h2 id="section-мапа-задач">Мапа задач</h2>
+<div class="table-scroll"><table>
+<tr><th>Хочу дізнатись/зробити</th><th>API</th><th>Повертає</th><th>Розділ</th></tr>
+<tr><td>Тип об&#x27;єкта, відомий у коді</td><td><code>typeof(X)</code></td><td><code>Type</code></td><td>1</td></tr>
+<tr><td>Тип об&#x27;єкта, відомий лише в рантаймі</td><td><code>obj.GetType()</code></td><td><code>Type</code></td><td>1</td></tr>
+<tr><td>Усі публічні конструктори типу</td><td><code>type.GetConstructors()</code></td><td><code>ConstructorInfo[]</code></td><td>2</td></tr>
+<tr><td>Конструктор із заздалегідь відомою сигнатурою</td><td><code>type.GetConstructor(Type[])</code></td><td><code>ConstructorInfo?</code></td><td>2</td></tr>
+<tr><td>Параметри конструктора/методу</td><td><code>ctor.GetParameters()</code></td><td><code>ParameterInfo[]</code></td><td>3</td></tr>
+<tr><td>Тип конкретного параметра</td><td><code>parameterInfo.ParameterType</code></td><td><code>Type</code></td><td>3</td></tr>
+<tr><td>Створити об&#x27;єкт через конструктор</td><td><code>ctor.Invoke(object[])</code></td><td><code>object</code></td><td>4</td></tr>
+<tr><td>Метод типу за іменем</td><td><code>type.GetMethod(name)</code></td><td><code>MethodInfo</code></td><td>5</td></tr>
+<tr><td>Викликати метод на існуючому об&#x27;єкті</td><td><code>method.Invoke(instance, object[])</code></td><td><code>object</code></td><td>5</td></tr>
+<tr><td>&quot;Закрити&quot; generic-<strong>метод</strong> конкретним типом</td><td><code>methodInfo.MakeGenericMethod(Type[])</code></td><td><code>MethodInfo</code></td><td>6</td></tr>
+<tr><td>&quot;Закрити&quot; generic-<strong>клас</strong> конкретним типом</td><td><code>typeInfo.MakeGenericType(Type[])</code></td><td><code>Type</code></td><td>7</td></tr>
+<tr><td>Створити об&#x27;єкт закритого generic-типу</td><td><code>Activator.CreateInstance(Type)</code></td><td><code>object</code></td><td>7</td></tr>
+<tr><td>Чи тип — сам шаблон / закритий / частково закритий</td><td><code>IsGenericTypeDefinition</code>, <code>ContainsGenericParameters</code></td><td><code>bool</code></td><td>8</td></tr>
+<tr><td>Обмеження (<code>where</code>) generic-параметра</td><td><code>typeParam.GetGenericParameterConstraints()</code>, <code>.GenericParameterAttributes</code></td><td><code>Type[]</code>, flags</td><td>9</td></tr>
+<tr><td>Обрати з кількох конструкторів &quot;найжадібніший&quot;, який можна виконати</td><td><code>GetConstructors()</code> + <code>Array.Sort</code> + перевірка параметрів</td><td><code>ConstructorInfo</code></td><td>10</td></tr>
+<tr><td>Прочитати будь-яку форму <code>[]</code> у цьому файлі</td><td>—</td><td>—</td><td>0</td></tr>
+</table></div>
+<hr>
+<h2 id="section-0-масиви-й-як-читати-всі-форми-в-цьому-файлі">0. Масиви й <code>[]</code> — як читати всі форми в цьому файлі</h2>
+<h3 id="section-чому-в-рефлексії-стільки-масивів">Чому в рефлексії стільки масивів</h3>
+<div class="table-scroll"><table>
+<tr><th>Причина</th><th>Що з цього випливає</th></tr>
+<tr><td>Кількість параметрів/конструкторів відома лише в рантаймі, але після отримання вже не змінюється</td><td>Масив — фіксованої довжини, з доступом за індексом; рости йому не треба</td></tr>
+<tr><td>Значення різних типів (<code>string</code> і <code>int</code>) треба передати в одному аргументі</td><td>Масив елементів спільного типу <code>object</code> → <code>object[]</code> (розділ 4)</td></tr>
+<tr><td><code>System.Reflection</code> існує з .NET 1.0 — до появи generics і <code>List&lt;T&gt;</code></td><td>Старі API приймають і повертають масиви, а не колекції</td></tr>
+</table></div>
+<h3 id="section-квадратні-дужки-в-різних-місцях-означають-різне">Квадратні дужки в різних місцях означають різне</h3>
+<div class="table-scroll"><table>
+<tr><th>Де стоять <code>[]</code></th><th>Приклад з цього файлу</th><th>Що означає</th></tr>
+<tr><td>Після <strong>типу</strong></td><td><code>ConstructorInfo[] all</code>, <code>Type[] types</code>, <code>object[] args</code></td><td>Тип &quot;масив елементів цього типу&quot;. Довжини тут нема — довжина належить об&#x27;єкту, не змінній.</td></tr>
+<tr><td>Після <strong><code>new Тип</code></strong>, з числом</td><td><code>new object[parameters.Length]</code></td><td>Створити масив заданої довжини, заповнений значеннями за замовчуванням.</td></tr>
+<tr><td>Після <code>new Тип</code>, без числа, з <code>{ }</code></td><td><code>new object[] { 5 }</code></td><td>Створити масив із перелічених елементів; довжину рахує компілятор.</td></tr>
+<tr><td>Після <code>new</code>, без типу</td><td><code>new[] { typeof(string), typeof(int) }</code></td><td>Те саме, але тип елементів компілятор виводить сам зі значень.</td></tr>
+<tr><td>Лише <code>{ }</code>, без <code>new</code></td><td><code>object[] args = { &quot;R2D2&quot;, 100 };</code></td><td>Скорочення попереднього — <strong>тільки</strong> в рядку оголошення змінної.</td></tr>
+<tr><td>Після <strong>змінної</strong></td><td><code>args[i]</code>, <code>parameters[i].ParameterType</code>, <code>GetConstructors()[0]</code></td><td>Доступ до елемента за індексом (з 0).</td></tr>
+<tr><td>У виводі консолі</td><td><code>Box`1[System.Int32]</code>, <code>[[System.String, …]]</code></td><td>Не синтаксис C#, а текстове ім&#x27;я типу від .NET (див. нижче).</td></tr>
+</table></div>
+<h3 id="section-створення-масиву-усі-форми">Створення масиву — усі форми</h3>
+<pre><code>object[] sized = new object[3];
+int[] sizedInts = new int[3];
+object[] full = new object[] { &quot;R2D2&quot;, 100 };
+Type[] inferred = new[] { typeof(string), typeof(int) };
+object[] shortForm = { &quot;R2D2&quot;, 100 };
+Type[] empty = Type.EmptyTypes;</code></pre>
+<p>Що реально лежить у кожній змінній після цих рядків (перевірено запуском: для
+кожної змінної надруковано <code>.GetType()</code>, <code>.Length</code> і кожен елемент):</p>
+<div class="table-scroll"><table>
+<tr><th>Змінна</th><th><code>.GetType()</code></th><th><code>.Length</code></th><th>Елементи</th></tr>
+<tr><td><code>sized</code></td><td><code>System.Object[]</code></td><td>3</td><td><code>null</code>, <code>null</code>, <code>null</code></td></tr>
+<tr><td><code>sizedInts</code></td><td><code>System.Int32[]</code></td><td>3</td><td><code>0</code>, <code>0</code>, <code>0</code></td></tr>
+<tr><td><code>full</code></td><td><code>System.Object[]</code></td><td>2</td><td><code>&quot;R2D2&quot;</code>, <code>100</code></td></tr>
+<tr><td><code>inferred</code></td><td><code>System.Type[]</code></td><td>2</td><td><code>System.String</code>, <code>System.Int32</code></td></tr>
+<tr><td><code>shortForm</code></td><td><code>System.Object[]</code></td><td>2</td><td><code>&quot;R2D2&quot;</code>, <code>100</code></td></tr>
+<tr><td><code>empty</code></td><td><code>System.Type[]</code></td><td>0</td><td>—</td></tr>
+</table></div>
+<p>Що з цього видно:</p>
+<ul>
+<li><code>new T[n]</code> створює <code>n</code> клітинок, але нічого в них не кладе. Там лежить значення за</li>
+</ul>
+<p>  замовчуванням: <code>null</code> для посилальних типів (<code>object</code>, <code>string</code>, будь-який клас) і <code>0</code>
+  для <code>int</code>.</p>
+<ul>
+<li><code>full</code> і <code>shortForm</code> однакові: <code>{ … }</code> без <code>new</code> — лише коротший запис того самого.</li>
+<li><code>inferred</code> отримав тип <code>Type[]</code>, хоча після <code>new</code> тип не написаний — див. підрозділ нижче.</li>
+</ul>
+<div class="table-scroll"><table>
+<tr><th>Форма</th><th>Коли брати</th></tr>
+<tr><td><code>new T[n]</code></td><td>Довжина відома, значення будуть пізніше: <code>new object[parameters.Length]</code>, потім цикл <code>args[i] = …</code> (розділ 4). Порожні клітинки — <code>null</code> для класів, <code>0</code> для <code>int</code>.</td></tr>
+<tr><td><code>new T[] { … }</code></td><td>Значення відомі одразу, і масив передається прямо в аргумент методу, без окремої змінної: <code>method.Invoke(target, new object[] { 5 })</code> (розділ 5).</td></tr>
+<tr><td><code>new[] { … }</code></td><td>Те саме, коли тип очевидний зі значень і писати його вдруге зайве.</td></tr>
+<tr><td><code>T[] x = { … }</code></td><td>Значення відомі одразу, і є рядок оголошення змінної.</td></tr>
+<tr><td><code>Type.EmptyTypes</code></td><td>API вимагає <code>Type[]</code>, а передати нічого (розділ 2).</td></tr>
+</table></div>
+<p>Запис і читання за індексом:</p>
+<pre><code>sized[1] = &quot;filled&quot;;
+object first = sized[0];
+object second = sized[1];</code></pre>
+<p>Після цього <code>first</code> — <code>null</code> (клітинку 0 ніхто не заповнював), <code>second</code> — <code>&quot;filled&quot;</code>,
+довжина <code>sized</code> так і лишилась 3.</p>
+<h3 id="section-new-без-типу-звідки-компілятор-знає-тип-масиву"><code>new[]</code> без типу — звідки компілятор знає тип масиву</h3>
+<p>Тип масиву можна не писати: <code>new[] { 1, 2 }</code> замість <code>new int[] { 1, 2 }</code>. Тоді
+компілятор дивиться на тип значень у дужках і робить масив цього типу — **виведення
+типу** (type inference, та сама ідея, що в <code>var</code>). Тип при цьому такий самий суворий,
+його лише вирахував компілятор:</p>
+<pre><code>int[] numbers = new[] { 1, 2 };
+string[] words = new[] { &quot;a&quot;, &quot;b&quot; };
+Type[] types = new[] { typeof(string), typeof(int) };</code></pre>
+<pre><code>System.Int32[]
+System.String[]
+System.Type[]</code></pre>
+<p>Пастка в третьому рядку: <code>typeof(string)</code> — <strong>не рядок</strong>, а об&#x27;єкт-опис типу <code>string</code>
+(його ім&#x27;я, конструктори, методи), і цей об&#x27;єкт має тип <code>Type</code> (розділ 1). Обидва
+елементи — <code>Type</code>, тому й масив <code>Type[]</code>:</p>
+<div class="table-scroll"><table>
+<tr><th>Запис</th><th>Що в масиві</th><th>Тип масиву</th></tr>
+<tr><td><code>new[] { &quot;a&quot;, &quot;b&quot; }</code></td><td>два <strong>рядки</strong></td><td><code>string[]</code></td></tr>
+<tr><td><code>new[] { typeof(string), typeof(int) }</code></td><td>два <strong>описи типів</strong></td><td><code>Type[]</code></td></tr>
+</table></div>
+<p>Навіщо масив описів типів: <code>GetConstructor(Type[])</code> (розділ 2) шукає конструктор за
+списком <strong>типів</strong> параметрів — &quot;знайди конструктор, що приймає (<code>string</code>, <code>int</code>)&quot;, — а
+не за значеннями.</p>
+<p>Якщо надрукувати <code>typeof(string).GetType()</code>, вийде <code>System.RuntimeType</code>, а не
+<code>System.Type</code>: це внутрішній клас .NET, що успадковує <code>Type</code>. Думати про нього можна
+просто як про <code>Type</code> — тому <code>Type t = typeof(string);</code> і компілюється.</p>
+<p>Якщо значення в дужках різних типів (<code>&quot;R2D2&quot;</code> і <code>100</code>), вивести тип не вийде — див.
+помилку (2) нижче.</p>
+<h3 id="section-що-не-компілюється-перевірено-з-langversion-9-0-як-у-unity-проєкті">Що не компілюється (перевірено з <code>LangVersion 9.0</code>, як у Unity-проєкті)</h3>
+<pre><code>object[] args;
+args = { &quot;R2D2&quot;, 100 };                              // (1)
+object[] mixed = new[] { &quot;R2D2&quot;, 100 };              // (2)
+object[] wrongSize = new object[3] { &quot;R2D2&quot;, 100 };  // (3)
+int[] modern = [1, 2, 3];                            // (4)</code></pre>
+<pre><code>(1) error CS1525: Invalid expression term &#x27;{&#x27;
+(2) error CS0826: No best type found for implicitly-typed array
+(3) error CS0847: An array initializer of length &#x27;3&#x27; is expected
+(4) error CS8773: Feature &#x27;collection expressions&#x27; is not available in C# 9.0. Please use language version 12.0 or greater.</code></pre>
+<div class="table-scroll"><table>
+<tr><th>№</th><th>Чому</th></tr>
+<tr><td>1</td><td>Голі <code>{ }</code> дозволені лише при оголошенні; для присвоєння пізніше потрібен <code>new object[] { … }</code>.</td></tr>
+<tr><td>2</td><td><code>new[]</code> виводить тип зі значень, а в <code>string</code> і <code>int</code> спільного типу, крім <code>object</code>, компілятор сам не обирає — треба явно <code>new object[] { … }</code>.</td></tr>
+<tr><td>3</td><td>Якщо вказано і довжину, і елементи, вони мусять збігатися.</td></tr>
+<tr><td>4</td><td><code>[1, 2, 3]</code> — collection expressions з C# 12. У свіжій документації .NET їх видно часто, але в Unity (C# 9) вони не компілюються.</td></tr>
+</table></div>
+<h3 id="section-params-масив-якого-не-видно-у-виклику"><code>params</code> — масив, якого не видно у виклику</h3>
+<p>Частина API рефлексії оголошена з <code>params Type[]</code>. Тому в розділах 6–7
+<code>MakeGenericMethod(typeof(int))</code> викликається з <strong>одним</strong> <code>Type</code>, хоча в мапі
+задач вгорі написано <code>MakeGenericMethod(Type[])</code>: масив збирає компілятор.</p>
+<pre><code>static int Sum(params int[] numbers)
+{
+    Console.WriteLine($&quot;  Sum got {numbers.GetType()} Length={numbers.Length}&quot;);
+    int total = 0;
+    foreach (int n in numbers)
+        total += n;
+    return total;
+}
+
+Console.WriteLine(Sum(1, 2, 3));
+Console.WriteLine(Sum(new int[] { 1, 2, 3 }));
+Console.WriteLine(Sum());</code></pre>
+<pre><code>  Sum got System.Int32[] Length=3
+6
+  Sum got System.Int32[] Length=3
+6
+  Sum got System.Int32[] Length=0
+0</code></pre>
+<p>Усередині методу завжди звичайний масив. Окремі аргументи компілятор пакує в
+масив сам, готовий масив передається як є, а виклик без аргументів дає масив
+довжини 0.</p>
+<p><code>ConstructorInfo.Invoke(object[])</code> оголошено <strong>без</strong> <code>params</code>, тому там масив
+завжди створюється вручну.</p>
+<h3 id="section-у-виводі-консолі-ім-я-типу-від-net-не-c"><code>[]</code> у виводі консолі — ім&#x27;я типу від .NET, не C#</h3>
+<p><strong>Де ти це побачиш.</strong> Коли друкуєш об&#x27;єкт <code>Type</code> через <code>Console.WriteLine</code>/<code>Debug.Log</code>,
+а також у стек-трейсах помилок, наприклад <code>ListBuilder`1[[System.__Canon, …]]</code> у
+<code>Stack overflow</code> з розділу 10. Квадратні дужки там — не масиви й не синтаксис C#.</p>
+<p><strong>Клас для прикладу.</strong> <code>Box&lt;T&gt;</code> — найпростіший generic-клас, оголошений тут лише для
+демонстрації: &quot;коробка&quot;, що зберігає одне значення типу <code>T</code>. <code>Box&lt;int&gt;</code> — коробка для
+<code>int</code>, <code>Box&lt;string&gt;</code> — для <code>string</code>. (Generics — у <code>Generics.md</code> (Generics.md).)</p>
+<pre><code>public class Box&lt;T&gt;
+{
+    public T Value;
+}</code></pre>
+<p><code>typeof(X)</code> повертає об&#x27;єкт <code>Type</code>, що описує тип <code>X</code> (докладніше — розділ 1).
+Друкуємо його трьома способами й порівнюємо зі звичними типами:</p>
+<pre><code>Type boxOfInt = typeof(Box&lt;int&gt;);
+Console.WriteLine(boxOfInt.Name);
+Console.WriteLine(boxOfInt);
+Console.WriteLine(boxOfInt.FullName);
+
+Type intArray = typeof(int[]);
+Console.WriteLine(intArray);
+
+Type listOfString = typeof(List&lt;string&gt;);
+Console.WriteLine(listOfString);
+
+Type dictionary = typeof(Dictionary&lt;string, int&gt;);
+Console.WriteLine(dictionary);</code></pre>
+<pre><code>Box`1
+Box`1[System.Int32]
+Box`1[[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]
+System.Int32[]
+System.Collections.Generic.List`1[System.String]
+System.Collections.Generic.Dictionary`2[System.String,System.Int32]</code></pre>
+<div class="table-scroll"><table>
+<tr><th>Рядок виводу</th><th>Звідки</th><th>Як читати</th></tr>
+<tr><td><code>Box`1</code></td><td><code>.Name</code> — коротке ім&#x27;я</td><td><code>`1</code> = &quot;generic-тип з <strong>одним</strong> типовим параметром&quot;. Запис <code>Box&lt;T&gt;</code> існує лише в C#; у самому .NET тип називається <code>Box`1</code>. Чим закрито <code>T</code>, <code>.Name</code> не каже.</td></tr>
+<tr><td><code>Box`1[System.Int32]</code></td><td><code>Console.WriteLine(type)</code> — те, що бачиш найчастіше</td><td><code>[System.Int32]</code> — чим закрито <code>T</code>: це <code>Box&lt;int&gt;</code>. <code>System.Int32</code> — справжнє ім&#x27;я <code>int</code> у .NET.</td></tr>
+<tr><td><code>Box`1[[System.Int32, System.Private.CoreLib, …]]</code></td><td><code>.FullName</code> — повне ім&#x27;я</td><td>Зовнішні <code>[ ]</code> — список типових аргументів; внутрішні <code>[ ]</code> — один аргумент разом зі збіркою (<code>.dll</code>), з якої він узятий. Довгий хвіст <code>Version=…, PublicKeyToken=…</code> — паспорт цієї збірки, для читання його можна пропускати.</td></tr>
+<tr><td><code>System.Int32[]</code></td><td><code>typeof(int[])</code></td><td>Єдиний випадок, де <code>[]</code> означає те саме, що в C#: масив <code>int</code>.</td></tr>
+<tr><td><code>List`1[System.String]</code></td><td><code>typeof(List&lt;string&gt;)</code></td><td>Те саме правило для вбудованого класу: <code>List&lt;string&gt;</code>.</td></tr>
+<tr><td><code>Dictionary`2[System.String,System.Int32]</code></td><td><code>typeof(Dictionary&lt;string, int&gt;)</code></td><td><code>`2</code> — два типові параметри; в дужках обидва через кому: <code>Dictionary&lt;string, int&gt;</code>.</td></tr>
+</table></div>
+<p>Правило перекладу назад у C#: <code>Ім&#x27;я`N[A,B]</code> → <code>Ім&#x27;я&lt;A, B&gt;</code>.</p>
+<hr>
+<h2 id="section-1-тип-об-єкта-type">1. Тип об&#x27;єкта — <code>Type</code></h2>
+<p>Два способи дістати <code>Type</code>, залежно від того, коли тип відомий:</p>
+<ul>
+<li><code>typeof(X)</code> — тип відомий <strong>у коді</strong>, на етапі компіляції.</li>
+<li><code>obj.GetType()</code> — тип відомий лише в рантаймі, з конкретного вже наявного об&#x27;єкта.</li>
+</ul>
+<pre><code>public class Robot
+{
+    public Robot(string name, int power)
+    {
+        Console.WriteLine($&quot;Robot {name} created with power {power}&quot;);
+    }
+}
+
+Type type = typeof(Robot);
+Console.WriteLine(type.Name);      // коротке ім&#x27;я
+Console.WriteLine(type.FullName);  // з неймспейсом, якщо є</code></pre>
+<pre><code>Robot
+Robot</code></pre>
+<p>Обидва однакові, бо <code>Robot</code> тут — top-level клас без <code>namespace</code>. З <code>namespace MyGame</code> — <code>FullName</code> показав би <code>MyGame.Robot</code>, <code>Name</code> лишився б просто <code>Robot</code>.</p>
+<h2 id="section-2-конструктори-типу-constructorinfo">2. Конструктори типу — <code>ConstructorInfo</code></h2>
+<h3 id="section-усі-конструктори-одразу">Усі конструктори одразу</h3>
+<p><code>GetConstructors()</code> (множина) — повертає <strong>всі</strong> публічні конструктори типу, без
+фільтрів:</p>
+<pre><code>ConstructorInfo[] all = typeof(Robot).GetConstructors();
+Console.WriteLine(all.Length); // скільки їх
+Console.WriteLine(all[0]);     // сигнатура першого</code></pre>
+<pre><code>1
+Void .ctor(System.String, Int32)</code></pre>
+<p><code>Void .ctor(System.String, Int32)</code> — текстове представлення сигнатури: <code>Void</code>
+(конструктор &quot;нічого не повертає&quot;), <code>.ctor</code> (службова назва — **однакова для
+всіх** конструкторів усіх класів, самого імені <code>Robot</code> тут нема взагалі). Це лише
+<code>ToString()</code> для читання людиною — не шлях доступу до властивостей на кшталт
+<code>constructor.System.String</code> (такого не існує; типи параметрів дістаються окремо,
+розділ 3).</p>
+<h3 id="section-конструктор-із-заздалегідь-відомою-сигнатурою">Конструктор із заздалегідь відомою сигнатурою</h3>
+<p><code>GetConstructor(Type[] types)</code> (однина) — шукає <strong>точно</strong> ту сигнатуру, яку йому
+назвали. Повертає один <code>ConstructorInfo</code> або <code>null</code>, якщо такого нема:</p>
+<pre><code>ConstructorInfo? noArgs = typeof(Robot).GetConstructor(Type.EmptyTypes);
+Console.WriteLine(noArgs == null); // у Robot нема конструктора без параметрів
+
+ConstructorInfo? matched = typeof(Robot).GetConstructor(new[] { typeof(string), typeof(int) });
+Console.WriteLine(matched);</code></pre>
+<pre><code>True
+Void .ctor(System.String, Int32)</code></pre>
+<p><code>Type.EmptyTypes</code> — готове, спільне для всього .NET, статичне поле типу <code>Type[]</code>
+довжини 0 — скорочення замість <code>new Type[0]</code>, коли API вимагає <code>Type[]</code>, а
+сказати нема чого (конструктор/метод без параметрів). Перевірено запуском:</p>
+<pre><code>Console.WriteLine(Type.EmptyTypes.GetType());
+Console.WriteLine(Type.EmptyTypes.Length);
+Console.WriteLine(ReferenceEquals(Type.EmptyTypes, Type.EmptyTypes));
+
+Type[] manual = new Type[0];
+Console.WriteLine(ReferenceEquals(Type.EmptyTypes, manual));
+Console.WriteLine(ReferenceEquals(manual, new Type[0]));</code></pre>
+<pre><code>System.Type[]
+0
+True
+False
+False</code></pre>
+<p><code>ReferenceEquals(Type.EmptyTypes, Type.EmptyTypes) -&gt; True</code> доводить: це не
+&quot;конструктор масиву&quot;, а вже готовий, <strong>один і той самий</strong> об&#x27;єкт щоразу, коли
+до нього звертаються. <code>new Type[0]</code>, навпаки, щоразу створює новий об&#x27;єкт-масив
+нульової довжини — два окремі <code>new Type[0]</code> між собою теж не той самий об&#x27;єкт
+(<code>ReferenceEquals -&gt; False</code>). Функціонально для <code>GetConstructor</code> різниці немає
+(обидва варіанти знаходять той самий безпараметровий конструктор), але
+<code>Type.EmptyTypes</code> не виділяє нову пам&#x27;ять щоразу, <code>new Type[0]</code> — виділяє.</p>
+<p><strong>Коли застосовний цей метод, а коли ні:</strong> тільки коли типи параметрів **уже
+відомі** в коді, що пише виклик. Якщо мета — навпаки, дізнатись, чого хоче
+конструктор, не знаючи наперед — цей метод не підходить, потрібен
+<code>GetConstructors()</code> (множина) + розділ 3.</p>
+<h3 id="section-вибір-одного-з-масиву-0-проти-single">Вибір одного з масиву — <code>[0]</code> проти <code>.Single()</code></h3>
+<p>Коли <code>GetConstructors()</code> повернув масив, а працювати треба з одним елементом:</p>
+<pre><code>public class TwoCtors
+{
+    public TwoCtors() { }
+    public TwoCtors(string a) { }
+}
+
+ConstructorInfo a = typeof(TwoCtors).GetConstructors()[0];       // мовчки бере перший
+ConstructorInfo b = typeof(TwoCtors).GetConstructors().Single(); // вимагає РІВНО 1</code></pre>
+<pre><code>a -&gt; Void .ctor()
+b -&gt; System.InvalidOperationException: Sequence contains more than one element</code></pre>
+<p><code>[0]</code> бере перший елемент масиву, яким би він не був — мовчки, без перевірки, чи
+він єдиний. <code>.Single()</code> (LINQ, <code>System.Linq</code>) вимагає, щоб елемент був **рівно
+один** — і кидає виняток, якщо їх більше (чи менше). Різниця має значення, коли
+код <strong>розрахований</strong> на &quot;рівно один конструктор&quot;: <code>.Single()</code> цю умову документує
+й гучно ловить порушення; <code>[0]</code> — ні.</p>
+<p>Заміряно окремо (мільйон ітерацій, після прогріву JIT): <code>.Single()</code> на масиві
+<strong>не виділяє додаткової пам&#x27;яті в купі</strong> — LINQ має швидкий шлях для джерел, що
+реалізують <code>IList&lt;T&gt;</code> (масив реалізує), і не створює enumerator. Єдина реальна
+витрата — сам <code>GetConstructors()</code> (масив), однакова незалежно від того, <code>[0]</code> чи
+<code>.Single()</code> йде після нього.</p>
+<h2 id="section-3-параметри-конструктора-методу-parameterinfo">3. Параметри конструктора/методу — <code>ParameterInfo</code></h2>
+<pre><code>ConstructorInfo constructor = typeof(Robot).GetConstructors()[0];
+ParameterInfo[] parameters = constructor.GetParameters();
+
+foreach (ParameterInfo p in parameters)
+    Console.WriteLine($&quot;{p.Name}: {p.ParameterType}&quot;);</code></pre>
+<pre><code>name: System.String
+power: System.Int32</code></pre>
+<p><code>GetParameters()</code> повертає масив <strong>описів</strong> параметрів — не значень. <code>.Name</code> —
+ім&#x27;я параметра як текст. <code>.ParameterType</code> — той самий <code>Type</code>-об&#x27;єкт, що й у
+розділі 1, тільки для типу параметра. Це дані <strong>про форму</strong> конструктора; самі
+значення для виклику — окрема річ, розділ 4.</p>
+<h2 id="section-4-створення-об-єкта-через-конструктор-invoke">4. Створення об&#x27;єкта через конструктор — <code>Invoke</code></h2>
+<p><code>ConstructorInfo.Invoke(object[] args)</code> — реально виконує конструктор і повертає
+новий об&#x27;єкт:</p>
+<pre><code>object[] args = { &quot;R2D2&quot;, 100 };
+object robot = constructor.Invoke(args);
+Console.WriteLine(robot.GetType());</code></pre>
+<pre><code>Robot R2D2 created with power 100
+Robot</code></pre>
+<p>Перший рядок виводу — <code>Console.WriteLine</code> <strong>зсередини самого конструктора</strong>
+<code>Robot</code> — доказ, що виконався реальний конструктор, не підробка.</p>
+<p><strong>Найчастіша помилка:</strong> плутати <code>args</code> (<code>object[]</code>, реальні значення) із
+<code>parameters</code> (<code>ParameterInfo[]</code> з розділу 3, лише опис). <code>Invoke</code> очікує
+значення для підстановки, не опис того, чого очікує конструктор.</p>
+<h3 id="section-чому-саме-object-а-не-конкретні-типи">Чому саме <code>object[]</code>, а не конкретні типи</h3>
+<p>Масив у C# завжди однотипний, а <code>args</code> тут містить <code>string</code> і <code>int</code> одночасно —
+єдиний спільний тип для будь-чого в C# це <code>object</code>. Для значеннєвих типів
+(<code>int</code>) це означає <strong>boxing</strong> — прихована обгортка в купі, щоб <code>100</code> взагалі
+можна було покласти в змінну типу <code>object</code>:</p>
+<pre><code>object boxed = 100;
+Console.WriteLine(boxed.GetType()); // обгортка пам&#x27;ятає реальний тип</code></pre>
+<pre><code>System.Int32</code></pre>
+<p>Сама сигнатура <code>Invoke(object[] parameters)</code> — рішення авторів <code>System.Reflection</code>,
+не вибір розробника: <code>Invoke</code> мусить працювати з <strong>будь-яким</strong> конструктором
+<strong>будь-якого</strong> класу, типи параметрів яких заздалегідь невідомі.</p>
+<p><strong>Ціна цієї гнучкості — нуль перевірки типів компілятором.</strong> Помилки
+з&#x27;ясовуються лише в рантаймі, як виняток:</p>
+<pre><code>переплутаний порядок аргументів   -&gt; System.ArgumentException: Object of type &#x27;System.Int32&#x27; cannot be converted to type &#x27;System.String&#x27;.
+неправильна кількість аргументів -&gt; System.Reflection.TargetParameterCountException: Parameter count mismatch.</code></pre>
+<p>Звичайний <code>new Robot(100, &quot;R2D2&quot;)</code> такого типу помилку компілятор впіймав би
+одразу; з рефлексією цей захист зникає.</p>
+<h3 id="section-побудова-масиву-аргументів-коли-кількість-параметрів-заздалегідь-невідома">Побудова масиву аргументів, коли кількість параметрів заздалегідь невідома</h3>
+<p>Якщо код працює з довільним конструктором (кількість параметрів невідома
+наперед), масив аргументів варто будувати за розміром <code>parameters</code>, а не
+перевіряти окремо &quot;а раптом їх нуль&quot;:</p>
+<pre><code>object[] args = new object[parameters.Length]; // 0 параметрів -&gt; порожній масив сам собою
+// ... заповнити args[i] для кожного parameters[i] ...
+object instance = constructor.Invoke(args);</code></pre>
+<p>Перевірено: і <code>null</code>, і порожній <code>new object[0]</code> спрацьовують на <code>Invoke</code> так
+само, як і заповнений масив — окремого <code>if</code> для &quot;0 параметрів&quot; не треба.
+Конкретний приклад із самим конструктором без параметрів:</p>
+<pre><code>public class Drone
+{
+    public Drone()
+    {
+        Console.WriteLine(&quot;Drone created, no parameters needed&quot;);
+    }
+}
+
+ConstructorInfo constructor = typeof(Drone).GetConstructors()[0];
+ParameterInfo[] parameters = constructor.GetParameters();
+Console.WriteLine($&quot;parameters.Length = {parameters.Length}&quot;);
+
+object[] args = new object[parameters.Length];
+Console.WriteLine($&quot;args.Length = {args.Length}&quot;);
+
+object instance = constructor.Invoke(args);
+Console.WriteLine(instance.GetType());</code></pre>
+<pre><code>parameters.Length = 0
+args.Length = 0
+Drone created, no parameters needed
+Drone</code></pre>
+<p><code>GetParameters()</code> для конструктора без параметрів повертає порожній
+<code>ParameterInfo[]</code> (<code>Length = 0</code>, не <code>null</code>) → <code>new object[0]</code> — так само легальний
+<code>object[]</code>, просто порожній → <code>Invoke</code> з порожнім масивом виконує конструктор без
+жодної підстановки значень. Спецвипадку &quot;0 параметрів&quot; немає в самому API:
+<code>parameters.Length == 0</code> природно дає <code>args.Length == 0</code>, і <code>Invoke</code> однаково
+обробляє масив будь-якого розміру.</p>
+<h3 id="section-рекурсивне-resolve-параметрів-коли-їхній-тип-теж-потребує-побудови">Рекурсивне resolve параметрів, коли їхній тип теж потребує побудови</h3>
+<p>Якщо конструктор класу сам приймає параметр, який теж треба створити через
+власний конструктор (а не просто підставити готове значення) — той самий підхід
+з розділу 4 застосовується рекурсивно, за <code>ParameterType</code> кожного параметра:</p>
+<pre><code>public class Engine
+{
+    public Engine() { Console.WriteLine(&quot;Engine created&quot;); }
+}
+
+public class Car
+{
+    public Car(Engine engine)
+    {
+        Console.WriteLine($&quot;Car created with {engine.GetType().Name}&quot;);
+    }
+}
+
+static object ResolveRecursively(Type type)
+{
+    ConstructorInfo constructor = type.GetConstructors()[0];
+    ParameterInfo[] parameters = constructor.GetParameters();
+    object[] args = new object[parameters.Length];
+    for (int i = 0; i &lt; parameters.Length; i++)
+        args[i] = ResolveRecursively(parameters[i].ParameterType); // рекурсія за ParameterType
+    return constructor.Invoke(args);
+}
+
+object car = ResolveRecursively(typeof(Car));</code></pre>
+<pre><code>Engine created
+Car created with Engine</code></pre>
+<p><code>parameters[i].ParameterType</code> — це вираз (property access на елементі масиву), не
+іменована змінна; аргументом методу може бути будь-який вираз потрібного типу,
+компілятору байдуже, названо проміжне значення чи ні (<code>ResolveRecursively(x)</code> і
+<code>ResolveRecursively(parameters[i].ParameterType)</code> — однаково легальні).</p>
+<p>Рекурсія зупиняється сама, без явної умови виходу: на типі, у якого
+<code>parameters.Length == 0</code> (тут — <code>Engine</code>), цикл <code>for</code> не робить жодної ітерації,
+вкладеного виклику не буде, і <code>Invoke</code> одразу повертає готовий об&#x27;єкт назад у
+той призупинений виклик, що на нього чекав.</p>
+<p><strong>Межа підходу:</strong> рекурсія за <code>ParameterType</code> працює, лише поки кожен параметр —
+конкретний клас із власним конструктором, який рефлексія може викликати
+безпосередньо. Щойно параметр — інтерфейс, той самий метод ламається на тому ж
+місці, що й розділ 2 (<code>[0]</code> на порожньому масиві):</p>
+<pre><code>public interface IEngine { }
+public class SmartCar
+{
+    public SmartCar(IEngine engine)
+    {
+        Console.WriteLine($&quot;SmartCar created with {engine.GetType().Name}&quot;);
+    }
+}
+
+object smartCar = ResolveRecursively(typeof(SmartCar));</code></pre>
+<pre><code>System.IndexOutOfRangeException: Index was outside the bounds of the array.</code></pre>
+<p>Причина та сама, що й для <code>typeof(IEngine).GetConstructors()</code> у розділі 2:
+інтерфейс не має жодного конструктора, масив порожній, <code>[0]</code> на порожньому
+масиві падає (тут навіть менш промовисто, ніж <code>.Single()</code> — саме повідомлення
+нічого не каже про &quot;чому&quot;). <code>ParameterType</code> дає лише сам <code>Type</code> інтерфейсу — не
+дає (і не може дати) інформацію про те, який клас цей інтерфейс реалізує; такої
+відповідності в метаданих самого інтерфейсу не існує.</p>
+<h2 id="section-5-виклик-методу-на-вже-створеному-об-єкті-getmethod-invoke">5. Виклик методу на вже створеному об&#x27;єкті — <code>GetMethod</code> + <code>Invoke</code></h2>
+<p>Інша задача, ніж розділ 4: не створити об&#x27;єкт, а викликати на <strong>вже готовому</strong>
+об&#x27;єкті метод, ім&#x27;я якого відоме лише як рядок.</p>
+<pre><code>public class Calculator
+{
+    public Calculator(int start) { Value = start; }
+    public int Value { get; private set; }
+    public int Add(int amount) { Value += amount; return Value; }
+}
+
+object calc = typeof(Calculator).GetConstructors()[0].Invoke(new object[] { 10 });
+
+MethodInfo addMethod = typeof(Calculator).GetMethod(&quot;Add&quot;);
+object result = addMethod.Invoke(calc, new object[] { 5 }); // на calc, з аргументом 5
+Console.WriteLine(result);</code></pre>
+<pre><code>15</code></pre>
+<p>Ключова відмінність сигнатур: <code>ConstructorInfo.Invoke(object[] args)</code> — <strong>один</strong>
+аргумент (конструктор завжди створює новий об&#x27;єкт). <code>MethodInfo.Invoke(object obj, object[] args)</code> — <strong>два</strong>: перший каже, <strong>на якому</strong> об&#x27;єкті викликати,
+другий — аргументи самого методу.</p>
+<h2 id="section-6-generic-метод-коли-тип-параметр-невідомий-заздалегідь-makegenericmethod">6. Generic-метод, коли тип-параметр невідомий заздалегідь — <code>MakeGenericMethod</code></h2>
+<p>Стосується класу <strong>без</strong> <code>&lt;T&gt;</code> на собі, у якого generic лише один конкретний
+метод (типовий параметр належить методу, не класу):</p>
+<pre><code>public class Box               // звичайний клас, БЕЗ &lt;T&gt;
+{
+    public T GetValue&lt;T&gt;() =&gt; default(T); // а метод -- generic
+}
+
+MethodInfo unbound = typeof(Box).GetMethod(&quot;GetValue&quot;);
+Console.WriteLine(unbound.IsGenericMethodDefinition); // ще не закритий
+
+MethodInfo bound = unbound.MakeGenericMethod(typeof(int)); // закрили T = int
+object result = bound.Invoke(new Box(), null); // без параметрів методу -&gt; null
+Console.WriteLine(result);</code></pre>
+<pre><code>True
+0</code></pre>
+<p><code>unbound</code> — &quot;шаблон&quot; методу, ще без конкретного <code>T</code>. <code>MakeGenericMethod(typeof(int))</code>
+підставляє <code>T = int</code> і повертає новий, уже &quot;закритий&quot; <code>MethodInfo</code>, готовий до
+<code>Invoke</code>. Це застосовується, коли клас сам звичайний, але <strong>окремий його метод</strong>
+generic, і потрібний тип для нього відомий лише в рантаймі (наприклад, узятий з
+<code>ParameterType</code> якогось параметра, розділ 3) — типовий приклад: узагальнений
+метод-геттер зі сховища об&#x27;єктів за типом (у проєкті так само влаштований
+<code>AllServices.GetService&lt;TService&gt;()</code>).</p>
+<h2 id="section-7-generic-тип-коли-сам-тип-невідомий-заздалегідь-makegenerictype">7. Generic-тип, коли сам тип невідомий заздалегідь — <code>MakeGenericType</code></h2>
+<p>Дзеркальний випадок до розділу 6: тепер &quot;невідомість&quot; сидить у <strong>класі</strong>
+(<code>Box&lt;T&gt;</code>), не в окремому методі:</p>
+<pre><code>public class Box&lt;T&gt;
+{
+    private T _value;
+    public void Put(T value) =&gt; _value = value;
+    public T Take() =&gt; _value;
+}
+
+Type openType = typeof(Box&lt;&gt;);                    // шаблон, T ще не підставлений
+Type closedType = openType.MakeGenericType(typeof(int)); // Box&lt;int&gt;
+
+object instance = Activator.CreateInstance(closedType); // new Box&lt;int&gt;() не напишеш -- int невідомий у коді
+closedType.GetMethod(&quot;Put&quot;).Invoke(instance, new object[] { 99 });
+object result = closedType.GetMethod(&quot;Take&quot;).Invoke(instance, null);
+Console.WriteLine(result);</code></pre>
+<pre><code>99</code></pre>
+<p><code>MakeGenericType</code> — метод на <code>Type</code>, аналог <code>MakeGenericMethod</code> рівнем вище: не
+метод закриває свій <code>T</code>, а весь тип. Раз тип уже закритий (<code>Box&lt;int&gt;</code>), звичайний
+конструктор <code>new Box&lt;int&gt;()</code> написати не можна (<code>int</code> — змінна, не літерал у
+коді) — тому потрібен <code>Activator.CreateInstance</code>. Методи (<code>Put</code>/<code>Take</code>) на вже
+закритому типі — <strong>не</strong> generic самі по собі (<code>IsGenericMethodDefinition -&gt; False</code>), викликаються звичайним <code>Invoke</code>, без <code>MakeGenericMethod</code>.</p>
+<p><strong>Підсумок контрасту розділів 6-7:</strong> невідомість у методі → закриваєш метод
+(<code>MakeGenericMethod</code>). Невідомість у класі → закриваєш тип (<code>MakeGenericType</code>),
+а методи на закритому типі виконуються вже звичайним шляхом.</p>
+<h2 id="section-8-стан-generic-типу-шаблон-закритий-частково-закритий">8. Стан generic-типу: шаблон / закритий / частково закритий</h2>
+<p><code>IsGenericTypeDefinition</code> — популярна помилка: думати, що вона відповідає на
+&quot;закритий цей тип чи ні&quot;. Насправді станів <strong>три</strong>:</p>
+<div class="table-scroll"><table>
+<tr><th>Стан</th><th>Приклад</th><th><code>IsGenericTypeDefinition</code></th><th><code>ContainsGenericParameters</code></th></tr>
+<tr><td><strong>Шаблон</strong> (generic type definition)</td><td><code>typeof(Box&lt;&gt;)</code></td><td><strong>True</strong></td><td>True</td></tr>
+<tr><td><strong>Закритий</strong> (closed constructed)</td><td><code>typeof(Box&lt;int&gt;)</code></td><td>False</td><td><strong>False</strong></td></tr>
+<tr><td><strong>Відкритий сконструйований</strong> (open constructed) — тип підставлений частково</td><td><code>List&lt;T&gt;</code>, де <code>T</code> ще не підставлений (наприклад, узятий із поля <code>typeof(Outer&lt;&gt;)</code>)</td><td>False</td><td><strong>True</strong></td></tr>
+</table></div>
+<pre><code>typeof(Box&lt;&gt;)     -&gt; IsGenericTypeDefinition True,  ContainsGenericParameters True
+typeof(Box&lt;int&gt;)  -&gt; IsGenericTypeDefinition False, ContainsGenericParameters False
+List&lt;T&gt; (T не підставлений) -&gt; IsGenericTypeDefinition False, ContainsGenericParameters True</code></pre>
+<p>Пастка видно в рядках 2 і 3: <strong>обидва</strong> дають <code>IsGenericTypeDefinition -&gt; False</code>,
+хоча в третьому <code>T</code> явно не підставлений. <code>IsGenericTypeDefinition</code> перевіряє
+лише &quot;це сам шаблон, чи вже якась його підстановка&quot; — не розрізняє повну й
+часткову підстановку. Питання &quot;чи можна взагалі створити екземпляр цього типу&quot;
+відповідає <strong><code>ContainsGenericParameters</code></strong>.</p>
+<h2 id="section-9-обмеження-where-generic-параметра-в-рефлексії">9. Обмеження (<code>where</code>) generic-параметра в рефлексії</h2>
+<p><code>where T : class, ISomething</code> розпадається у рефлексії на дві різні речі, і CLR
+сам перевіряє їх під час <code>MakeGenericMethod</code> — <strong>до</strong> <code>Invoke</code>:</p>
+<pre><code>public interface IService { }
+public class GoodService : IService { }
+public class NotAService { } // не реалізує IService
+
+public class Container
+{
+    public T GetService&lt;T&gt;() where T : class, IService =&gt; null;
+}
+
+MethodInfo unbound = typeof(Container).GetMethod(&quot;GetService&quot;);
+Type tParam = unbound.GetGenericArguments()[0];
+Console.WriteLine(tParam.GenericParameterAttributes);       // &quot;class&quot;
+Console.WriteLine(tParam.GetGenericParameterConstraints()[0]); // IService
+
+unbound.MakeGenericMethod(typeof(GoodService));  // ОК
+unbound.MakeGenericMethod(typeof(NotAService));  // ?</code></pre>
+<pre><code>ReferenceTypeConstraint
+IService
+System.ArgumentException: GenericArguments[0], &#x27;NotAService&#x27;, on &#x27;T GetService[T]()&#x27; violates the constraint of type &#x27;T&#x27;.</code></pre>
+<p><code>class</code> (обмеження &quot;reference-тип&quot;) стає прапорцем <code>GenericParameterAttributes</code>
+(<code>ReferenceTypeConstraint</code>); <code>IService</code> (обмеження &quot;реалізує цей інтерфейс&quot;) —
+окремим записом у <code>GetGenericParameterConstraints()</code>. Обидва читаються ще <strong>до</strong>
+підстановки. Сама перевірка стається на <code>MakeGenericMethod</code>, не на <code>Invoke</code>: тип,
+що не задовольняє <code>where</code>, ламає виклик одразу, ще до виконання методу — навіть
+коли компілятор цю помилку перевірити не міг (тип підставляється рефлексією, не
+в коді).</p>
+<h2 id="section-10-вибір-одного-конструктора-з-кількох-жадібна-стратегія">10. Вибір одного конструктора з кількох — &quot;жадібна&quot; стратегія</h2>
+<p>Розділ 2 дає два способи взяти один конструктор: <code>[0]</code> (мовчки довільний) і
+<code>.Single()</code> (вимагає рівно один). Третій спосіб — як у справжніх DI-контейнерах
+(Microsoft.Extensions.DependencyInjection, Autofac): **відсортувати конструктори
+від найбільшої кількості параметрів до найменшої і взяти перший, для якого кожен
+параметр вдається отримати**.</p>
+<p>&quot;Отримати параметр&quot; тут означає одне з двох:</p>
+<ul>
+<li>тип уже є в словнику готових об&#x27;єктів (зареєстрований);</li>
+<li>тип — конкретний клас, і хоча б один його конструктор теж можна виконати (рекурсивно).</li>
+</ul>
+<h3 id="section-код">Код</h3>
+<pre><code>static Dictionary&lt;Type, object&gt; registered = new Dictionary&lt;Type, object&gt;();
+
+static object ResolveRecursively(Type type)
+{
+    if (registered.TryGetValue(type, out object existing))
+        return existing;
+
+    ConstructorInfo constructor = PickGreediestConstructor(type);
+    ParameterInfo[] parameters = constructor.GetParameters();
+    object[] args = new object[parameters.Length];
+    for (int i = 0; i &lt; parameters.Length; i++)
+        args[i] = ResolveRecursively(parameters[i].ParameterType);
+    return constructor.Invoke(args);
+}
+
+static int MoreParametersFirst(ConstructorInfo a, ConstructorInfo b)
+{
+    int aCount = a.GetParameters().Length;
+    int bCount = b.GetParameters().Length;
+    return bCount.CompareTo(aCount);
+}
+
+static ConstructorInfo PickGreediestConstructor(Type type)
+{
+    ConstructorInfo[] constructors = type.GetConstructors();
+    Array.Sort(constructors, MoreParametersFirst);
+
+    foreach (ConstructorInfo constructor in constructors)
+    {
+        if (AllParametersResolvable(constructor))
+            return constructor;
+    }
+
+    throw new InvalidOperationException($&quot;{type.Name}: no constructor whose parameters can all be resolved&quot;);
+}
+
+static bool AllParametersResolvable(ConstructorInfo constructor)
+{
+    foreach (ParameterInfo parameter in constructor.GetParameters())
+    {
+        if (!CanResolve(parameter.ParameterType))
+            return false;
+    }
+    return true;
+}
+
+static bool CanResolve(Type type)
+{
+    if (registered.ContainsKey(type))
+        return true;
+
+    if (type.IsInterface || type.IsAbstract)
+        return false;
+
+    foreach (ConstructorInfo constructor in type.GetConstructors())
+    {
+        if (AllParametersResolvable(constructor))
+            return true;
+    }
+    return false;
+}</code></pre>
+<h3 id="section-resolverecursively-будує-об-єкт"><code>ResolveRecursively</code> — будує об&#x27;єкт</h3>
+<div class="table-scroll"><table>
+<tr><th>Рядок</th><th>Що робить</th></tr>
+<tr><td><code>registered.TryGetValue(type, out object existing)</code></td><td>Один пошук у словнику, який і перевіряє наявність (<code>bool</code>), і віддає значення через <code>out</code>.</td></tr>
+<tr><td><code>return existing;</code></td><td>Тип уже є готовим — повертаємо його. Саме так параметр-<strong>інтерфейс</strong> отримує реалізацію (те, на чому падав розділ 4, &quot;Межа підходу&quot;).</td></tr>
+<tr><td><code>PickGreediestConstructor(type)</code></td><td>Єдине місце, що відрізняється від розділу 4: замість <code>[0]</code> — свідомий вибір.</td></tr>
+<tr><td><code>GetParameters()</code> … <code>Invoke(args)</code></td><td>Те саме, що в розділі 4: рекурсивно отримати кожен аргумент і викликати конструктор.</td></tr>
+</table></div>
+<h3 id="section-moreparametersfirst-компаратор-для-сортування"><code>MoreParametersFirst</code> — компаратор для сортування</h3>
+<div class="table-scroll"><table>
+<tr><th>Рядок</th><th>Що робить</th></tr>
+<tr><td><code>int aCount = a.GetParameters().Length;</code></td><td>Кількість параметрів першого конструктора.</td></tr>
+<tr><td><code>int bCount = b.GetParameters().Length;</code></td><td>Кількість параметрів другого.</td></tr>
+<tr><td><code>return bCount.CompareTo(aCount);</code></td><td>Контракт компаратора: <code>&lt; 0</code> — <code>a</code> іде раніше, <code>&gt; 0</code> — <code>b</code> іде раніше, <code>0</code> — рівні. <code>b</code> стоїть <strong>ліворуч</strong>, тому порядок <strong>спадний</strong> (3, 2, 1, 0 параметрів). Поміняти <code>a</code>/<code>b</code> місцями — вийде &quot;скромний&quot; вибір (спочатку найменше параметрів).</td></tr>
+</table></div>
+<h3 id="section-pickgreediestconstructor-вибір"><code>PickGreediestConstructor</code> — вибір</h3>
+<div class="table-scroll"><table>
+<tr><th>Рядок</th><th>Що робить</th></tr>
+<tr><td><code>type.GetConstructors()</code></td><td>Усі публічні конструктори. Порядок у масиві документацією <strong>не гарантований</strong> — тому й потрібне сортування.</td></tr>
+<tr><td><code>Array.Sort(constructors, MoreParametersFirst);</code></td><td>Сортує масив <strong>на місці</strong> (нового масиву не створює). <code>MoreParametersFirst</code> передано як method group — компілятор сам перетворює його на делегат <code>Comparison&lt;ConstructorInfo&gt;</code> (див. <code>Delegates_Events_and_Subscriptions.md</code> (Delegates_Events_and_Subscriptions.md)).</td></tr>
+<tr><td><code>foreach</code> + <code>AllParametersResolvable</code></td><td>Від найжаднішого до найскромнішого; перший, що проходить перевірку, — переможець.</td></tr>
+<tr><td><code>throw new InvalidOperationException(...)</code></td><td>Жоден не підійшов — падіння з повідомленням, що пояснює <strong>чому</strong>, замість <code>IndexOutOfRangeException</code> глибоко в рекурсії.</td></tr>
+</table></div>
+<h3 id="section-allparametersresolvable-і-canresolve-перевірка-без-створення"><code>AllParametersResolvable</code> і <code>CanResolve</code> — перевірка без створення</h3>
+<div class="table-scroll"><table>
+<tr><th>Рядок</th><th>Що робить</th></tr>
+<tr><td><code>foreach (ParameterInfo parameter …)</code> + <code>return false</code></td><td>Досить одного неотримуваного параметра — конструктор відпадає, решта параметрів не перевіряється.</td></tr>
+<tr><td><code>registered.ContainsKey(type)</code> → <code>true</code></td><td>Готовий об&#x27;єкт є.</td></tr>
+<tr><td>`type.IsInterface \</td><td>\</td><td>type.IsAbstract<code>→</code>false`</td><td>Незареєстрований інтерфейс/абстрактний клас створити нічим: метадані інтерфейсу не знають, хто його реалізує.</td></tr>
+<tr><td>останній <code>foreach</code></td><td>Конкретний клас можна створити, якщо <strong>хоч один</strong> його конструктор розв&#x27;язний — рекурсія вниз по залежностях.</td></tr>
+</table></div>
+<p><code>CanResolve</code> нічого не створює — лише відповідає &quot;чи можна&quot;. Створює потім
+<code>ResolveRecursively</code>.</p>
+<h3 id="section-вивід">Вивід</h3>
+<p>Класи прикладу:</p>
+<pre><code>public interface IEngine { }
+public interface IWheels { }
+public interface ITrailer { }
+public class Engine : IEngine { }
+public class Wheels : IWheels { }
+
+public class Car
+{
+    public Car() { Console.WriteLine(&quot;Car()&quot;); }
+    public Car(IEngine engine) { Console.WriteLine(&quot;Car(IEngine)&quot;); }
+    public Car(IEngine engine, IWheels wheels) { Console.WriteLine(&quot;Car(IEngine, IWheels)&quot;); }
+    public Car(IEngine engine, IWheels wheels, ITrailer trailer) { Console.WriteLine(&quot;Car(IEngine, IWheels, ITrailer)&quot;); }
+}</code></pre>
+<p>Зареєстровані <code>IEngine</code> і <code>IWheels</code>, <code>ITrailer</code> — ні (рядки <code>-&gt; True/False</code> друкує
+відлагоджувальний рядок усередині <code>foreach</code> вибору):</p>
+<pre><code>Void .ctor(IEngine, IWheels, ITrailer) -&gt; False
+Void .ctor(IEngine, IWheels) -&gt; True
+Car(IEngine, IWheels)
+CanResolve calls: 5</code></pre>
+<p>Після <code>registered.Remove(typeof(IWheels))</code> — той самий <code>Car</code>, інший конструктор, жодної
+зміни в коді <code>Car</code>:</p>
+<pre><code>Void .ctor(IEngine, IWheels, ITrailer) -&gt; False
+Void .ctor(IEngine, IWheels) -&gt; False
+Void .ctor(IEngine) -&gt; True
+Car(IEngine)
+CanResolve calls: 5</code></pre>
+<h3 id="section-ціна-чому-дорогий">Ціна: чому &quot;дорогий&quot;</h3>
+<p>Ланцюжок із 10 класів, кожен приймає <strong>два</strong> екземпляри наступного:
+<code>L1(L2 a, L2 b)</code>, <code>L2(L3 a, L3 b)</code>, …, <code>L10()</code>.</p>
+<pre><code>L1..L10, 2 params each -&gt; CanResolve calls: 8194</code></pre>
+<div class="table-scroll"><table>
+<tr><th>Причина</th><th>Наслідок</th></tr>
+<tr><td>Подвійний обхід: <code>CanResolve</code> перевіряє піддерево, потім <code>ResolveRecursively</code> іде вниз і на кожному рівні <strong>знову</strong> перевіряє своє піддерево</td><td>Та сама перевірка повторюється на кожному рівні</td></tr>
+<tr><td>Дві однакові залежності перевіряються двічі — результат ніде не запам&#x27;ятовується</td><td>Кількість росте як ~2^глибина</td></tr>
+<tr><td><code>GetConstructors()</code>/<code>GetParameters()</code> щоразу виділяють нові масиви, сортування викликає <code>GetParameters()</code> ще раз</td><td>Зайва алокація на кожному кроці</td></tr>
+</table></div>
+<p>Як це вирішують справжні контейнери: рішення &quot;який конструктор і які аргументи для
+типу X&quot; обчислюється <strong>один раз</strong> і кешується у словнику <code>Type → план створення</code>.</p>
+<h3 id="section-що-ламається">Що ламається</h3>
+<div class="table-scroll"><table>
+<tr><th>Ситуація</th><th>Що станеться</th></tr>
+<tr><td>Цикл: <code>Chicken(Egg)</code>, <code>Egg(Chicken)</code></td><td>Нескінченна рекурсія в <code>CanResolve</code> → <code>Stack overflow.</code> — процес завершується, <code>try/catch</code> такий виняток <strong>не ловить</strong>. Контейнери тримають стек &quot;зараз будую&quot; й кидають зрозумілий виняток про цикл.</td></tr>
+<tr><td>Два конструктори з <strong>однаковою</strong> кількістю параметрів, обидва розв&#x27;язні</td><td><code>Array.Sort</code> — нестабільне сортування, переможець не визначений. Microsoft DI у цьому випадку свідомо кидає виняток про неоднозначні конструктори.</td></tr>
+<tr><td>Реєстрацію додали/прибрали</td><td>Клас <strong>мовчки</strong> переходить на інший конструктор (див. другий вивід вище) — поведінка змінилась без жодної зміни в його коді.</td></tr>
+</table></div>
+<p>Реальний вивід для циклу:</p>
+<pre><code>Stack overflow.
+   at System.RuntimeType+ListBuilder`1[[System.__Canon, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]].ToArray()
+   at System.Type.GetConstructors()
+   at Program.CanResolve(System.Type)</code></pre>
+<h3 id="section-коли-що-обирати">Коли що обирати</h3>
+<div class="table-scroll"><table>
+<tr><th>Стратегія</th><th>Коли</th></tr>
+<tr><td><code>.Single()</code> (розділ 2)</td><td>Правило &quot;у сервісу рівно один публічний конструктор&quot;. Явно, дешево, порушення ловиться одразу.</td></tr>
+<tr><td>Жадібна (цей розділ)</td><td>Класи, які ти не контролюєш і які мають кілька конструкторів; загальний контейнер для чужого коду.</td></tr>
+<tr><td><code>[0]</code></td><td>Ніколи для вибору конструктора — порядок не гарантований.</td></tr>
+</table></div>
+<h2 id="section-пов-язане">Пов&#x27;язане</h2>
+<ul>
+<li><code>Debug_Logging_and_Reflection.md</code> (../Unity_Basics/Debug_Logging_and_Reflection.md) — найпростіша</li>
+</ul>
+<p>  форма рефлексії, вже використана в проєкті (<code>GetType().Name</code> для логів FSM).</p>
+<ul>
+<li><code>Generics.md</code> (Generics.md) — generics на рівні мови (без рефлексії):</li>
+</ul>
+<p>  <code>where</code>-обмеження, кілька типових параметрів, generic-колекції.</p></main></div></html>

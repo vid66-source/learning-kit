@@ -1,0 +1,68 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notes/Unity_Basics/Debug_Logging_and_Reflection.md</title><style>
+body{margin:0;background:#101923;color:#e1eaf2;font:16px/1.7 system-ui}.note-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;max-width:1800px;margin:auto;padding:24px}main{min-width:0}main p{max-width:105ch}main p,li,td,th{overflow-wrap:anywhere}.note-toc{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;padding-right:12px;font-size:14px}.note-toc ul{padding-left:20px}.note-toc li{margin:8px 0}a{color:#8edaff}h2,h3{scroll-margin-top:20px}h2{border-top:1px solid #375168;padding-top:24px}code{color:#64d6c4;font-family:Consolas,monospace}pre{padding:16px;background:#172534;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px;font-size:14px;line-height:1.6}pre code{color:#e1eaf2;white-space:inherit;overflow-wrap:inherit}.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #375168;padding:8px}blockquote{border-left:3px solid #d39df3;padding-left:16px}small{color:#acc0d0}@media(max-width:900px){.note-layout{display:block;padding:16px}.note-toc{position:static;max-height:35vh;margin-bottom:24px}pre{font-size:13px}}</style><div class="note-layout"><nav class="note-toc" aria-label="Зміст конспекту"><details open><summary>Зміст конспекту</summary><ul><li><a href="#section-debug-log"><code>Debug.Log</code></a></li><li><a href="#section-string-interpolation">String interpolation (<code>$&quot;...&quot;</code>)</a></li><li><a href="#section-gettype-і-type-name"><code>GetType()</code> і <code>Type.Name</code></a></li><li><a href="#section-читання-стек-трейсу-в-console">Читання стек-трейсу в Console</a></li><li><a href="#section-підсумок-типи-тут">Підсумок: типи тут</a></li><li><a href="#section-пов-язане">Пов&#x27;язане</a></li></ul></details></nav><main>
+<a href="../index.html">← До карти проєкту</a><p><small>HTML-копія збереженого Markdown. Оригінал: Notes/Unity_Basics/Debug_Logging_and_Reflection.md</small></p><h1 id="section-debug-log-string-interpolation-gettype-name-стек-трейси"><code>Debug.Log</code>, string interpolation, <code>GetType().Name</code>, стек-трейси</h1>
+<p>Уперше трапилось: урок 01, &quot;Тимчасова діагностика&quot; — треба було додати логи в кожен
+<code>Enter()</code>, щоб перевірити FSM у Play Mode.</p>
+<h2 id="section-debug-log"><code>Debug.Log</code></h2>
+<p><code>UnityEngine.Debug.Log(object message)</code> — друкує повідомлення у вікно Console редактора
+Unity. Приймає <code>object</code>, тому підходить будь-що з <code>ToString()</code> — найчастіше рядок.</p>
+<h2 id="section-string-interpolation">String interpolation (<code>$&quot;...&quot;</code>)</h2>
+<pre><code>Debug.Log($&quot;[FSM] Enter {GetType().Name}&quot;);</code></pre>
+<p><code>$&quot;...&quot;</code> — рядок, усередині якого в фігурних дужках <code>{ }</code> можна писати будь-який вираз, і
+він підставиться як текст. Це те саме, що <code>&quot;[FSM] Enter &quot; + GetType().Name</code>, просто
+читабельніше — особливо коли виразів кілька.</p>
+<h2 id="section-gettype-і-type-name"><code>GetType()</code> і <code>Type.Name</code></h2>
+<ul>
+<li><code>GetType()</code> — метод, який має <strong>кожен</strong> об&#x27;єкт у C# (успадкований від <code>System.Object</code>).</li>
+</ul>
+<p>  Повертає <code>System.Type</code> — опис <strong>реального</strong> типу об&#x27;єкта під час виконання (runtime), а
+  не оголошеного типу змінної.</p>
+<ul>
+<li><code>.Name</code> — властивість <code>Type</code>, рядок з іменем класу.</li>
+</ul>
+<p><strong>Чому <code>GetType().Name</code>, а не написати ім&#x27;я класу руками</strong> (<code>&quot;BootstrapState&quot;</code>) — один і
+той самий рядок коду можна дослівно скопіювати в <code>Enter()</code> кожного класу-стану, не
+підлаштовуючи текст під конкретний клас: <code>GetType().Name</code> сам підставить правильну назву
+залежно від того, у якому класі виконується код. Якщо клас перейменують — лог сам
+оновиться, нічого правити вручну.</p>
+<h2 id="section-читання-стек-трейсу-в-console">Читання стек-трейсу в Console</h2>
+<p>Приклад із реального логу цього уроку:</p>
+<pre><code>[FSM] Enter LoadLevelState
+UnityEngine.Debug:Log (object)
+CodeBase.Infrastructure.States.LoadLevelState:Enter (string) (at .../LoadLevelState.cs:22)
+CodeBase.Infrastructure.States.GameStateMachine:Enter&lt;...LoadLevelState, string&gt; (string) (at .../GameStateMachine.cs:39)
+CodeBase.Infrastructure.States.BootstrapState:Enter () (at .../BootstrapState.cs:19)
+CodeBase.Infrastructure.States.GameStateMachine:Enter&lt;...BootstrapState&gt; () (at .../GameStateMachine.cs:28)
+CodeBase.Infrastructure.GameBootstrapper:Awake () (at .../GameBootstrapper.cs:16)</code></pre>
+<p>Стек-трейс читається <strong>знизу вгору</strong> — знизу те, що викликало все спочатку, зверху те, що
+виконувалось останнім (де стався сам <code>Debug.Log</code>):</p>
+<ol>
+<li>Знизу: <code>GameBootstrapper.Awake()</code> — точка входу.</li>
+<li>Викликав <code>GameStateMachine.Enter&lt;BootstrapState&gt;()</code>.</li>
+<li>Той викликав <code>BootstrapState.Enter()</code>.</li>
+<li>Той викликав <code>GameStateMachine.Enter&lt;LoadLevelState, string&gt;(...)</code>.</li>
+<li>Той викликав <code>LoadLevelState.Enter(string)</code>.</li>
+<li>Зверху: сам <code>Debug.Log</code>, звідки й повідомлення.</li>
+</ol>
+<p>Це фактично &quot;хто кого викликав&quot; знизу вгору — корисно при діагностиці, звідки насправді
+прийшов виклик, особливо коли той самий метод (<code>Enter</code>) визначений у кількох класах.</p>
+<h2 id="section-підсумок-типи-тут">Підсумок: типи тут</h2>
+<h3 id="section-debug-namespace-unityengine-статичний-клас"><code>Debug</code> (namespace <code>UnityEngine</code>, статичний клас)</h3>
+<ul>
+<li><code>Log(object message)</code> → <code>void</code> — друкує в Console редактора; приймає <code>object</code>,</li>
+</ul>
+<p>  тому підходить будь-що з перевизначеним чи стандартним <code>ToString()</code>.</p>
+<h3 id="section-object-gettype-метод-на-system-object-тобто-буквально-на-всьому"><code>object.GetType()</code> (метод на <code>System.Object</code>, тобто буквально на всьому)</h3>
+<ul>
+<li>Повертає <code>System.Type</code> — реальний тип об&#x27;єкта в рантаймі. Детальний розбір усіх</li>
+</ul>
+<p>  властивостей/методів <code>Type</code> — <code>Reflection_Basics.md</code> (../CSharp/Reflection_Basics.md).</p>
+<ul>
+<li><code>.Name</code> (властивість <code>Type</code>) → <code>string</code> — коротке ім&#x27;я класу.</li>
+</ul>
+<h2 id="section-пов-язане">Пов&#x27;язане</h2>
+<ul>
+<li><code>Generics.md</code> (../CSharp/Generics.md) — <code>GameStateMachine.Enter&lt;TState&gt;()</code>, чий стек-трейс тут</li>
+</ul>
+<p>  розбирається.</p></main></div></html>
