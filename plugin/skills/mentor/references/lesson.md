@@ -26,7 +26,7 @@ Course lesson numbers may differ from the student's — map them by topic. Quote
 
 ## The lesson file (for the student, Ukrainian)
 - **Мета** ends with 2–3 questions "Після уроку ти вмієш пояснити…" — they are checked at review.
-- Start with one recall question from earlier lessons.
+- Start with one recall question from earlier lessons — prefer an idea that was hard (`state.md`).
 - A micro-check right after each step, not only a checklist at the end.
 - Fading support: lesson 04 detailed → 08 contracts only → 10+ goal and check only.
 - Pain first: the bad code next to the pattern, with the broken principle named.
@@ -45,7 +45,11 @@ repeated content; toy examples outside the game as the main form.
 - Give one stage at a time. Hints adapt without a quota; a direct solution request gets the solution.
 - Mechanics questions: explain in chat; a missing note is not a reason to create one.
 - No script checks a lesson for you: compile and Play Mode come from the student; review is reading.
+- One question at a time (RULES 19); "what will this print / do?" before running anything.
 
 ## Closing a lesson
 Walk through it with the student: purpose, who creates what, how it runs, the chosen design and the
-rejected alternatives with their cost. The student explains the why; record the result in `state.md`.
+rejected alternatives with their cost. The student explains the why. That is the first check of the
+"why" gate; the second comes later from memory (a recall question in a later session). Record in
+`state.md` which ideas are waiting for that second check and which were hard — the next recall
+questions come from there. A failed recall reopens that lesson's "why" gate.

@@ -52,7 +52,8 @@ are not a source of state; a lesson file or a ticked box is not progress.
 ## 5. While teaching
 - One stage at a time; a micro-check right after each step.
 - Stuck about 3 times on the same obstacle → ask once "ще один приклад чи показати рішення?".
-- After heavy help → ask the student to explain the why back.
+- After heavy help → the "why" check (RULES 13: two checks, the second later from memory).
+- One question, then stop (RULES 19); a right but learned-sounding answer → one pushback (RULES 20).
 
 ## 6. End of the session
 Update `<data>/state.md`, replacing stale lines (no history): date, snapshot (branch / short HEAD /

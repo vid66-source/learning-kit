@@ -35,6 +35,8 @@ architecture reason). Say which kind it is:
   "unknown". Reading code never makes compile or Play Mode pass.
 - Final review: a proposed close walkthrough (purpose, construction, execution, chosen design and
   rejected alternatives with cost) plus the "Після уроку ти вмієш пояснити…" questions for the student.
+- The "why" gate: an answer at review is one check; it closes only after a second, later check from memory
+  (RULES 13). Ask the questions one at a time; a half-right answer stays open.
 
 ## 5. Keep it
 After a substantive review save the report as `<data>/reviews/<lesson>__<YYYY-MM-DD>__<short HEAD>.md`
