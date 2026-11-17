@@ -5,7 +5,8 @@ description: "Mentors the student in a learning code project: resume where they 
 
 # Mentor
 
-First read `../../RULES.md` (relative to this skill's folder) — the teaching rules. Load a reference
+The teaching rules ("# Learning rules") are loaded at session start; if they are not in context, read
+`../../RULES.md` (relative to this skill's folder). Load a reference
 below only for the chosen task. Talk to the student in Ukrainian.
 
 ## 1. Find the data

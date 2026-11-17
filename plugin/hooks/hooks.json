@@ -1,0 +1,16 @@
+{
+  "description": "Learning rules: print RULES.md into the session context at start, resume, clear and compact. Read-only, no other hooks.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/RULES.md\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
