@@ -1,0 +1,6 @@
+{
+  "name": "learning",
+  "version": "1.0.0",
+  "description": "Mentor for learning code projects: lessons as specs, reviews, student documents, formula explanations, offline project maps. Project data is found through the project's CLAUDE.local.md.",
+  "author": { "name": "vid66" }
+}

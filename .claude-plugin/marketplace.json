@@ -1,0 +1,12 @@
+{
+  "name": "learning-kit",
+  "description": "Personal learning mentor for code projects.",
+  "owner": { "name": "vid66" },
+  "plugins": [
+    {
+      "name": "learning",
+      "source": "./plugin",
+      "description": "Mentor, learner profile, formula explanations and offline project maps for learning projects."
+    }
+  ]
+}

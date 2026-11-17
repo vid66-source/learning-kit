@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+
+# OS / editors
+Thumbs.db
+[Dd]esktop.ini
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Machine-specific files never belong here
+CLAUDE.local.md
+scratch/

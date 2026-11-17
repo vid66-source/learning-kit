@@ -1,0 +1,262 @@
+<!doctype html><html lang="uk"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Карта проєкту</title>
+<style>
+body{margin:0;background:#101923;color:#e1eaf2;font:15px system-ui}header,main{padding:20px}input,button{font:inherit;padding:7px;background:#213346;color:inherit;border:1px solid #7690a8;border-radius:5px}main{display:grid;grid-template-columns:280px 1fr;gap:22px}a{color:#8edaff;cursor:pointer}pre{overflow:auto;background:#172534;padding:12px;max-height:60vh}details{margin:8px 0}li{margin:8px 0}.line{display:block;white-space:pre}.line.selected{background:#495835}svg{width:100%;min-height:160px;background:#172534}svg text{fill:#e1eaf2;font:12px system-ui}svg rect{fill:#29435a;stroke:#8edaff}svg path{stroke:#9aacbc;fill:none}section{margin-bottom:24px}.tag{color:#f0c57e}small{color:#acc0d0}@media(max-width:800px){main{display:block}}
+#return-position,#page-top{position:fixed;right:20px;bottom:20px;min-width:64px;max-width:calc(100vw - 40px);z-index:10;box-shadow:0 3px 16px #0008}#return-position{right:96px}#return-position[hidden]{display:none}
+</style>
+<style>
+main{grid-template-columns:280px minmax(0,1fr)}nav,article{min-width:0}nav{overflow-wrap:anywhere}article p{line-height:1.65;overflow-wrap:anywhere}article p a{font-size:inherit;text-underline-offset:3px}nav a{font-size:13px}nav details{margin:3px 0}nav summary{cursor:pointer}nav .tree-children{padding-left:16px;border-left:1px solid #29435a}nav .tree-type{padding-left:14px}nav a{overflow-wrap:anywhere}nav{max-height:78vh;overflow:auto;position:sticky;top:12px}pre{overflow-wrap:normal}@media(max-width:800px){nav{position:static;max-height:35vh}}
+</style>
+<style>
+.page-nav{display:flex;gap:12px;margin-bottom:16px}.page-nav button{padding:9px 16px;border:1px solid #7690a8;border-radius:6px;text-decoration:none}.page-nav button[aria-pressed="true"]{background:#29435a;color:white}
+#execution-map[hidden]{display:none}
+#flow-viewport{overflow:auto;border:1px solid #375168;border-radius:8px;max-height:78vh;background:#142130}#flow-svg{display:block;width:100%;min-width:0;max-width:1100px;margin-inline:auto;background:transparent}#flow-svg a:hover rect,#flow-svg a:focus rect{fill:#375875;stroke:#fff}#flow-svg text{font:14px system-ui}#flow-svg .flow-edge{stroke:#6fbfbd;stroke-width:2}#flow-svg .flow-side{stroke:#e3b974;stroke-dasharray:6 4}#flow-svg .edge-label{font:12px system-ui;fill:#b6d6d7}#flow-toolbar{display:flex;gap:8px;margin:12px 0}.code-using{color:#70bbff}.code-declaration{color:#d39df3}.code-keyword{color:#edb578}.code-type{color:#64d6c4}.code-string{color:#d9c685}.code-comment{color:#86a77d}.code-number{color:#a9c9ff}.line-number{color:#7890a5;user-select:none}
+.relationship-card{border:1px solid #375168;border-radius:8px;padding:12px;margin:12px 0}.relationship-card h3{font-size:14px;margin:0 0 8px}.relationship-card svg{display:block;width:100%;max-width:700px;min-height:0;margin:auto;background:transparent}.relationship-card svg text{font-size:12px}.relationship-viewport{overflow:auto;max-height:55vh}.relationship-card p{font-size:13px;margin:6px 0}
+</style>
+<header><div class="page-nav"><button type="button" id="explanations-page">Пояснення</button><button type="button" id="map-page" aria-pressed="false" aria-controls="execution-map">Мапа</button></div><h1>Карта фактичного знімка</h1><p id="snapshot"></p><input id="search" placeholder="Пошук файлу або типу" aria-label="Пошук"><details id="limits-details"><summary>Межі аналізу</summary><ul id="limits"></ul></details></header>
+<main><nav id="tree" aria-label="Файли та типи"></nav><article><section id="execution-map" hidden><h2>&#1057;&#1093;&#1077;&#1084;&#1072; &#1079;&#1072;&#1087;&#1091;&#1089;&#1082;&#1091; &#1090;&#1072; &#1079;&#1072;&#1083;&#1077;&#1078;&#1085;&#1086;&#1089;&#1090;&#1077;&#1081;</h2><p id="flow-description"></p><div id="flow-toolbar"></div><div id="flow-viewport"></div></section><details id="semantic-details" open><summary id="semantic-heading">&#1055;&#1086;&#1103;&#1089;&#1085;&#1077;&#1085;&#1085;&#1103; &#1082;&#1088;&#1086;&#1082;&#1110;&#1074; &#1110; &#1091;&#1084;&#1086;&#1074;</summary><section id="semantic"></section></details><div id="semantic-sections"></div><section><h2 id="filename">Оберіть файл</h2><div id="explanation"></div><pre id="source"></pre><aside id="reading-companions" hidden aria-label="Related notes"></aside></section><section class="explanation-view" id="structural-section"><details id="structural-details"><summary id="structural-heading">Можливі зв’язки в коді — за файлами</summary><p>Одна схема на файл. Повторні згадки типу об’єднано; рядки коду доступні під схемою. Це автоматичний пошук, а не порядок виконання.</p><div id="graph"></div><details id="unity-details"><summary>Посилання Unity: сцени та ресурси</summary><ul id="edges"></ul></details></details></section></article></main>
+<style>
+#reading-companions{padding:16px 20px;border:1px solid #375168;border-left:3px solid #64d6c4;border-radius:8px;background:#142130}#reading-companions[hidden]{display:none}#reading-companions h3,#reading-companions h4{margin:8px 0}#reading-companions small{overflow-wrap:anywhere}
+#semantic-details,#structural-section,.semantic-panel{margin-top:32px;padding:18px;border:1px solid #53728d;border-left:4px solid #70bbff;border-radius:8px;background:#142130}#semantic-heading,#structural-heading,.semantic-panel>summary{font-size:20px;font-weight:650;cursor:pointer;padding:6px 0}#structural-section>details>p{font-size:15px;color:#c4d6e5}
+.status-help>summary{cursor:pointer;font-weight:600}.status-help p{font-size:14px;line-height:1.75}.scenario-step,.explanation-card{padding:16px 20px;margin:14px 0;border:1px solid #375168;border-left:3px solid #70bbff;border-radius:8px;background:#142130}.scenario-step p,.explanation-card p{margin:8px 0 0;max-width:95ch;line-height:1.85}.scenario-title{display:block;color:#edf4fb;font-size:16px;margin-bottom:8px}.scenario-status{font-size:12px;color:#acc0d0}.scenario-step code{font:0.95em ui-monospace,Consolas,monospace}.term-type{color:#64d6c4}.term-method{color:#e8d69b}.term-member{color:#9bcfff}.term-keyword{color:#edb578}.term-condition{color:#d39df3;font-weight:600}.scenario-legend{font-size:13px;color:#acc0d0;display:flex;flex-wrap:wrap;gap:12px}.scenario-step a,.explanation-card a{font-size:12px;color:#acc0d0}
+
+.explanation-card h3{font-size:16px;line-height:1.5;margin:0 0 8px;color:#edf4fb;overflow-wrap:anywhere}
+.explanation-paragraph{display:block;margin-top:10px;white-space:pre-line}
+.explanation-card p,.scenario-step p{max-width:95ch}
+.explanation-card code,.scenario-step code{font:0.95em ui-monospace,Consolas,monospace}
+.explanation-card a,.scenario-step a{display:inline;overflow-wrap:anywhere}
+.self-check-toggle{margin:8px 0 4px}.self-check-toggle[aria-pressed=true]{background:#2f5b7c;border-color:#8edaff}
+.self-check-prompt{margin-top:10px;line-height:1.7}.self-check-prompt button{margin-left:8px}.self-check-prompt[hidden],.scenario-step p[hidden]{display:none}
+.course-card{padding:16px 20px;margin:14px 0;border:1px solid #375168;border-left:3px solid #d39df3;border-radius:8px;background:#142130}.course-card h3{font-size:16px;margin:0 0 8px}.course-card p,.course-card li{line-height:1.7;max-width:95ch}.lesson-badge{margin-left:10px;color:#d39df3;font-size:13px}
+</style>
+<button id="page-top" type="button" title="Нагору сторінки" aria-label="Нагору сторінки">&#8593;</button>
+<button id="return-position" type="button" title="Назад до читання пояснень" aria-label="Назад до читання пояснень" hidden>&#8592;</button>
+<script>
+const {data,notes,reading={},course={}}=/*PAYLOAD*/;
+const labels={'class':'клас','interface':'інтерфейс','struct':'структура','enum':'перелік','record':'запис','creation-expression':'вираз створення','qualified-call-candidate':'можливий виклик','event-subscription-candidate':'можлива підписка на подію','declared-type-candidate':'зазначений тип','base-list-candidate':'можливе успадкування / реалізація','name-candidate':'збіг назви','ambiguous':'неоднозначно','unresolved':'не встановлено','serialized-guid-reference':'серіалізоване посилання GUID','asset-guid':'GUID ресурсу','observed':'підтверджено кодом','inferred':'висновок із коду','planned':'заплановано','stale':'потребує перевірки'};
+const label=value=>labels[value]||value;
+const $=id=>document.getElementById(id);
+const element=(tag,text,parent)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(parent)parent.append(el);return el};
+const stateKey='project-map-ui-v1:'+window.location.pathname.replace(/[^/]*$/, '')+':'+data.snapshot;
+let uiState={details:{}};
+try{const saved=JSON.parse(window.localStorage.getItem(stateKey));if(saved&&typeof saved==='object'&&saved.details&&typeof saved.details==='object')uiState=saved}catch{}
+const disclosures=new Map();
+function saveState(){try{window.localStorage.setItem(stateKey,JSON.stringify(uiState))}catch{}}
+function rememberDetails(node,key,defaultOpen=false,temporary=false){
+ node.open=temporary?true:(typeof uiState.details[key]==='boolean'?uiState.details[key]:defaultOpen);
+ disclosures.set(key,node);
+ node.ontoggle=()=>{if(!temporary){uiState.details[key]=node.open;saveState()}};
+}
+// Lightweight lexical coloring; DOM text nodes preserve source literally (no HTML injection).
+function paintCode(text,parent,csharp,state){
+ if(!csharp){element('span',text,parent);return}
+ const pattern=/\/\/.*|\/\*|@"|\$?"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b[A-Za-z_][A-Za-z_0-9]*\b|\b\d+(?:\.\d+)?[fFdDmM]?\b/g;
+ let offset=0;
+ while(offset<text.length){
+  if(state.blockComment){const end=text.indexOf('*/',offset);const stop=end<0?text.length:end+2;element('span',text.slice(offset,stop),parent).className='code-comment';offset=stop;if(end>=0)state.blockComment=false;continue}
+  if(state.verbatim){let end=offset;while(end<text.length){if(text[end]==='"'){if(text[end+1]==='"'){end+=2;continue}end++;state.verbatim=false;break}end++}element('span',text.slice(offset,end),parent).className='code-string';offset=end;continue}
+  pattern.lastIndex=offset;const match=pattern.exec(text);if(!match){element('span',text.slice(offset),parent);break}
+  if(match.index>offset)element('span',text.slice(offset,match.index),parent);
+  const token=match[0];offset=pattern.lastIndex;let kind='';
+  if(token==='/*'){kind='comment';state.blockComment=true}
+  else if(token==='@"'){kind='string';state.verbatim=true}
+  else if(token.startsWith('//'))kind='comment';
+  else if(/^["'$]/.test(token))kind='string';
+  else if(token==='using')kind='using';
+  else if(/^(class|interface|struct|enum|record|namespace)$/.test(token))kind='declaration';
+  else if(/^(public|private|protected|internal|static|readonly|const|new|return|if|else|while|for|foreach|in|out|ref|void|int|float|double|string|bool|object|var|this|base|null|true|false|typeof|as|is|where|yield|break|continue|virtual|override|abstract|sealed|async|await|throw|try|catch|finally|event|delegate|get|set)$/.test(token))kind='keyword';
+  else if(/^\d/.test(token))kind='number';else if(/^[A-Z]/.test(token))kind='type';
+  element('span',token,parent).className=kind?'code-'+kind:'';
+ }
+}
+function executionMap(){
+ $('execution-map').hidden=uiState.mapVisible!==true;$('map-page').setAttribute('aria-pressed',String(!$('execution-map').hidden));
+ $('map-page').onclick=()=>{const mapVisible=$('execution-map').hidden;$('execution-map').hidden=!mapVisible;$('map-page').setAttribute('aria-pressed',String(mapVisible));$('semantic-details').open=!mapVisible;uiState.mapVisible=mapVisible;uiState.details['section:scenarios']=!mapVisible;saveState()};
+ $('explanations-page').onclick=()=>{$('semantic-details').open=true;$('semantic-heading').scrollIntoView({block:'start'})};
+ const flow=notes.flow;
+ if(!flow){$('flow-description').textContent='Семантичну схему для цього знімка ще не підготовлено. Структурні кандидати доступні на сторінці пояснень.';return}
+ $('flow-description').textContent=flow.description;
+ const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.id='flow-svg';svg.setAttribute('viewBox',`0 0 ${flow.width} ${flow.height}`);svg.setAttribute('role','img');svg.setAttribute('aria-label','Вхід, створення залежностей і переходи станів');$('flow-viewport').append(svg);
+ const add=(tag,attrs,text,parent=svg)=>{const el=document.createElementNS(ns,tag);for(const[k,v]of Object.entries(attrs))el.setAttribute(k,v);if(text!==undefined)el.textContent=text;parent.append(el);return el};
+ const nodes=new Map(flow.nodes.map(n=>[n.id,n]));
+ for(const edge of flow.edges){const a=nodes.get(edge.from),b=nodes.get(edge.to);const x1=a.x+140,y1=a.y+64,x2=b.x+140,y2=b.y;const mid=(y1+y2)/2;add('path',{d:`M${x1} ${y1} V${mid} H${x2} V${y2-7} l-5 -8 m5 8 l5 -8`,class:edge.side?'flow-edge flow-side':'flow-edge'});add('text',{x:Math.min(x1,x2)+12,y:mid-6,class:'edge-label'},edge.label)}
+ for(const n of flow.nodes){const a=add('a',{href:'#L'+n.line,tabindex:'0'});a.onclick=event=>navigate(n.file,n.line,a,event);add('title',{},`${n.file}:${n.line}`,a);add('rect',{x:n.x,y:n.y,width:280,height:64,rx:9},undefined,a);add('text',{x:n.x+12,y:n.y+25},n.title,a);add('text',{x:n.x+12,y:n.y+47},n.subtitle,a)}
+ let zoom=0.7;svg.style.width="70%";for(const [text,multiplier]of [['−',0.8],['+',1.25],['100%',0]]){const button=element('button',text,$('flow-toolbar'));button.type='button';button.onclick=()=>{const viewport=$('flow-viewport');const oldHeight=svg.getBoundingClientRect().height;const center=viewport.scrollTop+viewport.clientHeight/2;zoom=multiplier?Math.max(0.25,Math.min(2.5,zoom*multiplier)):1;svg.style.width=(zoom*100)+'%';svg.style.maxWidth=(1100*zoom)+'px';const newHeight=svg.getBoundingClientRect().height;viewport.scrollLeft=Math.max(0,(viewport.scrollWidth-viewport.clientWidth)/2);if(oldHeight>0)viewport.scrollTop=Math.max(0,center*newHeight/oldHeight-viewport.clientHeight/2)}}
+
+}
+let readingPosition;
+let currentFile;
+function isReadingOrigin(origin){for(let node=origin;node;node=node.parentNode)if(node===$('semantic')||node===$('semantic-sections')||node===$('execution-map'))return true;return false}
+function openSource(file,origin){if(isReadingOrigin(origin)){readingPosition={x:window.scrollX,y:window.scrollY,hash:window.location.hash,origin,panels:[...disclosures].filter(([key])=>key.startsWith('section:')).map(([key,node])=>[key,node.open]),mapHidden:$('execution-map').hidden};$('return-position').hidden=false}show(file)}
+$('page-top').onclick=()=>window.scrollTo(0,0);
+$('return-position').onclick=()=>{const saved=readingPosition;if(!saved)return;for(const[key,open]of saved.panels){disclosures.get(key).open=open;uiState.details[key]=open}$('execution-map').hidden=saved.mapHidden;uiState.mapVisible=!saved.mapHidden;saveState();$('map-page').setAttribute('aria-pressed',String(!saved.mapHidden));window.history.replaceState(null,'',window.location.pathname+window.location.search+saved.hash);window.scrollTo(saved.x,saved.y);if(saved.origin)saved.origin.focus({preventScroll:true});readingPosition=undefined;$('return-position').hidden=true};
+function navigate(file,line,origin,event,highlight=true){if(event)event.preventDefault();openSource(file,origin);window.history.replaceState(null,'',window.location.pathname+window.location.search+'#L'+line);const target=[...$('source').children].find(el=>el.id==='L'+line);if(target){target.className=highlight?'line selected':'line';target.scrollIntoView({block:'start'})}}
+function link(file,line,parent,label){const a=element('a',label||`${file}:${line}`,parent);a.href='#L'+line;a.title=file+':'+line;a.onclick=event=>navigate(file,line,a,event);return a}
+function show(path){const f=data.files.find(f=>f.path===path);if(!f)return;currentFile=path;$('filename').textContent=path;$('source').replaceChildren();const syntaxState={blockComment:false,verbatim:false};f.source.split('\n').forEach((text,i)=>{const span=element('span',undefined,$('source'));element('span',`${i+1}  `,span).className='line-number';paintCode(text,span,path.endsWith('.cs'),syntaxState);span.className='line';span.id='L'+(i+1)});$('explanation').replaceChildren();for(const n of (notes.responsibilities||[]).filter(n=>n.evidence.some(e=>e.file===path)))explanationCard(n,$('explanation'));showReading(path)}
+
+function showReading(path){
+ let panel=$('reading-companions');panel.replaceChildren();
+ const topics=(reading.files||{})[path]||[];panel.hidden=!topics.length;
+ if(!topics.length)return;
+ element('h3','Що тут використовується · конспекти',panel);
+ element('p','Матеріали зіставлено за наявними API. Це підказка для читання, а не перевірка правильності реалізації.',panel);
+ for(const topic of topics){
+  element('h4',topic.title,panel);
+  const evidence=element('p','Знайдені API: ',panel);
+  for(const item of topic.evidence)link(path,item.line,evidence,`${item.term} [${item.line}] `);
+  element('small',topic.document,panel);
+  const list=element('ul',undefined,panel);
+  for(const section of topic.sections){const a=element('a',section.title,element('li',undefined,list));a.href=section.href;a.target='_blank';a.rel='noopener';a.title='Відкрити розділ конспекту в новій вкладці'}
+ }
+}
+function tree(){const q=$('search').value.toLowerCase();$('tree').replaceChildren();const root={folders:new Map(),files:[]};
+for(const f of data.files){const types=data.nodes.filter(n=>n.file===f.path);if(!(f.path+' '+types.map(n=>n.name).join(' ')).toLowerCase().includes(q))continue;const parts=f.path.split('/');const name=parts.pop();let folder=root;for(const part of parts){if(!folder.folders.has(part))folder.folders.set(part,{folders:new Map(),files:[]});folder=folder.folders.get(part)}folder.files.push({f,types,name})}
+function render(folder,parent,path){for(const [name,child]of [...folder.folders].sort(([a],[b])=>a.localeCompare(b))){const full=path?path+'/'+name:name;const details=element('details',undefined,parent);rememberDetails(details,'folder:'+full,true,Boolean(q));element('summary',name,details);const content=element('div',undefined,details);content.className='tree-children';render(child,content,full)}for(const {f,types,name}of folder.files.sort((a,b)=>a.name.localeCompare(b.name))){const row=element(types.length?'details':'div',undefined,parent);if(types.length)rememberDetails(row,'types:'+f.path,false,Boolean(q));const heading=types.length?element('summary',undefined,row):row;const fileLink=link(f.path,1,heading,name);fileLink.onclick=event=>navigate(f.path,1,fileLink,event,false);for(const n of types){const typeRow=element('div',undefined,row);typeRow.className='tree-type';link(n.file,n.line,typeRow,`${label(n.kind)} ${n.name}`)}}}
+render(root,$('tree'),'')}
+
+$('snapshot').textContent=`Знімок: ${data.snapshot} · файлів: ${data.files.length} · типів: ${data.nodes.length}`;
+if(data.project||data.captured_at){const identity=element('span',undefined,$('snapshot'));identity.style.display='block';identity.textContent=[data.project?'Проєкт: '+data.project:'',data.captured_at?'Дата зліпка: '+data.captured_at:''].filter(Boolean).join(' · ')}
+if(data.source_revision){const revision=data.source_revision;const title=revision.subject||'Без назви';document.title=title+' · '+revision.commit.slice(0,12)+' · Карта проєкту';const line=element('span',undefined,$('snapshot'));line.style.display='block';line.textContent=`Коміт проєкту: ${revision.commit.slice(0,12)} — ${title} · гілка: ${revision.branch} · ${revision.dirty?'є локальні зміни; знімок включає їх':'чисте робоче дерево на момент знімка'}`}
+else{document.title=[data.project||'Проєкт','working',data.snapshot.slice(0,8),'Карта проєкту'].join(' · ')}
+for(const text of data.limits)element('li',text,$('limits'));
+for(const w of data.wiring){const li=element('li',undefined,$('edges'));link(w.file,w.line,li);element('span',` — ${label(w.kind)}: ${w.guid} → ${w.asset_candidates.join(', ')||'unresolved'}`,li)}
+const explanationTypes=new Set(data.nodes.map(n=>n.name));
+const explanationMethods=new Set(['Awake','Enter','Exit','RegisterServices','RegisterService','ServicesResolver','DontDestroyOnLoad','Show','Hide','Load','Instantiate','Construct','OnJumpPressed','GetDirection']);
+const explanationMembers=new Set(['onLoaded','isDone','performed','Jump','Move','_inputService']);
+function paintExplanation(text,parent){
+ const tokens=/[A-Za-z_][A-Za-z_0-9]*|Якщо|Інакше|якщо|за умови|Після повернення|Після завершення|спочатку|потім|Потім|повертається|повернеться/g;
+ let offset=0;
+ for(const match of text.matchAll(tokens)){
+  if(match.index>offset)element('span',text.slice(offset,match.index),parent);
+  const word=match[0];let kind='';
+  if(explanationTypes.has(word))kind='type';
+  else if(explanationMethods.has(word))kind='method';
+  else if(explanationMembers.has(word))kind='member';
+  else if(word==='new')kind='keyword';
+  else if(/^[А-Яа-яІіЇїЄє]/.test(word))kind='condition';
+  const token=element(kind?'code':'span',word,parent);if(kind){token.className='term-'+kind;token.title={type:'Тип у знімку коду',method:'Метод / виклик',member:'Подія, дані або зворотний виклик',keyword:'Ключове слово C#',condition:'Умова або порядок виконання'}[kind]}
+  offset=match.index+word.length;
+ }
+ if(offset<text.length)element('span',text.slice(offset),parent);
+}
+function renderExplanation(item,parent,scenario=false){
+ const parts=item.parts||[{text:item.text,refs:item.evidence.map((_,i)=>i)}];
+ const match=scenario?item.text.match(/^\d+\.\s+[^.]+\./):null;
+ const headingLength=match?match[0].length:0;
+ const heading=headingLength?element('strong',undefined,parent):null;if(heading)heading.className='scenario-title';
+ let offset=0;
+ let paragraph=null;
+ let sentenceCount=0;
+ const bodyText=text=>{
+  // Keep every character and evidence boundary; split only prose sentences, never API dots/URLs.
+  for(const chunk of text.split(/(?<=[.!?])(?=\s+[А-ЯІЇЄҐA-Z])/u)){
+   if(!chunk)return;
+   if(!paragraph||sentenceCount>=2||chunk.includes('\n\n')){paragraph=element('span',undefined,parent);paragraph.className='explanation-paragraph';sentenceCount=0}
+   paintExplanation(chunk,paragraph);
+   sentenceCount+=(chunk.match(/[.!?](?=\s+[А-ЯІЇЄҐA-Z]|$)/gu)||[]).length;
+  }
+ };
+ for(const part of parts){
+  const split=Math.max(0,Math.min(part.text.length,headingLength-offset));
+  if(split)paintExplanation(part.text.slice(0,split),heading);
+  bodyText(part.text.slice(split));
+  offset+=part.text.length;
+  const refParent=heading&&offset<=headingLength?heading:(paragraph||parent);
+  for(const index of part.refs||[]){const e=item.evidence[index];link(e.file,e.line,refParent,` [${e.file}:${e.line}]`)}
+ }
+}
+const selfCheckSteps=[];let selfCheckToggle=null;
+function applySelfCheck(){
+ const on=uiState.selfCheck===true;
+ for(const step of selfCheckSteps){step.body.hidden=on&&!step.revealed;step.prompt.hidden=!on||step.revealed}
+ if(selfCheckToggle){selfCheckToggle.setAttribute('aria-pressed',String(on));selfCheckToggle.textContent=on?'Самоперевірка увімкнена · показати всі пояснення':'Самоперевірка · сховати пояснення кроків'}
+}
+function explanationCard(item,parent,scenario=false){
+ const card=element('section',undefined,parent);card.className=scenario?'scenario-step':'explanation-card';
+ if(!scenario){
+  const prefix=item.text.match(/^([^:]{1,90}):\s/);
+  const files=[...new Set(item.evidence.map(e=>e.file.split('/').pop()))];
+  const title=item.title||(prefix?prefix[1]:files.join(' · '));
+  const heading=element('h3',undefined,card);paintExplanation(title,heading);
+ }
+ element('small',label(item.status),card).className='scenario-status';
+ if(item.lesson)element('small','Урок '+item.lesson,card).className='lesson-badge';
+ const body=element('p',undefined,card);
+ renderExplanation(item,body,scenario);
+ if(scenario&&parent===$('semantic')){
+  // Self-check: the student explains the step first, then opens the stored explanation.
+  const prompt=element('div',undefined,card);prompt.className='self-check-prompt';
+  const title=item.text.match(/^\d+\.\s+[^.]+\./);
+  element('strong',title?title[0]:'Крок',prompt);
+  element('span',' Спершу поясни своїми словами, що тут відбувається, потім відкрий пояснення.',prompt);
+  const reveal=element('button','Показати пояснення',prompt);reveal.type='button';
+  const step={body,prompt,revealed:false};reveal.onclick=()=>{step.revealed=true;applySelfCheck()};
+  selfCheckSteps.push(step);
+ }
+ return card;
+}
+
+const statusHelp=element('details',undefined,$('semantic'));rememberDetails(statusHelp,'section:status-help',true);statusHelp.className='scenario-step status-help';
+element('summary','Що означають позначки біля пояснень',statusHelp);
+element('p','Підтверджено кодом — факт безпосередньо видно у вказаному коді: наприклад, метод містить виклик іншого методу.',statusHelp);
+element('p','Висновок із коду — пояснення отримано зі зіставлення фактів: наприклад, навіщо класу залежність або яку роль він виконує. Такий висновок може потребувати додаткової перевірки.',statusHelp);
+element('p','Обидві позначки описують статичний аналіз. Вони не означають, що код компілювали або перевіряли запуском. «Не встановлено» — доказів недостатньо; «заплановано» — опис майбутньої роботи.',statusHelp);
+element('p','Потребує перевірки — пункт перенесено з попередньої мапи, але файл, на який він посилається, змінився. Звір пояснення з новим кодом.',statusHelp);
+for(const [key,title]of [['scenarios','Сценарії виконання'],['responsibilities','Відповідальності'],['relationships','Пояснені зв’язки'],['roadmap','Розвиток: зроблено / поточне / заплановане']]){const collapsible=key!=='scenarios';const container=collapsible?element('details',undefined,$('semantic-sections')):$('semantic');if(collapsible){container.className='semantic-panel';container.id='section-'+key;rememberDetails(container,'section:'+key,true)}element(collapsible?'summary':'h2',title,container);if(!(notes[key]||[]).length)element('p','Семантичне пояснення ще не перевірено.',container);if(key==='scenarios'&&(notes.scenarios||[]).length){selfCheckToggle=element('button',undefined,$('semantic'));selfCheckToggle.type='button';selfCheckToggle.className='self-check-toggle';selfCheckToggle.onclick=()=>{uiState.selfCheck=uiState.selfCheck!==true;for(const step of selfCheckSteps)step.revealed=false;saveState();applySelfCheck()}}if(key==='scenarios'){const legend=element('p','Кольори: ',$('semantic'));legend.className='scenario-legend';for(const [kind,text]of [['type','тип'],['method','метод'],['member','подія / дані'],['condition','умова / порядок']])element('span',text+'  ',legend).className='term-'+kind}for(const item of notes[key]||[]){const scenario=key==='scenarios';explanationCard(item,container,scenario)}}
+applySelfCheck();
+const gateNames={'code':'код','review':'рев’ю','compile':'компіляція','Play Mode':'Play Mode (зі слів студента)','why':'«чому» пояснено'};
+const gateValues={'not written':'не написано','written':'написано','none':'немає','unknown':'невідомо','not reported':'не повідомлено','reported':'повідомлено','not asked':'не питали','asked':'питали','answered':'відповів','passed':'пройдено','done':'зроблено'};
+function lessonMatches(value,number){
+ if(!value||!number)return false;if(value===number)return true;
+ const range=value.match(/^(\d+)\s*[–-]\s*(\d+)$/);const n=parseInt(number,10);
+ return !!range&&!Number.isNaN(n)&&parseInt(range[1],10)<=n&&n<=parseInt(range[2],10);
+}
+function courseCard(){
+ if(!course.lesson)return;
+ const panel=disclosures.get('section:roadmap');
+ const card=document.createElement('section');card.className='course-card';
+ if(panel.insertBefore&&panel.firstElementChild)panel.insertBefore(card,panel.firstElementChild.nextSibling);else panel.append(card);
+ element('h3','Курс: '+course.lesson.replace(/^Lesson(?=\s)/,'Урок'),card);
+ element('p','Гейти уроку — зі state.md'+(course.updated?' ('+course.updated+')':'')+':',card);
+ const list=element('ul',undefined,card);
+ for(const gate of course.gates||[])element('li',(gateNames[gate.name]||gate.name)+' — '+(gateValues[gate.value]||gate.value),list);
+ const inCode=(notes.roadmap||[]).filter(item=>lessonMatches(item.lesson,course.lesson_number));
+ element('p',inCode.length?'Що з цього уроку вже видно в коді: пункти розвитку з позначкою «Урок '+course.lesson_number+'» нижче ('+inCode.length+').':'Пунктів розвитку з позначкою цього уроку в мапі немає.',card);
+ element('p','Мапа лише читає код: вона показує, що вже написано, але не перевіряє компіляцію і Play Mode. Ці гейти беруться тільки зі state.md.',card);
+}
+courseCard();
+function relationshipGraph(){
+ const ns='http://www.w3.org/2000/svg';
+ const files=new Map();
+ const group=(file,key,title,target,kind,line)=>{
+  if(!files.has(file))files.set(file,new Map());
+  const groups=files.get(file);
+  if(!groups.has(key))groups.set(key,{title,target,kinds:new Set(),lines:new Set()});
+  const item=groups.get(key);item.kinds.add(kind);item.lines.add(line);
+ };
+ for(const n of data.nodes)group(n.file,'type:'+n.id,n.name,n,'містить '+label(n.kind),n.line);
+ for(const e of data.edges){
+  if(!e.targets.length)group(e.file,'unresolved:'+e.expression,e.expression,null,label(e.kind)+' · не встановлено',e.line);
+  for(const id of e.targets){const n=data.nodes.find(n=>n.id===id);if(n)group(e.file,'type:'+id,n.name,n,label(e.kind)+(e.targets.length>1?' · неоднозначно':''),e.line)}
+ }
+ for(const [file,groups]of [...files].sort(([a],[b])=>a.localeCompare(b))){
+  const card=element('section',undefined,$('graph'));card.className='relationship-card';card.setAttribute('data-file',file);
+  link(file,1,element('h3',undefined,card),file);
+  const entries=[...groups.values()];const height=Math.max(80,entries.length*52);
+  const viewport=element('div',undefined,card);viewport.className='relationship-viewport';
+  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',`0 0 700 ${height}`);svg.setAttribute('role','img');svg.setAttribute('aria-label',file+' — можливі зв’язки');viewport.append(svg);
+  const add=(tag,attrs,text,parent=svg)=>{const el=document.createElementNS(ns,tag);for(const[k,v]of Object.entries(attrs))el.setAttribute(k,v);if(text!==undefined)el.textContent=text;parent.append(el);return el};
+  const node=(x,y,title,target,line)=>{const a=add('a',{href:'#L'+line,tabindex:'0'});a.onclick=event=>navigate(target,line,a,event);add('rect',{x,y,width:220,height:32,rx:5},undefined,a);add('title',{},title,a);add('text',{x:x+8,y:y+21},title.length>29?title.slice(0,26)+'…':title,a)};
+  const center=height/2;node(8,center-16,file.split('/').pop(),file,1);
+  entries.forEach((item,i)=>{const y=i*52+24;add('path',{d:`M228 ${center} H260 V${y} H462 l-6 -4 m6 4 l-6 4`});node(470,y-16,item.title,item.target?item.target.file:file,item.target?item.target.line:[...item.lines][0])});
+  const details=element('details',undefined,card);rememberDetails(details,'evidence:'+file);element('summary','Види зв’язків і рядки коду',details);
+  for(const item of entries){const p=element('p',item.title+' — '+[...item.kinds].join('; ')+': ',details);for(const line of [...item.lines].sort((a,b)=>a-b))link(file,line,p,` [${line}]`)}
+ }
+}
+rememberDetails($('semantic-details'),'section:scenarios',true);
+rememberDetails($('structural-details'),'section:structural');
+rememberDetails($('unity-details'),'section:unity');
+rememberDetails($('limits-details'),'section:limits');
+$('search').oninput=tree;tree();relationshipGraph();executionMap();
+</script></html>
