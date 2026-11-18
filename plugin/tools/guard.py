@@ -1,0 +1,121 @@
+"""PreToolUse guard of the learning plugin: the rules that must hold even when the mentor forgets them.
+
+- `git commit` / `git push` in Bash or PowerShell -> deny (RULES: the student commits and pushes).
+- Edit / Write / MultiEdit / NotebookEdit of a student document (`<data>/docs/`) -> ask (RULES 17).
+- The same tools on a file of the learning project itself -> ask (a shown solution is not a request to
+  write it into the project). `CLAUDE.local.md`, `.claude/` and `.git/` of the project are allowed.
+
+Paths come from `CLAUDE.local.md` (`data:` line) in the project root, found from the hook's `cwd`.
+No such file -> not a learning project, no decision. Shell writes (`sed -i`, `Set-Content`) are not seen:
+this is a reminder at the moment of the edit, not a sandbox.
+
+Prints one hook JSON object or nothing, and always exits 0 (a crash becomes a visible systemMessage).
+"""
+import json
+import os
+import re
+import sys
+
+# git [global options] commit|push. Global options may carry a value (-C <path>, -c <key=value>).
+GIT_WRITE = re.compile(
+    r"""(?<![\w.-])git(?:\.exe)?"?"""
+    r"""(?:\s+(?:-[Cc]\s+(?:"[^"]*"|'[^']*'|\S+)|--?[\w-]+(?:=\S+)?))*"""
+    r"""\s+(commit|push)(?![\w-])""",
+    re.IGNORECASE)
+SHELL_TOOLS = {'Bash', 'PowerShell'}
+EDIT_TOOLS = {'Edit', 'Write', 'MultiEdit', 'NotebookEdit'}
+PROJECT_ALLOWED = ('CLAUDE.local.md', '.claude', '.git')
+
+
+def norm(path):
+    return os.path.normcase(os.path.normpath(os.path.abspath(path)))
+
+
+def inside(path, root):
+    path, root = norm(path), norm(root)
+    try:
+        return os.path.commonpath([path, root]) == root
+    except ValueError:  # different drives on Windows
+        return False
+
+
+def read_local(folder):
+    """`key: value` lines of <folder>/CLAUDE.local.md, or None when the file is missing."""
+    try:
+        with open(os.path.join(folder, 'CLAUDE.local.md'), encoding='utf-8') as file:
+            text = file.read()
+    except OSError:
+        return None
+    values = {}
+    for line in text.splitlines():
+        key, sep, value = line.partition(':')
+        # A Windows path value has its own colon (F:\...), so split on the first one only.
+        if sep and key.strip() and value.strip():
+            values.setdefault(key.strip().lower(), value.strip())
+    return values
+
+
+def find_project(cwd):
+    """(project root, data dir) of the nearest folder up from cwd whose CLAUDE.local.md has `data:`."""
+    folder = norm(cwd)
+    while True:
+        values = read_local(folder)
+        if values and values.get('data'):
+            return folder, values['data']
+        parent = os.path.dirname(folder)
+        if parent == folder:
+            return None, None
+        folder = parent
+
+
+def decide(payload):
+    """(decision, reason) for one PreToolUse payload, or None."""
+    tool = payload.get('tool_name', '')
+    tool_input = payload.get('tool_input') or {}
+    if tool in SHELL_TOOLS:
+        match = GIT_WRITE.search(tool_input.get('command') or '')
+        if match:
+            return ('deny', f'learning: git {match.group(1).lower()} runs only the student. '
+                            'Give the ready git add / git commit / git push commands in chat instead.')
+        return None
+    if tool not in EDIT_TOOLS:
+        return None
+    target = tool_input.get('file_path') or tool_input.get('notebook_path')
+    cwd = payload.get('cwd') or os.getcwd()
+    if not target:
+        return None
+    project, data = find_project(cwd)
+    if not project:
+        return None
+    target = os.path.join(cwd, target)  # an absolute target stays as it is
+    if inside(target, os.path.join(data, 'docs')):
+        return ('ask', 'learning: це документ студента (RULES 17). Писати сюди лише на твоє конкретне '
+                       'прохання — дозволити?')
+    if inside(target, project):
+        relative = os.path.relpath(norm(target), norm(project))
+        first = relative.split(os.sep)[0]
+        if any(first == os.path.normcase(name) for name in PROJECT_ALLOWED):
+            return None
+        return ('ask', f'learning: правка коду твого проєкту ({relative}). Показане рішення не означає '
+                       'дозволу вписати його — дозволити?')
+    return None
+
+
+def main():
+    try:
+        payload = json.loads(sys.stdin.buffer.read().decode('utf-8') or '{}')
+        result = decide(payload)
+    except Exception as error:  # never block or fail silently: say it once in the chat
+        print(json.dumps({'systemMessage': f'learning guard failed: {type(error).__name__}: {error}'}))
+        return 0
+    if result:
+        decision, reason = result
+        print(json.dumps({'hookSpecificOutput': {
+            'hookEventName': 'PreToolUse',
+            'permissionDecision': decision,
+            'permissionDecisionReason': reason}}))  # ASCII escapes: a Windows pipe is cp1252, not UTF-8
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

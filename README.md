@@ -10,8 +10,8 @@ plugin/                           плагін "learning" — однаковий
   RULES.md                        правила викладання
   skills/                         mentor, learner-profile, explain-formula, project-map
   agents/reviewer.md              незалежне рев'ю (лише читання)
-  hooks/hooks.json                SessionStart: правила в контекст кожної сесії
-  tools/                          генератор мапи, лінт, тести
+  hooks/                          SessionStart: правила в контекст; PreToolUse: guard
+  tools/                          генератор мапи, лінт, guard, тести
 student/profile.md                факти про студента — спільні для всіх проєктів
 projects/<id>/                    один навчальний проєкт
   course.md  state.md             профіль курсу і поточний стан
@@ -19,8 +19,14 @@ projects/<id>/                    один навчальний проєкт
   docs/                           документи студента (пише лише студент або на його прохання)
 ```
 
-Інсталяторів, змінних оточення й правок `settings.json` немає. Є один хук `SessionStart`
-(`plugin/hooks/hooks.json`): на старті сесії він лише виводить `RULES.md` у контекст, нічого не блокує й не пише. Плагін копіюється в кеш Claude Code,
+Інсталяторів, змінних оточення й правок `settings.json` немає. Хуки (`plugin/hooks/hooks.json`):
+- `SessionStart` — лише виводить `RULES.md` у контекст, нічого не блокує й не пише;
+- `PreToolUse` — guard (`hooks/guard.sh` → `tools/guard.py`, потрібен Python): забороняє `git commit` /
+  `git push`, питає підтвердження перед правкою документів студента (`<data>/docs/`) і коду навчального
+  проєкту (крім `CLAUDE.local.md`, `.claude/`, `.git/`). Записи через shell (`sed -i`, `Set-Content`) він не
+  бачить — це нагадування в момент правки, не пісочниця. Без Python пише попередження в чат і нічого не блокує.
+
+Плагін копіюється в кеш Claude Code,
 тому дані знаходить через `CLAUDE.local.md` у корені проєкту — це єдине місце для шляхів конкретного ПК
 (файл не комітиться).
 
@@ -69,7 +75,7 @@ math book: I:\UnityProjects\Basic-Math-for-Game-Development
 ## Тести
 
 ```bash
-cd plugin/tools && python -m unittest test_project_map test_project_map_notes test_lint_layer
+cd plugin/tools && python -m unittest test_project_map test_project_map_notes test_lint_layer test_guard
 ```
 
 ```bash
