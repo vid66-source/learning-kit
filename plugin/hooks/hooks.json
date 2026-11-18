@@ -1,5 +1,5 @@
 {
-  "description": "Learning rules: print RULES.md into the session context at start, resume, clear and compact. Guard before tool calls: deny git commit / push, ask before edits of student documents and of the learning project's code.",
+  "description": "Learning rules: print RULES.md into the session context at start, resume, clear and compact. Guard before tool calls: deny git commit / push, ask before edits of student documents and of the learning project's code (deny in auto / bypassPermissions / dontAsk, where an ask shows no prompt).",
   "hooks": {
     "SessionStart": [
       {

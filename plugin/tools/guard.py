@@ -4,6 +4,8 @@
 - Edit / Write / MultiEdit / NotebookEdit of a student document (`<data>/docs/`) -> ask (RULES 17).
 - The same tools on a file of the learning project itself -> ask (a shown solution is not a request to
   write it into the project). `CLAUDE.local.md`, `.claude/` and `.git/` of the project are allowed.
+- In auto / bypassPermissions / dontAsk mode those edits are denied instead: a hook's ask is resolved there
+  without a prompt. The student allows an edit by switching the session to the Ask mode.
 
 Paths come from `CLAUDE.local.md` (`data:` line) in the project root, found from the hook's `cwd`.
 No such file -> not a learning project, no decision. Shell writes (`sed -i`, `Set-Content`) are not seen:
@@ -25,6 +27,8 @@ GIT_WRITE = re.compile(
 SHELL_TOOLS = {'Bash', 'PowerShell'}
 EDIT_TOOLS = {'Edit', 'Write', 'MultiEdit', 'NotebookEdit'}
 PROJECT_ALLOWED = ('CLAUDE.local.md', '.claude', '.git')
+# Modes where a hook's `ask` does not reach the user: there the guarded edit becomes a deny.
+NO_PROMPT_MODES = {'auto', 'bypassPermissions', 'dontAsk'}
 
 
 def norm(path):
@@ -89,16 +93,25 @@ def decide(payload):
         return None
     target = os.path.join(cwd, target)  # an absolute target stays as it is
     if inside(target, os.path.join(data, 'docs')):
-        return ('ask', 'learning: це документ студента (RULES 17). Писати сюди лише на твоє конкретне '
-                       'прохання — дозволити?')
+        return guarded_edit(payload, 'learning: це документ студента (RULES 17). Писати сюди лише на твоє '
+                                     'конкретне прохання')
     if inside(target, project):
         relative = os.path.relpath(norm(target), norm(project))
         first = relative.split(os.sep)[0]
         if any(first == os.path.normcase(name) for name in PROJECT_ALLOWED):
             return None
-        return ('ask', f'learning: правка коду твого проєкту ({relative}). Показане рішення не означає '
-                       'дозволу вписати його — дозволити?')
+        return guarded_edit(payload, f'learning: правка коду твого проєкту ({relative}). Показане рішення '
+                                     'не означає дозволу вписати його')
     return None
+
+
+def guarded_edit(payload, reason):
+    """ask, or deny in a mode that resolves a hook's ask without a prompt (seen live in auto, 2026-11-18)."""
+    if payload.get('permission_mode') in NO_PROMPT_MODES:
+        return ('deny', f'{reason}. Mode {payload["permission_mode"]} does not show this prompt, so the edit '
+                        'is blocked. Ask the student in chat; to allow it they switch the session to the Ask '
+                        'permission mode and you retry.')
+    return ('ask', f'{reason} — дозволити?')
 
 
 def main():

@@ -60,6 +60,22 @@ class EditTests(unittest.TestCase):
         self.assertEqual(self.decision(os.path.join(self.project, 'a.ipynb'), 'NotebookEdit',
                                        key='notebook_path'), 'ask')
 
+    def test_no_prompt_modes_deny(self):
+        target = os.path.join(self.project, 'Assets', 'Code', 'Player.cs')
+        document = os.path.join(self.data, 'docs', '05.md')
+        for mode in ('auto', 'bypassPermissions', 'dontAsk'):
+            for path in (target, document):
+                result = decide({'tool_name': 'Write', 'cwd': self.project, 'permission_mode': mode,
+                                 'tool_input': {'file_path': path}})
+                self.assertEqual(result[0], 'deny', (mode, path))
+        for mode in ('default', 'acceptEdits', 'plan', None):
+            result = decide({'tool_name': 'Write', 'cwd': self.project, 'permission_mode': mode,
+                             'tool_input': {'file_path': target}})
+            self.assertEqual(result[0], 'ask', mode)
+        allowed = decide({'tool_name': 'Write', 'cwd': self.project, 'permission_mode': 'auto',
+                          'tool_input': {'file_path': os.path.join(self.project, 'CLAUDE.local.md')}})
+        self.assertIsNone(allowed)
+
     def test_project_root_is_found_from_a_subfolder(self):
         cwd = os.path.join(self.project, 'Assets')
         self.assertEqual(self.decision(os.path.join(self.project, 'Assets', 'Code', 'A.cs'), cwd=cwd), 'ask')
