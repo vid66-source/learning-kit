@@ -5,8 +5,8 @@ No lesson work since 2026-10-11. Check against the code before project work — 
 
 ## Next for the student
 
-The student is back after a break and re-onboarding (`docs/PROJECT_MAP.md` §7: its 7 self-check questions
-are unanswered). Pending, in this order:
+The student is back after a break and re-onboarding (the 7 self-check questions below are unanswered; `docs/PROJECT_MAP.md` was
+deleted 2026-11-21 as a duplicate of the browser map in `maps/`). Pending, in this order:
 1. Question about `docs/Notes/Physics_and_Movement/Kinematics_For_Jump.md` §3.2, tables A and B: rename the
    `y` column header? (`y` is the height at time t, not the distance travelled.) Waits for yes / no; no
    doc edit until yes.
@@ -43,8 +43,31 @@ Already discussed — do not repeat:
   abstractions, as `IInputService` does.
 - No `IMover` was prescribed; splitting the movement is the student's decision.
 
+## Self-check questions (ask one at a time, no hints; moved here from PROJECT_MAP §7)
+
+1. Why can `GameStateMachine` call `GetService<IInputService>()` in its constructor when another class registers the services?
+2. Why does `SceneLoader` take `ICoroutineRunner` and not `GameBootstrapper`?
+3. What breaks if `Curtain` is moved out from under `Bootstraper` to the scene root?
+4. Why does `Enter<LoadLevelState>()` (no payload) not compile?
+5. Why is movement read through `GetDirection()` every frame while the jump arrives as an event?
+6. Why does `PlayerController` get its dependency through `Construct`, not a constructor?
+7. What exactly changes in the code at lesson 04 step 6, and what does not?
+
+## Pending from old session notes (2026-11-21)
+
+- Lesson 03 optional homework `ServicesResolver` (constructor-only auto-resolver): Play Mode confirmation
+  not reported → do not touch PATTERNS / CV_LOG for it until reported. Two remarks left to the student
+  (2026-10-04), decisions are theirs: `[0]` instead of the agreed `.Single()`; no check for already registered
+  types (an interface parameter → `IndexOutOfRange`). Variant 3 (greedy constructor choice) is in
+  `Notes/CSharp/Reflection_Basics.md` §10.
+- Rule agreed with the student: a new mechanic in code → a new step in the "Мінімум" section of
+  `Notes/Physics_and_Movement/Kinematics_For_Jump.md`; that note is a reference, not a lesson to pass ahead.
+- Rigidbody homework tip: air drag = Linear Damping (Kinematics note 3.17).
+- Route decisions in force: do not widen the map until lessons 04–06 close (new ideas: one line "later").
+  Order 04 → ⭐ Rigidbody → 05 → 05b → 06…
+
 ## Not yet established
 
 - No lesson route in `lessons/` yet; no review in `reviews/`.
-- The session notes file not reconciled with this state (needs the student's permission).
+- Session notes (`docs/SESSION_NOTES.md`) reconciled into this file 2026-11-21; its unique items are under "Pending from old session notes".
 - Maps of the code: `maps/README.md` — reading aids, not progress.

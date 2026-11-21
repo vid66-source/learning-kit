@@ -12,16 +12,17 @@ Read the target first; keep the student's edits and unrelated sections; add, do 
 - **PATTERNS.md** — interview prep: each pattern with why it is used and what problem it solves, plus
   excerpts of the student's real working code. Only after review and student-reported Play Mode.
   Never invented or placeholder code.
-- **HISTORY.md** — one file, one section `## Урок NN — назва` per lesson, from the real final code (not the
+- **HISTORY.md** — deleted from petPet 2026-11-21 (the student does not need it); write one only if asked again. Format when asked: one file, one section `## Урок NN — назва` per lesson, from the real final code (not the
   spec). Same gate as PATTERNS. Format: a depth-first walk from the entry point. When the main line meets
   a dependency, dive into it (`→ Занурюємось у X`), explain it and its own dependencies the same way,
   then come back (`← Повертаємось до Y`) and continue, until the walk returns to the main line and ends.
   Something already covered is not expanded again. The student asked for this twice; the lesson 01
   section of HISTORY.md is the model (`GameBootstrapper.Awake()` → `Game` → `SceneLoader` →
   `ICoroutineRunner` → back → `GameStateMachine` → states → back to `Awake()`).
-- **ARCHITECTURE.md** — the current state only: construction tree (who creates whom, from the entry
-  point), the service hub (register / resolve), event subscriptions, then short theses per class
-  (dependencies, what it creates or registers, key methods and events). Same gate as PATTERNS.
+- **ARCHITECTURE.md** — removed from petPet 2026-11-21 (went stale; the browser map replaces it, as PROJECT_MAP.md). Do not
+  recreate it unasked.
+- A course profile may grant a standing request for CV_LOG / PATTERNS (petPet does: see its `course.md`);
+  then those two files are updated at session end without a new request.
 - **Notes/<Topic>/*.md** — one note per raw C# / Unity mechanic the student met for the first time (not
   patterns, not project history). Task-based: goal → API → returns → when to use. Each section stands
   alone. No steps toward a homework solution. Topics come from the student's real questions, **not from
