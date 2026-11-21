@@ -6,7 +6,6 @@
 		}
 	],
 	"settings": {
-		"workbench.startupEditor": "readme",
 		"markdown.preview.breaks": true,
 		"editor.wordWrap": "on",
 		"editor.quickSuggestions": {
