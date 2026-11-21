@@ -7,12 +7,28 @@ No lesson work since 2026-10-11. Check against the code before project work — 
 
 The student is back after a break and re-onboarding (the 7 self-check questions below are unanswered; `docs/PROJECT_MAP.md` was
 deleted 2026-11-21 as a duplicate of the browser map in `maps/`). Pending, in this order:
-1. Question about `docs/Notes/Physics_and_Movement/Kinematics_For_Jump.md` §3.2, tables A and B: rename the
-   `y` column header? (`y` is the height at time t, not the distance travelled.) Waits for yes / no; no
-   doc edit until yes.
-2. The student's answer: in which row of table A is the average speed 0, and why does the body land there
-   instead of standing still. Do not give the answer; record whether the explanation shows the why.
+Recall quiz in progress (2026-11-21): the student is quizzed topic by topic, then gets a reread list.
+Skill `learning:quiz` drafted from this session (plugin/skills/quiz/SKILL.md, uncommitted).
+1. Physics quiz over the whole `Kinematics_For_Jump.md`, topic by topic, then one final mixed test (no formula
+   named in the task). Plan agreed 2026-11-21: §3.4 → 3.5 → 3.6 → 3.7 → 3.8 → 3.9 → sections 4–7 and the code
+   ("Мінімум" steps 1–5), then an extension block §3.10–3.17 (student: "not sure it is needed, but try it to
+   consolidate"; skip any step if it feels extra), then the final test. Repeat §3.1, §3.2 from memory.
+   Done: §3.1 (own misconception "acceleration decreases" found and fixed by the student), §3.2 derived
+   with help, not recalled; units m/s² understood. Reread §3.1, §3.2; second check from memory later.
+   §3.3 quiz (2026-11-21): derived t_up = v0/g by themselves; Moon question answered (6x weaker g → 6x longer).
+   Gap: sign of g — started from `20 + g·t` (g unsigned in the note, `a = −g` signed); reread §3.1 (lines
+   239–266) and §3.3 (491–508) with other numbers. Second check from memory later.
+   §3.4 quiz (2026-11-21, in progress): h for (20, 10) and (10, 5) by summing per-second speeds; general
+   h = v0²/2g derived with heavy help (split into t_up = v0/g and average v0/2). Gap: average speed over the
+   rise from start and top only; "середня = (поч. + кін.)/2" not recalled (§3.2). Open question: v0 ×2 →
+   h ×? — answered "×2" (compared v0, not h); asked to compute h for v0 = 20, g = 5. Habit: no brackets in
+   a denominator (`v0²/2g`); used 7.5 (an average) in place of v1.
+   Habits: expanding brackets / multiplying a fraction (factor goes to the numerator); not flipping the sign
+   when moving a term across `=`; (−10)·(−2) computed as −20; writing `v0 = …` for the current speed (`v`);
+   answering "так" without showing arithmetic — check on numbers.
+2. Then the same quiz for `ServicesResolver` recursion, then the 7 self-check questions of the project map.
 3. Then the Rigidbody homework (below). Check the actual branch and code first.
+Done: column `y` renamed in tables A and B (§3.2). Student idea: later a random-topic mode over passed topics.
 
 ## Current lesson and gates
 
