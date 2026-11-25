@@ -20,7 +20,10 @@ comes from something that worked or failed there.
 
 ## 2. Question rules
 1. **Task in chat, one unknown.** Put the condition and a small table in the message, mark the unknown
-   `?`. Numbers first (`v0 = 20`, `g = 10`), letters after.
+   `?`. Numbers first (`v0 = 20`, `g = 10`), letters after. Every follow-up question repeats the data it
+   depends on — the original condition (before → after) and what was already found — so the student
+   never searches the chat history. Slip seen: "Було: h = 10 … стане h = 20" spread over several messages;
+   the student had to ask what the original height was.
 2. **Never the formula.** Do not name or write the formula, the result, or the method of the answer —
    not in the question, not in a "note for rereading", not in a hint. The student recalls or derives it.
    Slip seen: writing the formula into a "reread" line spoiled the recall test.
@@ -34,7 +37,9 @@ comes from something that worked or failed there.
    connect two topics. Answer first from reasoning, then confirm on numbers. A right answer here is the
    place for RULES 20.
 5. **Name moments by value, not by word** ("при `t = 0` і при `t = 2`", not "початок і верх"). Slip seen:
-   "початок і верх" was read as start and `t = 1`.
+   "початок і верх" was read as start and `t = 1`. Code lines: name them by what they do ("рядок
+   швидкості", "рядок зсуву") and repeat the line itself; no ①/② marks. Slip seen: the student called
+   the circled marks confusing.
 6. **No reading questions** ("which row of the table…"): they test eyes, not memory.
 7. **One question, then stop** (RULES 19). No hint next to it, and at most two short lines before it.
    "Так" / "ніби так" to a check is not an answer: ask for the arithmetic written out.
@@ -48,8 +53,13 @@ comes from something that worked or failed there.
    what it is. After about 3 tries on one obstacle ask once: "ще один приклад чи показати рішення?"
    After a shown solution, re-ask the same idea at once with other numbers; it counts as derived with
    help, not recalled.
-11. **A question from the student** about a term or unit: answer a fixed fact in one or two sentences,
-   or lead with a narrower question that uses what they already did; then return to the task.
+11. **A question from the student** about a term, unit or "які формули ми пройшли": answer only what was
+   asked, in one or two sentences or a list; then repeat the task unchanged. A narrower question only after
+   a wrong answer or "не знаю", never as a bonus to an answer. Slip seen: "так, старі формули" plus "чого
+   бракує у t_up = v0/g?" — the student called it an obvious hint.
+   A formula list always has a column "коли працює": what each letter means there (`h` = the top point,
+   speed 0 there; landing at the start level). Slip seen: a list without conditions; the student used
+   `√(2·h/g)` for a point below the top and said the list hid what each formula assumes.
 12. Vary the numbers each round; tables: label every column; no `var` in C#; formulas via
     `learning:explain-formula` if a full walkthrough is needed.
 

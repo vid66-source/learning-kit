@@ -18,11 +18,90 @@ Skill `learning:quiz` drafted from this session (plugin/skills/quiz/SKILL.md, un
    §3.3 quiz (2026-11-21): derived t_up = v0/g by themselves; Moon question answered (6x weaker g → 6x longer).
    Gap: sign of g — started from `20 + g·t` (g unsigned in the note, `a = −g` signed); reread §3.1 (lines
    239–266) and §3.3 (491–508) with other numbers. Second check from memory later.
-   §3.4 quiz (2026-11-21, in progress): h for (20, 10) and (10, 5) by summing per-second speeds; general
+   §3.4 quiz (2026-11-21, done): h for (20, 10) and (10, 5) by summing per-second speeds; general
    h = v0²/2g derived with heavy help (split into t_up = v0/g and average v0/2). Gap: average speed over the
-   rise from start and top only; "середня = (поч. + кін.)/2" not recalled (§3.2). Open question: v0 ×2 →
-   h ×? — answered "×2" (compared v0, not h); asked to compute h for v0 = 20, g = 5. Habit: no brackets in
-   a denominator (`v0²/2g`); used 7.5 (an average) in place of v1.
+   rise from start and top only; "середня = (поч. + кін.)/2" not recalled (§3.2); asked if it always holds
+   (told: only with constant acceleration). Self-fixed: wrote average as (v0 − v)/2, found `+` on the
+   t = 0..1 example (10 and 5 → 7.5). Dependence v0 ×k → h ×k²: first answered ×2, then "не знаю"; found
+   time ×k and average ×k each, but not why they multiply (said "3 в квадраті" / "чомусь перемножа") —
+   solution shown (10 → 30 → 90, rectangle 5×2 → 15×6); re-asked with v0 ×4 → answered ×16 step by step.
+   Derived with help, not recalled. Second check from memory later: why ×4 / ×9, not ×2 / ×6. Reread §3.4
+   (lines 510–537), §3.2 (268–489).
+   §3.4 habits: compared v0 instead of h; difference read as ratio ("між 2 і 4 — 2, отже в 2 рази");
+   counted samples as seconds (5 readings at t = 0..4 → "5 с"; fence posts); dropped the t = 0 speed from
+   a per-second average; took v0 = 20 for a v0 = 30 task; no brackets in a denominator (`v0²/2g`);
+   used 7.5 (an average) in place of v1.
+   §3.5 quiz (2026-11-22, done): first "не знаю"; found v0 by guess-and-check (v0 = 10 → h = 5), then by
+   ratio (h ×9 → v0 ×3, "корінь з 9"). Self-fixed: h ×4 → v0 ×4, checked v0 = 40 → 80 m (×16). Asked to
+   see the §3.4 derivation again (shown: time, average, product, fraction multiply). Then derived
+   v0 = √(2·g·h) by themselves (×2g both sides, root), checked h = 45 → √900 = 30. Designer question
+   (h ×2 → v0 ×2?): first "приблизно", then found v0 = 20 gives 40 m (×4); answered ×√2 (with "?").
+   Student remark: the trap question was too obvious — make pushbacks subtler. Second check from memory
+   later: v0 from h, and h ×2 → v0 ×√2. Reread §3.5 (lines 539–571), §3.4 (510–537).
+   After: "не розумію принцип ×√2" — explained (v0 acts twice: average and time; √2 = number that times
+   itself gives 2; square 1×1 → 1.41×1.41). Re-asked h ×3: answered √3 but said "time ×3, speed ×3";
+   fixed on the table (×3·×3 = 9) → average ×√3, time ×√3. Explained with help, not recalled.
+   §3.6 quiz (2026-11-22, done): t_up for h = √(2·g·h)/g by themselves (h = 20 → 2 s); not simplified to
+   √(2·h/g) at first; after closing, simplified it themselves by squaring (got 2h/g, check 4 ≠ 2 → root:
+   √(2·h/g)). Habit: squared an expression, not both sides of `t = …` (note lines 575–580). Thought the fall starts at 10 m/s (fixed: v = 0 at top).
+   Hypothesis "fall time differs from rise time" checked on v0 = 20 and 40 → equal; asked "always?" —
+   told: yes without air drag and landing at start level (§3.7). Air time t = 2·(v0/g) derived with a
+   narrowing hint ("середня тут не потрібна"), checked 8 s. Platform 15 m: "менше, бо відстань менша",
+   then fall 20 → 15 m = 5 m → 1 s by themselves (total 3 s). Student question: why 10 m in the first
+   second from rest — answered 5 m (average 5); they extended it themselves (from 10 m/s → 15 m).
+   Second check later: t = 2·v0/g and when it fails. Reread §3.6 (573–609).
+   §3.6 habits: per-second speed `v2 = v1 + g·t2` (previous speed plus full time, counted twice);
+   took a sum for the result before dividing (`… / 5 = 100`); "дає 8" without arithmetic.
+   §3.7 quiz (2026-11-23, done): fall from H = 45, v0 = 0. Said "не вистачає часу", then "не бачив рівняння
+   на час" — did not reuse t_up = √(2·h/g) for a fall until asked the rise of 45 m (narrowing question).
+   Time 3 s, speed v = 0 + 10·3 = 30 (sign kept). Own expression v = v0 − g·√(2h/g) checked → −30; explained
+   minus = moving down. Rise/fall symmetry explained in own words (same 10 m/s per second taken, then
+   given back); wrote "прискорення вгору", fixed when asked: down at t = 1 and t = 4. Not asked: one-root
+   form √(2·g·H). Second check later: fall time and impact speed from H, and why impact speed = jump v0.
+   Reread §3.7 (611–643), §3.6 (573–609).
+   §3.7 habits: answered another unknown (speed expression when time was asked); "30" for time with no
+   arithmetic.
+   §3.8 quiz (2026-11-23, in progress, paused on frustration "нащо воно мені треба"): h = 1.5, t_up = 0.5
+   → derived v0 = 2h/t (= 6) and g = v0/t (= 12) by themselves (algebra via h = g·t²/2, g = 2h/t²).
+   Self-fixed: `v0 − (v0 − g·t)` expanded as `v0² − v0·g·t`, fixed after computing the inner bracket.
+   Gaps: average written (v0 − v)/2 again (as in §3.4; found `+` on 10 and 10); "0 не можна ділити на
+   число" (told: 0/2 = 0, only division by 0 is forbidden); forgot dividing by a fraction (told: multiply
+   by the flipped one); first said weaker g for a faster rise (fixed via Moon and 6/12 vs 6/6 → 1 / 0.5 s);
+   t_up ÷2 → g ×? answered √2, computed 48 (×4) but could not say why — solution shown (time acts twice:
+   v0 ×2 and that speed removed in half the time). Resumed same day: re-ask t_up 0.5 → 1 s, h = 1.5 →
+   v0 = 3, g = 3 computed alone. Guessed "g компенсує шлях вгору і вниз" (no fall in g = v0/t_up); step
+   tables filled (speed ÷2 → 6, time ×2 → 3) but still "не знаю" for one-sentence why ÷4 — closed there
+   (done, why not explained). Second check later from memory: v0 and g from h and t_up; t_up ×k → g ÷k²
+   and why. Reread §3.8 (645–674).
+   §3.8 habits: average with `−`; 12/(1/4) computed as 32.
+   §3.9 quiz (2026-11-23, done, numbers only): v0 = 10, edge at 3.75 m. Read the task as "jumps off the edge"
+   → 0. Used h = (v0/2)·t → t = 0.75, refuted it themselves (height 4.69). Then √(2h/g) for a mid point —
+   student objected the formula list showed no conditions (fair: list now has "коли працює"). Top 5 m found
+   alone; with narrowing: fall 1.25 m from top → −5 by themselves; +5 going up via §3.7 symmetry, doubted
+   it ("не вірю") and verified (t = 0.5, 15/4 = 3.75). Edge at 6 m: "не дострибне" (top 5) alone.
+   General formula of §3.9 not derived (not asked). Second check later: speed at a mid height, why ± and
+   when no answer. Reread §3.9 (683–724).
+   §3.9 habits: `5 = 10 + 10·t` (sign of g again) and then dropped the minus of −0.5; formula written
+   without numbers twice.
+   Code quiz (2026-11-23..25, "Мінімум" steps 1–3, 5; §6.1, §7): Jump() with h = 1.25, gravity −10 → 5 alone;
+   `2` instead of `-2` → √(−25) "не може бути" (told: Mathf.Sqrt gives NaN, breaks silently). Frame 1
+   (dt 0.1): speed 5 + (−10·0.1) = 4 after a sign slip; offset 0.4. Thought moveOffset is unused (told:
+   goes to Move in Update). Swapped lines: offset 0.5, speed 4 (first "−4.99"); claimed speed must differ
+   with a different offset — found the speed line has no offset in it. Sums: code 1.0, swapped 1.5;
+   why — with narrowing: real frame distance = average 4.5 · 0.1 = 0.45, code takes end speed → 0.05 short
+   per frame, 5 frames → 1.25 − 0.25 = 1.0. Guessed 20 FPS "deviation ×2"; computed 0.0125 per frame,
+   10 frames → 0.125 → "недобір вдвічі менший" (guess refuted on numbers). Asked to re-explain shortfall /
+   overshoot / height (explained). Student remark: ①/② marks confusing (skill rule 5 updated); asked
+   whether reasoning-first is adequate (told: a guess is a hypothesis, numbers decide). Ground reset:
+   without it 100 frames → −100 alone; first fall frame −101 / −3 → 10.1 / 0.3 m; "моментальне
+   приземлення" alone. Not asked: §4 units, §5 why ·dt keeps distance per second equal at 30/60 FPS.
+   Second check later: why code peak < h, and the FPS effect; why the −2 reset. Reread "Мінімум"
+   (10–93), §7 (1253–1286), §5 (1161–1205).
+   Code habits: multiplication as addition (1·0.4 → 1.4, 1·0.6 → 1.6, 4.5·0.05 → 4.55); sign of
+   gravity dropped (5 + 10·0.1); halving 9.5 → 4.25; speed given where an offset was asked.
+   §3.5 habits: multiplied a fraction's denominator too (`2·(v0²/(2g))` → `/2(2g)`; fixed on 2·(6/3));
+   no brackets under a root (`√2gh`); rounded mid-calculation (t ≈ 2.83 → 3); left arithmetic unfinished
+   (wrote the expression, not the result); wrote "100 = 200" with no arithmetic.
    Habits: expanding brackets / multiplying a fraction (factor goes to the numerator); not flipping the sign
    when moving a term across `=`; (−10)·(−2) computed as −20; writing `v0 = …` for the current speed (`v`);
    answering "так" without showing arithmetic — check on numbers.
@@ -47,6 +126,12 @@ wired and no movement). Task text: `docs/Lessons/04_player_controller.md`, secti
   `Construct`).
 
 ## Choices
+
+- 2026-11-23: physics quiz format kept as is (derivations stay) after the student asked "навіщо розуміти
+  формули, можна шукати в інтернеті"; offered "pick and apply, cheat sheet allowed", student chose to keep
+  the current format. A formula list on request stays allowed.
+- 2026-11-23: student asked for the formula list (with "коли працює") in every question message; only
+  formulas already derived, never the one the question is about.
 
 - 2026-09-30: optional Rigidbody homework on a separate branch; the CC version stays on main.
 - 2026-09-19: unit tests are not part of lessons (own testing course); at review only say where a test fits.
