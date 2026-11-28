@@ -97,6 +97,36 @@ Skill `learning:quiz` drafted from this session (plugin/skills/quiz/SKILL.md, un
    приземлення" alone. Not asked: §4 units, §5 why ·dt keeps distance per second equal at 30/60 FPS.
    Second check later: why code peak < h, and the FPS effect; why the −2 reset. Reread "Мінімум"
    (10–93), §7 (1253–1286), §5 (1161–1205).
+   §3.10 quiz (2026-11-25, done, by the route top + fall, not the note's one-line formula): platform 3.75 m,
+   v0 = 10 → own plan (top 5, rise 1 s, fall 1.25 m), then started per-0.1 s sums — told the fall-from-rest
+   time is the 3.6 row; √(2·1.25/10) first written as 1.25/10 (dropped 2 and root), fixed step by step →
+   0.5, total 1.5. Cliff −15 m: top 5, fall 20 m → 2 s, total 3 s alone. Student remark: `v = v0 − g·t`
+   "wrong, must be +" — told both are right (g unsigned vs signed a = Physics.gravity.y), mixing is the
+   error. Second check later: landing time on a platform / below the start. Reread §3.10 (728–773).
+   §3.11 quiz (2026-11-25, done): gap jump s = 6, v0 = 10 → t = 2, D = 12 alone. Designer: s ×2 → ×2 by
+   reasoning alone; h ×2 → first "вдвічі" (assumed v0 ×2, time 4); fixed v0 = √200 = 14.14, t = 2.83,
+   D = 16.97 → ×1.41 (first read it as 2.8, then said misread). Could not link 1.41 to §3.5 √2 — solution
+   shown (chain h → v0 ×√2 → t ×√2 → D ×√2); re-ask h ×4 → "√4 = 2" right. Derived with help, not
+   recalled. Second check later: D from s and h; why h ×2 gives only ×1.41. Reread §3.11 (775–814), §3.5.
+   §3.12 quiz (2026-11-25..26, done): s = 5, h = 1.25, D = 5 → t_up = 0.5 (D/s halved) by themselves,
+   then √(2h/g) squared → 0.25 = 2.5/g; solved as g = 0.25·2.5 and then 6.25 — fixed on `6/g = 2` → 3
+   (own method ×g, ÷2); asked how to divide decimals in the head (told: ×100 both, or 0.25 = 1/4) → g = 10;
+   v0 = √(2·10·1.25) = 5 alone. D ×2: asked "час той самий?"; used whole air time 2 s as t_up (g = 0.625),
+   fixed → t_up = 1, g = 2.5. Link D ×2 → g ÷4 (= §3.8) stated by me, not by the student. Second check
+   later: g and v0 from h, D, s; solving `a = b / g`. Reread §3.12 (816–860).
+   §3.12 habits: `a = b / g` solved as g = a·b; air time used as rise time.
+   §3.13 quiz (2026-11-26, done, alone): v0 = 10, g_up 10, g_down 40 → top 5, t_up 1, t_down
+   √(2·5/40) = 0.5 (total 1.5 implied). Tester claim "g_down 40 made the jump lower" refuted in own words:
+   the height is reached under g_up before the fall starts. Not asked: landing speed. Second check later.
+   Reread §3.13 (862–890).
+   §3.14 quiz (2026-11-26, done, with check-questions): v0 = 10, g = 10, release t 0.5, ×0.5 →
+   y 3.75, v 5 → 2.5, extra 0.3125, top 4.0625; release t 0.75 → 4.6875 + 0.078125 = 4.765625.
+   Slips found by contradiction: multiplier forgotten (top = 5 = held jump); 3.75 + 1.25 written 6.25;
+   in h2 used speed before ×0.5 as start. Prediction "later release → higher?" undecided (two opposite
+   arguments); after numbers: "longer stretch at the high (uncut) speed". First argument said "speed
+   was accelerating while held" — wrong idea, not corrected aloud yet; second check later.
+   Quiz-wording slip: "множить швидкість на 0.5" read as per-frame acceleration / ×1.5 → state once,
+   when, and after that only gravity. Reread §3.14 (892–933).
    Code habits: multiplication as addition (1·0.4 → 1.4, 1·0.6 → 1.6, 4.5·0.05 → 4.55); sign of
    gravity dropped (5 + 10·0.1); halving 9.5 → 4.25; speed given where an offset was asked.
    §3.5 habits: multiplied a fraction's denominator too (`2·(v0²/(2g))` → `/2(2g)`; fixed on 2·(6/3));
@@ -132,6 +162,12 @@ wired and no movement). Task text: `docs/Lessons/04_player_controller.md`, secti
   the current format. A formula list on request stays allowed.
 - 2026-11-23: student asked for the formula list (with "коли працює") in every question message; only
   formulas already derived, never the one the question is about.
+- 2026-11-28: the formula list moves to one cheat sheet file `docs/Notes/Formula_Cheatsheet.md` (student
+  asked: "шпаргалка, яка буде поповнюватись", opened on the right instead of scrolling the chat). One file
+  for all topics, sections + "Ключові слова" for Ctrl+F (recommended over several files; split later if it
+  grows). Standing request to keep it updated after each topic. Questions point to its sections.
+- 2026-11-28: student asked "навіщо вчити математику, є ж рушії/API"; answer: a working minimum, the rest
+  when a task needs it. Student chose to finish the quiz.
 
 - 2026-09-30: optional Rigidbody homework on a separate branch; the CC version stays on main.
 - 2026-09-19: unit tests are not part of lessons (own testing course); at review only say where a test fits.
