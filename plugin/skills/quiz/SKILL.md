@@ -60,6 +60,15 @@ comes from something that worked or failed there.
    A formula list always has a column "коли працює": what each letter means there (`h` = the top point,
    speed 0 there; landing at the start level). Slip seen: a list without conditions; the student used
    `√(2·h/g)` for a point below the top and said the list hid what each formula assumes.
+   **Cheat sheet file.** The formula list lives in one student file, `<data>/docs/Notes/Formula_Cheatsheet.md`
+   (the student asked for it to stop scrolling the chat; open on the right). One file, sections by topic,
+   each with a "Ключові слова" line (Ukrainian, English, Unity API names) for Ctrl+F, a contents list,
+   tables in the chat format (§, що шукаємо, формула, коли працює) and one worked example on numbers.
+   - In a question point to the section ("формули: шпаргалка, розділ 1–3") instead of pasting the list.
+   - After a topic closes, or right after a solution was shown, add its rows there at once.
+   - Only formulas the student already passed; never one from a topic still ahead in the quiz.
+   - If the file is missing, create it from the passed topics in `state.md`. Writing it needs the
+     student's request (RULES 17); this request stands for the cheat sheet (2026-11-28).
 12. Vary the numbers each round; tables: label every column; no `var` in C#; formulas via
     `learning:explain-formula` if a full walkthrough is needed.
 
