@@ -127,6 +127,50 @@ Skill `learning:quiz` drafted from this session (plugin/skills/quiz/SKILL.md, un
    was accelerating while held" — wrong idea, not corrected aloud yet; second check later.
    Quiz-wording slip: "множить швидкість на 0.5" read as per-frame acceleration / ×1.5 → state once,
    when, and after that only gravity. Reread §3.14 (892–933).
+   §3.15 quiz (2026-11-28, done, derived with help): 90° → h 5, 0° → no jump (alone). sin/cos and
+   Dot not recalled → solution shown, full trig road taught on request (ramp, triangles, sum formula).
+   After that alone: ramp 8 m at 30° → 4 m; 60° → vertical 10·0.866 = 8.66, h = 8.66²/20 = 3.75.
+   Pushback "put full 10 → h 5": rejected, but reason vague ("vector at 60°"). Misconception: speed at
+   the top = 0 → found by splitting into parts: horizontal 10·cos 60° = 5 the whole flight, so at the
+   top speed is 5 sideways; the height formula needs speed that drops to 0 — only the vertical part.
+   Wording slip: "сила вбік" for speed. Second check later: why the full speed does not go into h;
+   75° via the sum formula (not asked). Reread §3.15 (935–979).
+   §3.16 quiz (2026-11-28, done; formula alone, code fix derived with help): one frame v 6, g 10, dt 0.1
+   → 0.55 via average speed (alone); v 3, dt 0.2 → 0.4 via v·dt − g·dt²/2 (after asking how else;
+   distributive expansion shown on request). PC order on same frame → 0.2. "Why less": first "dt
+   multiplied twice, a bug" (wrong; exact also has dt²) → via offset ÷ dt found 2 = average, 1 = end
+   speed. Code fix: first wrote the average into `_velocity.y` → found on numbers that speed then drops
+   by 1 per frame instead of 2 (gravity halved). After a price example: saved startY before the speed
+   line (alone) but `float + Vector3`; then a y-only vector dropped x; then tried `_velocity.x · sin/cos`
+   → found on numbers that `|v|·cos` = `_velocity.x`. Solution shown (copy `_velocity`, replace y with
+   average; Vector3 is a struct copy). Re-asked at once: (2, 5, 1), dt 0.1 → (0.2, 0.45, 0.1) alone.
+   Slips: wrong value in place of a name (3 for gravity, dt 0.1 for 0.2); `Vector3.Zero` twice; 4·0.2 = 2;
+   number vs code mixed ("? = 4·0.2"); "3 after the frame" for an assigned variable. Second check later:
+   why PC undershoots (end speed vs average), and writing the exact step without help. Reread §3.16
+   (980–1038).
+   §3.17 quiz (2026-11-28, done): g 10, k 0.25 → drag at v 20 = 5, a = 5 (first 15: computed speed
+   20 − 5, not acceleration); v 40 → a 0 (first wrote k·v − g, swapped order, found on v = 20 row);
+   then alone: speed stays 40 (gravity adds, drag takes equally); thrown at 60 → a −5 (wrote unit m/s),
+   brakes to 40; k 0.5 → 20; first wrote the condition g − v·k = 0, then v_term = g / k. Misconceptions
+   on the way: "start speed is 10" (g taken for speed), "drag takes a fixed 0.25" — explained on
+   request. Jump up with drag: "lower than 5" right, reason vague ("extra force"); wrote
+   a = −(g·t + v·k) → found no t in the data; then a = g + v·k (sign lost), numbers −12.5 / −11 right.
+   Why the formula fails (a not constant, |a| > g on the way up) — stated by me, counts as explained
+   with help. CC clipping: Max(−25, −20) = −20, Max(5, −20) = 5 (wrote −5, called it inattention);
+   Min instead of Max → always −20 (alone). Not asked: v(t) with e^(−k·t) (only checked in the note).
+   Second check later: why h = v0²/(2g) fails with drag. Reread §3.17 (1039–1146).
+   Final mixed test (2026-11-28, done, 8 tasks, cheat sheet allowed, student says when used):
+   1 y(t=2) v0 12 g 8 → 8 (formula from sheet; puzzled that y(1) = y(2) → explained: past the top at 1.5);
+   2 platform 3.2 → v0 8 (sheet; moved 2g as a divisor: v0² = 3.2/20, found on v0 10 / h 5);
+   3 gap run 6, up 10 → 12 m (t_up from sheet); 4 g 10/40, v0 20 → 3 s (sheet); 5 release t 1 ×0.5,
+   v0 20 → 16.25 (sheet; y1 first 5 for 20 − 5); 6 angle 20 at 30° → 5 m (alone, sheet not mentioned);
+   7 frame v 8 dt 0.2 → exact 1.4, code 1.2, gap 0.2 (dropped the square, 8·0.2 = 0.16, 8 − 2 = 3,
+   took v·dt = 1.6 as exact; each found on a solved frame or the sign; looked tired);
+   8 fall 45 m, cap 20 → 3.25 s (alone, joined fall + clipping). All right in the end; method choice
+   right in every task. Formulas mostly looked up, not recalled → recall of §3.3–3.6 formulas waits
+   for the §3.1/§3.2 recall round. §3.1/§3.2 recall from memory: skipped by the student's choice
+   (2026-11-28, "нащо без шпаргалки?" → options given, chose skip). Quiz over Kinematics_For_Jump.md
+   FINISHED; §3.1, §3.2 stay "waiting for a second check from memory".
    Code habits: multiplication as addition (1·0.4 → 1.4, 1·0.6 → 1.6, 4.5·0.05 → 4.55); sign of
    gravity dropped (5 + 10·0.1); halving 9.5 → 4.25; speed given where an offset was asked.
    §3.5 habits: multiplied a fraction's denominator too (`2·(v0²/(2g))` → `/2(2g)`; fixed on 2·(6/3));
@@ -165,7 +209,9 @@ wired and no movement). Task text: `docs/Lessons/04_player_controller.md`, secti
 - 2026-11-28: the formula list moves to one cheat sheet file `docs/Notes/Formula_Cheatsheet.md` (student
   asked: "шпаргалка, яка буде поповнюватись", opened on the right instead of scrolling the chat). One file
   for all topics, sections + "Ключові слова" for Ctrl+F (recommended over several files; split later if it
-  grows). Standing request to keep it updated after each topic. Questions point to its sections.
+  grows). Standing request to keep it updated after each topic.
+- 2026-11-28 (later): questions do NOT name the cheat sheet or its sections ("не кажи, де дивитись, я
+  маю сам орієнтуватись"); finding the right formula is the student's job.
 - 2026-11-28: student asked "навіщо вчити математику, є ж рушії/API"; answer: a working minimum, the rest
   when a task needs it. Student chose to finish the quiz.
 
