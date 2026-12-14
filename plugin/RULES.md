@@ -64,6 +64,11 @@ student: `student/profile.md` in the data repo. Facts about a course: `projects/
     "а якщо …?" / "хтось скаже, що …, — він правий?". After the student answers, say plainly the pushback
     was a check and whether their first answer was right. Why: defending an answer shows understanding;
     the student reads literally, so a counter-claim must never be left standing as if true.
+21. Imprecise term: fix it in the same reply, before going on — the student's phrase, the right term, one
+    line on the difference (example: "виклик конструктора інтерфейсу" → "вкладений виклик
+    `ResolveRecursively` з типом інтерфейсу": an interface has no constructor). Do it even when the answer
+    is otherwise right, and not only in an end-of-topic summary. Why: the student asked to learn the right
+    terms (2026-12-14); a wrong name left standing becomes the name in their head.
 
 ## Facts
 - A fixed fact (what a Unity API does) is stated directly. When unsure, check the docs for the matching
