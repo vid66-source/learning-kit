@@ -179,7 +179,16 @@ Skill `learning:quiz` drafted from this session (plugin/skills/quiz/SKILL.md, un
    Habits: expanding brackets / multiplying a fraction (factor goes to the numerator); not flipping the sign
    when moving a term across `=`; (−10)·(−2) computed as −20; writing `v0 = …` for the current speed (`v`);
    answering "так" without showing arithmetic — check on numbers.
-2. Then the same quiz for `ServicesResolver` recursion, then the 7 self-check questions of the project map.
+2. 7 self-check questions: DONE 2026-12-06 (results under "Self-check questions").
+   `ServicesResolver` recursion quiz (started 2026-12-07, in progress): student chose to answer by tracing
+   the code (not reading the note first). Task: `ResolveRecursively(typeof(Countdown))`, `Countdown(Clock)`,
+   `Clock()` each printing "... created". Predicted "Countdown created" first (wrong). Traced the method
+   steps alone; said he does not understand the "unwinding". Misconceptions: `GetParameters()` of a
+   parameterless constructor = null, `new object[0]` = 1 element (ran: False / 0 / 0). Then alone: loop
+   runs 0 times → Invoke → "Clock created". Open: the output order and where the Clock object goes after
+   the inner `return` (into the outer `arguments[0]`). Student asked what ParameterInfo[] is — answered
+   (descriptions, not values). Next after that: 3-level chain, interface parameter (IndexOutOfRange),
+   `[0]` vs `.Single()`, a cycle A(B) / B(A).
 3. Then the Rigidbody homework (below). Check the actual branch and code first.
 Done: column `y` renamed in tables A and B (§3.2). Student idea: later a random-topic mode over passed topics.
 
@@ -227,6 +236,44 @@ Already discussed — do not repeat:
 - No `IMover` was prescribed; splitting the movement is the student's decision.
 
 ## Self-check questions (ask one at a time, no hints; moved here from PROJECT_MAP §7)
+
+Quiz started 2026-11-28 (student asked "7 питань самоперевірки"; ServicesResolver quiz skipped by that request).
+- Q1 (done, with narrowing): chain Bootstrapper → Game → GSM described alone; "не знаю" which line triggers
+  registration; misconception: BootstrapState code runs on `Enter<BootstrapState>()` (constructor vs Enter
+  mixed). After narrowing: registration in the constructor, runs at `new BootstrapState(...)`, above
+  GetService — alone. Lines swapped → "no keys" right; predicted Dictionary missing key → `null` (ran:
+  KeyNotFoundException); then named the exception with key IAssetProvider. Line not named (AllServices
+  GetService, called from the GSM constructor). Second check later: constructor runs at `new`, not at Enter.
+- Q2 (done, with narrowing): first "потрібна функція" (vague); misconception: a parameter of the concrete
+  type "loads more" into memory → isolated ReferenceEquals example, predicted one object (ran: True). Then
+  alone: another runner → concrete param must change, interface param unchanged. Not said: SceneLoader would
+  see all of GameBootstrapper. Second check later: why an interface parameter, not the class.
+- Q3 (done, with narrowing): first "breaks at Enter/Show" (Show still runs in Bootstrap scene); then alone:
+  Curtain at root dies with the old scene, child survives with Bootstraper; line `Exit → Hide`; then the
+  full chain alone (BootstrapState → Enter<LoadLevelState,string> → Enter → Load coroutine → isDone →
+  onLoaded → Enter<GameLoopState> → Exit). Many narrow steps on one chain annoyed the student — ask a
+  chain in fewer, bigger steps. Second check later: what breaks and when.
+- Q4 (done): LoadLevelState implements IPayloadedState, not IState — alone (constraint named by me).
+  Hypothetical "add IState + empty Enter()": compiles — alone; overload example predicted "end" right.
+  Student asked: name every hypothetical change explicitly ("уявимо, що в X додали метод Y").
+  Second check later: what the `IState` constraint protects from.
+- Q5 (done): held state polled vs one-time event — alone. Pushback "read jump via IsJumpHeld()": first
+  unsure; on numbers 60 FPS × 0.5 s = 30 frames alone, then "стрибне ще раз" alone.
+- Q6 (done, solution shown): "не знаю"; found no `new PlayerController` and the Instantiate → GetComponent →
+  Construct sequence; solution shown (Unity creates MonoBehaviours, parameterless constructor, `new` on a
+  MonoBehaviour not allowed; method injection; cost: object exists without the service until Construct).
+  Re-asked: explained in own words (our `new` vs Unity API without parameters). Slip: "плеєр тримає
+  сервіс" (GameLoopState holds it). Derived with help, not recalled. Second check later from memory.
+- Q7 (done, with narrowing): first: edit InputActions + a gamepad service (missed "walks in a circle by
+  itself", no device); then put a second GetService in GSM and found alone that one key gives one object;
+  predicted Dictionary.Add with the same key "replaces" (ran: ArgumentException); then the one-line change
+  in BootstrapState.RegisterServices (`<IInputService, CircleInputService>`) alone; "all other files
+  unchanged, even the prefab" alone. Why it matters for PlayerController (depends only on IInputService)
+  stated by me. Second check later: where the implementation is chosen (composition root).
+- Quiz FINISHED 2026-12-06. Reread: Q1 → Lessons/02 lines 120–140; Q2 → Lessons/01 148–170, 218;
+  Q3 → Lessons/01 206, 260; Q4 → Lessons/01 88–134; Q6 → Lessons/04 12–35; Q7 → Lessons/04 195–255.
+  Habit: Dictionary behaviour guessed from intuition (missing key → null, same key → replace) — check by
+  running. All 7 wait for a second check from memory (RULES 13).
 
 1. Why can `GameStateMachine` call `GetService<IInputService>()` in its constructor when another class registers the services?
 2. Why does `SceneLoader` take `ICoroutineRunner` and not `GameBootstrapper`?
