@@ -28,7 +28,8 @@ Course lesson numbers may differ from the student's — map them by topic. Quote
 - **Мета** ends with 2–3 questions "Після уроку ти вмієш пояснити…" — they are checked at review.
 - Start with one recall question from earlier lessons — prefer an idea that was hard (`state.md`).
 - A micro-check right after each step, not only a checklist at the end.
-- Fading support: lesson 04 detailed → 08 contracts only → 10+ goal and check only.
+- Fading support: detailed early, then contracts only, then goal and check only; the lessons where
+  each level starts are in `course.md`.
 - Pain first: the bad code next to the pattern, with the broken principle named.
 - An abstraction lesson says where the abstraction returns later and ends with a "second consumer"
   task that must not edit existing code. Two implementations only where that is the lesson (FSM).

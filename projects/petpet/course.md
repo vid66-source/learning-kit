@@ -33,6 +33,11 @@ benefit and cost; only the student's choice changes the route (recorded in `stat
   framework or asmdefs unless asked; at review only say where a test would fit. If they add tests, they
   write them.
 - Lesson files: `docs/Lessons/NN_topic.md`; earlier lessons are the style template for new ones.
+- Fading support (lesson.md): lesson 04 detailed → 08 contracts only → 10+ goal and check only.
+- HISTORY.md, if the student asks for it again: the walk format of documents.md. The student asked for
+  that format twice. The deleted lesson 01 section was the model: `GameBootstrapper.Awake()` → `Game` →
+  `SceneLoader` → `ICoroutineRunner` → back → `GameStateMachine` → states → back to `Awake()`.
+- ARCHITECTURE.md: do not recreate it unasked; the browser map in `maps/` replaces it.
 
 ## References
 
