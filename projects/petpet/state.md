@@ -180,15 +180,29 @@ Skill `learning:quiz` drafted from this session (plugin/skills/quiz/SKILL.md, un
    when moving a term across `=`; (−10)·(−2) computed as −20; writing `v0 = …` for the current speed (`v`);
    answering "так" without showing arithmetic — check on numbers.
 2. 7 self-check questions: DONE 2026-12-06 (results under "Self-check questions").
-   `ServicesResolver` recursion quiz (started 2026-12-07, in progress): student chose to answer by tracing
-   the code (not reading the note first). Task: `ResolveRecursively(typeof(Countdown))`, `Countdown(Clock)`,
-   `Clock()` each printing "... created". Predicted "Countdown created" first (wrong). Traced the method
-   steps alone; said he does not understand the "unwinding". Misconceptions: `GetParameters()` of a
-   parameterless constructor = null, `new object[0]` = 1 element (ran: False / 0 / 0). Then alone: loop
-   runs 0 times → Invoke → "Clock created". Open: the output order and where the Clock object goes after
-   the inner `return` (into the outer `arguments[0]`). Student asked what ParameterInfo[] is — answered
-   (descriptions, not values). Next after that: 3-level chain, interface parameter (IndexOutOfRange),
-   `[0]` vs `.Single()`, a cycle A(B) / B(A).
+   `ServicesResolver` recursion quiz (2026-12-07 .. 2026-12-14, DONE): student answered by tracing the code.
+   - Countdown(Clock): 2026-12-07 predicted "Countdown created" first (wrong); misconceptions
+     `GetParameters()` of a parameterless ctor = null, `new object[0]` = 1 element (ran: False / 0 / 0).
+     2026-12-14: order right alone; did not understand "return of the nested call" (asked what nested /
+     outer means — explained with a call tree); misconception: Clock ctor runs again inside Countdown
+     (self-fixed on "how many times is 'Clock created' printed"). ~3 tries → solution shown (step table:
+     each call has its own variables; return value replaces the call expression → outer `arguments[0]`).
+     Re-asked on Lamp(Light): "object of type Light" alone; pushback "typeof(Light)?" defended alone.
+   - 3-level chain Forest → Tree → Seed: order and `arguments` of all 3 calls right alone. Asked why an
+     empty array gives no NullReferenceException — explained (empty array vs null).
+   - Interface parameter (real `SceneLoader(ICoroutineRunner)`): first said "fails at Invoke"; did not know
+     interfaces have no ctors (ran: ISound 0, abstract Animal 0 — implicit ctor is protected, Stone 1,
+     `[0]` → IndexOutOfRangeException). Then said "outer call", self-fixed on counting SceneLoader ctors →
+     inner call, `GetConstructors()[0]`, IndexOutOfRangeException alone.
+   - `[0]` vs `.Single()` (Alarm with 2 ctors): both predicted right (ran: [0] = .ctor(), Single →
+     InvalidOperationException). Told: GetConstructors order is not guaranteed. Choice wavered, then
+     `.Single()`; reason found alone: `[0]` fails later and elsewhere (missing Clock), Single fails at once.
+   - Cycle Chicken(Egg) / Egg(Chicken): "infinite loop" → traced 2 calls, no Invoke reached, console empty;
+     ends with "переповнення пам'яті" alone (ran: "Stack overflow.", depth > 5000, not caught by catch).
+   Habits: answers part of a multi-part question; imprecise names ("call of the interface constructor").
+   Reread: `docs/Notes/CSharp/Reflection_Basics.md` §4 "Рекурсивне resolve параметрів" (~526–601).
+   Second check from memory later: where the inner return value goes and why the outer call continues on
+   the same line; why an interface parameter breaks the resolver; why `.Single()` over `[0]`.
 3. Then the Rigidbody homework (below). Check the actual branch and code first.
 Done: column `y` renamed in tables A and B (§3.2). Student idea: later a random-topic mode over passed topics.
 
