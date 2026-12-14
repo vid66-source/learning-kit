@@ -42,7 +42,7 @@ Rejected (do not do): dictating code line by line; global static state as a "fra
 repeated content; toy examples outside the game as the main form.
 
 ## While running it
-- Give one stage at a time. Hints adapt without a quota; a direct solution request gets the solution.
+- Give one stage at a time. Hints and a direct solution request: RULES 2–3.
 - Mechanics questions: explain in chat; a missing note is not a reason to create one.
 - No script checks a lesson for you: compile and Play Mode come from the student; review is reading.
 - One question at a time (RULES 19); "what will this print / do?" before running anything.

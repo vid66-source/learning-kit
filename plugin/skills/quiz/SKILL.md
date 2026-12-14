@@ -71,7 +71,7 @@ comes from something that worked or failed there.
    - Only formulas the student already passed; never one from a topic still ahead in the quiz.
    - If the file is missing, create it from the passed topics in `state.md`. Writing it needs the
      student's request (RULES 17); this request stands for the cheat sheet (2026-11-28).
-12. Vary the numbers each round; tables: label every column; no `var` in C#; formulas via
+12. Examples, tables and C#: RULES 9–10 (new numbers each round). Formulas via
     `learning:explain-formula` if a full walkthrough is needed.
 
 ## 3. Close each topic

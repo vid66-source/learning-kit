@@ -35,8 +35,8 @@ architecture reason). Say which kind it is:
   "unknown". Reading code never makes compile or Play Mode pass.
 - Final review: a proposed close walkthrough (purpose, construction, execution, chosen design and
   rejected alternatives with cost) plus the "Після уроку ти вмієш пояснити…" questions for the student.
-- The "why" gate: an answer at review is one check; it closes only after a second, later check from memory
-  (RULES 13). Ask the questions one at a time; a half-right answer stays open.
+- The "why" gate (RULES 13): an answer at review is the first check. Ask the questions one at a time
+  (RULES 19).
 
 ## 5. Keep it
 After a substantive review save the report as `<data>/reviews/<lesson>__<YYYY-MM-DD>__<short HEAD>.md`
@@ -46,4 +46,5 @@ not updated by a review — propose in one line.
 ## Big reviews
 For a review across many files, the `learning:reviewer` agent can do it in a separate context: give it
 the project root, task / stage, partial or final, criteria and choices, snapshot with dirty files,
-earlier findings to recheck, and the full path of this file. Check its report against the code before telling the student.
+earlier findings to recheck, and the full path of this file. Before telling the student,
+check against the code each finding you pass on (not the whole code again).

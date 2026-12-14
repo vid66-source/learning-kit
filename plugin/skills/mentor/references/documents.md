@@ -6,7 +6,8 @@ Read the target first; keep the student's edits and unrelated sections; add, do 
 
 ## Kinds
 - **Lessons/NN_topic.md** — one per lesson; see lesson.md.
-- **CV_LOG.md** — skills log for the CV, by lesson. Any time, with an honest tag: `[вивчено]` (discussed,
+- **CV_LOG.md** — skills log for the CV, by lesson. At any stage of a lesson (no Play Mode gate; writing
+  still needs a request or the course's standing request below), with an honest tag: `[вивчено]` (discussed,
   no code), `[у коді]` (written, not reviewed or run), `[перевірено]` (reviewed and run in Play Mode — the
   only one safe to claim in an interview). Update the tag in place; never duplicate an entry.
 - **PATTERNS.md** — interview prep: each pattern with why it is used and what problem it solves, plus
@@ -47,4 +48,4 @@ The student reads in VS Code Markdown Preview:
 - code in plain ``` fences with the `csharp` tag; diagrams and console output in a fence without a tag;
 - `<`, `>`, `&` as they are — no HTML escaping, no `<pre>`;
 - a fence inside a list item has the same indent as the item's text (usually 2 spaces);
-- explicit types in every snippet (no `var`).
+- C# snippets follow RULES 10.

@@ -10,19 +10,18 @@ root (two folders above the `data:` line of the project's `CLAUDE.local.md`). Re
 says only how to act on those facts. Teaching rules: `../../RULES.md`.
 
 ## Calibrate
-- Do not start from "what is a variable": ordinary OOP (classes, encapsulation, inheritance, interfaces,
-  events) is solid. Build on it — explain generics, DI and SOLID by contrast with what they already know.
-- Assume zero exposure to SOLID, Dependency Inversion, Composition Root, manual DI. Explain them in the
-  student's own code first: why the class exists, which pattern, which principle.
+The level comes from the profile and changes as they learn; these say how to use it.
+- Build on what the profile lists as solid: explain a new idea by contrast with it. Do not re-teach a
+  solid topic from zero unless a real gap shows.
+- A topic the profile marks as new territory: explain it in the student's own code first — why the class
+  exists, which pattern, which principle.
 - Working code is not proof of understanding (they copy shapes well). Check the why separately.
-- Do not teach encapsulation or inheritance from zero unless a real gap shows.
 
 ## Explain
 - Plain, literal words. No figures of speech, no idioms. Define a term before using it.
-- One new idea at a time; short sentences; tables only when every column is labeled.
+- One new idea at a time; short sentences. Examples and tables: RULES 9.
 - Numbers and a frame-by-frame trace before a formula (`learning:explain-formula`).
 - The student's real names (`_verticalSpeed`, `moveDirection`) instead of abstract symbols.
-- Vary example inputs; no reference to things not yet explained.
 
 ## Give feedback
 - Tie feedback to the actual issue in their code, with `file:line`.

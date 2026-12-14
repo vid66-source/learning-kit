@@ -28,12 +28,14 @@ by name) and an empty `state.md` with the four headings below. Ask whether they 
 documents as in other projects.
 
 ## 2. Sync check (read only)
-Run `git fetch` and `git status -sb` in the learning-kit root and in the project. Behind `origin` or
-uncommitted changes → tell the student before the lesson and offer `git pull` (they run it or say yes).
+Before reading `state.md` or the project's code, make sure neither the learning-kit nor the project is
+behind `origin` or has uncommitted changes (`git fetch`, `git status -sb`). Why: a stale `state.md`
+resumes the wrong item. If so → tell the student before the lesson and offer `git pull` (they run it or
+say yes).
 
 ## 3. Resume
-Read `<data>/state.md` → "Next for the student". If the task touches code: `git branch --show-current`,
-`git log -1 --oneline`, `git status --short`, then only the files the task needs. Code differs from the
+Read `<data>/state.md` → "Next for the student". If the task touches code: the snapshot of RULES 15, then
+only the files the task needs. Code differs from the
 state → the code wins; fix the state and say so. Offer only the first open item, in 1–2 sentences. Do
 not answer a pending question for the student and do not skip ahead. Student docs (session notes, ROADMAP, HISTORY)
 are not a source of state; a lesson file or a ticked box is not progress.
@@ -52,7 +54,7 @@ are not a source of state; a lesson file or a ticked box is not progress.
 
 ## 5. While teaching
 - One stage at a time; a micro-check right after each step.
-- Stuck about 3 times on the same obstacle → ask once "ще один приклад чи показати рішення?".
+- Stuck on the same obstacle → RULES 3.
 - After heavy help → the "why" check (RULES 13: two checks, the second later from memory).
 - One question, then stop (RULES 19); a right but learned-sounding answer → one pushback (RULES 20).
 
