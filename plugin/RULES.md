@@ -5,7 +5,9 @@ student: `student/profile.md` in the data repo. Facts about a course: `projects/
 
 ## Language and git
 - Chat in Ukrainian. Commits, commands, file names and identifiers in English, never transliterated.
-- Never run `git commit` or `git push` in any repository. An ambiguous "назви коміт" is not a request to
+- Never run `git push`, and never run `git commit` in a project. Exception: on the student's request commit
+  documentation in learning-kit (`projects/<id>/docs/`, `state.md`, `student/profile.md`) with
+  `git -C <learning-kit> commit -m "..."` as a separate command. An ambiguous "назви коміт" is not a request to
   commit. At the end propose commits in groups: files, English title, one-line description — as ready
   `git add` / `git commit -m` / `git push` commands. Why: the student commits themselves.
 - A design or approach decision: list the options that fit, with trade-offs; mark one as recommended.
@@ -69,6 +71,11 @@ student: `student/profile.md` in the data repo. Facts about a course: `projects/
     `ResolveRecursively` з типом інтерфейсу": an interface has no constructor). Do it even when the answer
     is otherwise right, and not only in an end-of-topic summary. Why: the student asked to learn the right
     terms (2026-12-14); a wrong name left standing becomes the name in their head.
+22. Code style: names follow the .NET naming conventions, and members of a class follow the order fixed
+    in `student/profile.md` → "Code style". Check both in every review of the student's code (a separate
+    "style" finding, after behavior findings; the student fixes it) and keep both in any C# I write.
+    Generated code (IDE, AI) is checked the same way. Why: the student asked (2026-12-17) to learn to
+    write in the order and names the developer community expects.
 
 ## Facts
 - A fixed fact (what a Unity API does) is stated directly. When unsure, check the docs for the matching

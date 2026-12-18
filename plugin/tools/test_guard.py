@@ -31,6 +31,57 @@ class GitTests(unittest.TestCase):
         self.assertIsNone(decide({'tool_name': 'Read', 'tool_input': {'command': 'git push'}}))
 
 
+class DocsCommitTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.kit = os.path.join(self.temp.name, 'kit')
+        for path in ('plugin/RULES.md', 'projects/demo/docs/Notes/A.md', 'projects/demo/state.md',
+                     'student/profile.md', 'plugin/tools/guard.py'):
+            full = os.path.join(self.kit, path)
+            os.makedirs(os.path.dirname(full), exist_ok=True)
+            with open(full, 'w', encoding='utf-8') as file:
+                file.write('x')
+        self.git('init', '-q')
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def git(self, *args):
+        subprocess.run(['git', '-C', self.kit, *args], check=True, capture_output=True)
+
+    def allowed(self, rest='commit -m "Docs: x"', repo=None):
+        command = f'git -C "{repo or self.kit}" {rest}'
+        return decide({'tool_name': 'Bash', 'cwd': self.temp.name, 'tool_input': {'command': command}}) is None
+
+    def test_documentation_passes(self):
+        self.git('add', 'projects', 'student')
+        self.assertTrue(self.allowed())
+        self.assertTrue(self.allowed('commit -m "Docs: x" -m "Co-Authored-By: A <a@b.c>"'))
+
+    def test_nothing_staged_is_denied(self):
+        self.assertFalse(self.allowed())
+
+    def test_any_other_staged_file_is_denied(self):
+        self.git('add', 'projects', 'plugin/tools/guard.py')
+        self.assertFalse(self.allowed())
+
+    def test_rules_are_not_documentation(self):
+        self.git('add', 'plugin/RULES.md')
+        self.assertFalse(self.allowed())
+
+    def test_other_forms_are_denied(self):
+        self.git('add', 'projects')
+        for rest in ('push', 'commit -am "x"', 'commit --amend -m "x"', 'commit -m "x" && git push',
+                     'commit -m "x"; git push', 'commit -m "$(git push)"', 'commit -m "x" plugin',
+                     'commit --no-verify -m "x"', 'commit'):
+            self.assertFalse(self.allowed(rest), rest)
+
+    def test_another_repository_is_denied(self):
+        self.git('add', 'projects')
+        os.remove(os.path.join(self.kit, 'plugin', 'RULES.md'))
+        self.assertFalse(self.allowed())
+
+
 class EditTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()

@@ -1,6 +1,8 @@
 """PreToolUse guard of the learning plugin: the rules that must hold even when the mentor forgets them.
 
-- `git commit` / `git push` in Bash or PowerShell -> deny (RULES: the student commits and pushes).
+- `git commit` / `git push` in Bash or PowerShell -> deny (RULES: the student commits and pushes). One
+  exception: `git -C <learning-kit> commit -m "..."` as the whole command, when every staged file is
+  course documentation (DOCUMENT below). Push is always denied.
 - Edit / Write / MultiEdit / NotebookEdit of a student document (`<data>/docs/`) -> ask (RULES 17).
 - The same tools on a file of the learning project itself -> ask (a shown solution is not a request to
   write it into the project). `CLAUDE.local.md`, `.claude/` and `.git/` of the project are allowed.
@@ -16,6 +18,7 @@ Prints one hook JSON object or nothing, and always exits 0 (a crash becomes a vi
 import json
 import os
 import re
+import subprocess
 import sys
 
 # git [global options] commit|push. Global options may carry a value (-C <path>, -c <key=value>).
@@ -24,6 +27,11 @@ GIT_WRITE = re.compile(
     r"""(?:\s+(?:-[Cc]\s+(?:"[^"]*"|'[^']*'|\S+)|--?[\w-]+(?:=\S+)?))*"""
     r"""\s+(commit|push)(?![\w-])""",
     re.IGNORECASE)
+# The only commit form that may pass: one command, -m messages only, nothing the shell would expand.
+DOCS_COMMIT = re.compile(
+    r"""git\s+-C\s+(?:"([^"$`]+)"|'([^']+)'|([^\s"'$`;&|<>()]+))\s+commit"""
+    r"""(?:\s+-m\s+(?:"[^"$`\\]*"|'[^']*'))+""")
+DOCUMENT = re.compile(r'projects/[^/]+/(?:docs/.+|state)\.md|student/profile\.md')
 SHELL_TOOLS = {'Bash', 'PowerShell'}
 EDIT_TOOLS = {'Edit', 'Write', 'MultiEdit', 'NotebookEdit'}
 PROJECT_ALLOWED = ('CLAUDE.local.md', '.claude', '.git')
@@ -72,13 +80,33 @@ def find_project(cwd):
         folder = parent
 
 
+def git_lines(repo, *args):
+    result = subprocess.run(['git', '-C', repo, '-c', 'core.quotepath=off', *args],
+                            capture_output=True, encoding='utf-8', timeout=10)
+    return result.stdout.splitlines() if result.returncode == 0 else []
+
+
+def is_docs_commit(command, cwd):
+    """True when the whole command commits only staged documentation of the learning-kit repository."""
+    match = DOCS_COMMIT.fullmatch(command.strip())
+    if not match:
+        return False
+    repo = os.path.join(cwd, match.group(1) or match.group(2) or match.group(3))
+    root = git_lines(repo, 'rev-parse', '--show-toplevel')
+    if not root or not os.path.isfile(os.path.join(root[0], 'plugin', 'RULES.md')):
+        return False
+    staged = git_lines(repo, 'diff', '--cached', '--name-only', '--no-renames')
+    return bool(staged) and all(DOCUMENT.fullmatch(path) for path in staged)
+
+
 def decide(payload):
     """(decision, reason) for one PreToolUse payload, or None."""
     tool = payload.get('tool_name', '')
     tool_input = payload.get('tool_input') or {}
     if tool in SHELL_TOOLS:
-        match = GIT_WRITE.search(tool_input.get('command') or '')
-        if match:
+        command = tool_input.get('command') or ''
+        match = GIT_WRITE.search(command)
+        if match and not is_docs_commit(command, payload.get('cwd') or os.getcwd()):
             return ('deny', f'learning: git {match.group(1).lower()} runs only the student. '
                             'Give the ready git add / git commit / git push commands in chat instead.')
         return None

@@ -27,6 +27,7 @@ architecture reason). Say which kind it is:
 - a debatable design inherited from the course (explain the consequence; not the student's bug);
 - an optional improvement (not a required rewrite);
 - uncertain (what would settle it).
+- style: a name or member order against RULES 22 (after the behavior findings).
 "Violates SOLID" or "not like the course" alone is not a finding — explain the behavior. Order by impact.
 
 ## 4. Report
