@@ -50,6 +50,17 @@ a new fact is confirmed in any project; project progress does not belong here.
 - Reads the docs in VS Code Markdown Preview: plain ``` fences, `csharp` tag, no HTML.
 - Wants real-code notes for interviews (PATTERNS-style) and an honest skills log with status tags
   (CV_LOG-style). For a new project ask whether they want the same documents; do not assume.
-- Commits and pushes themselves; wants ready commands, never a commit made for them.
+- Commits and pushes code themselves; wants ready commands. Documentation in learning-kit may be committed
+  for them on request (2026-12-18); push stays theirs.
 - Asked for math, vectors and geometry to be explained with their book repo
   `Basic-Math-for-Game-Development` (2026-09-19).
+
+## Code style (chosen 2026-12-17, RULES 22)
+
+- Names: .NET conventions — PascalCase types, methods, properties, events, constants; `_camelCase` private
+  fields, `[SerializeField]` ones too (final choice 2026-12-18: the project already does it; Rider's Unity
+  default is without the underscore, so its naming hint is ignored); camelCase parameters and locals; `I` prefix for interfaces; bools as
+  questions (`IsGrounded`).
+- Member order (option A, "Unity-common", chosen over StyleCop): constants → `[SerializeField]` fields →
+  private fields → Unity messages (`Awake`, `Start`, `Update`, `FixedUpdate`, `OnDestroy`, in call order)
+  → public methods → private methods.

@@ -1,7 +1,7 @@
 # petPet — state
 
-Last updated: 2026-11-17. Snapshot: main `c0329b3`, clean (phisicsPractice `139f3e0` last seen 2026-10-23).
-No lesson work since 2026-10-11. Check against the code before project work — the code wins.
+Last updated: 2026-12-18. Snapshot: phisicsPractice, walking on Rigidbody (last seen before its commit, base `139f3e0`); main `c0329b3`.
+Rigidbody homework started 2026-12-17. Check against the code before project work — the code wins.
 
 ## Next for the student
 
@@ -203,7 +203,22 @@ Skill `learning:quiz` drafted from this session (plugin/skills/quiz/SKILL.md, un
    Reread: `docs/Notes/CSharp/Reflection_Basics.md` §4 "Рекурсивне resolve параметрів" (~526–601).
    Second check from memory later: where the inner return value goes and why the outer call continues on
    the same line; why an interface parameter breaks the resolver; why `.Single()` over `[0]`.
-3. Then the Rigidbody homework (below). Check the actual branch and code first.
+3. Rigidbody homework STARTED 2026-12-17 (stage 1 of 3 given: Rigidbody instead of CC on Player, stands,
+   does not tip; then stage 2 walk at CC speed, stage 3 jump only when grounded). Stage 1 DONE in Play Mode
+   (student, 2026-12-17, uncommitted prefab/scene): fixed own oversized BoxCollider on Plane (back to
+   MeshCollider), removed Rigidbody from Plane; misconception Freeze Rotation Y = "keep Y axis upright" →
+   found X (fall forward) and Z (fall sideways) via the skewer picture. Why-check passed (first check).
+   Stage 2 code done: velocity x/z set, y kept; y = 0 bug fixed by the
+   student alone; walks, stops, falls (student, 2026-12-18), 12 m in 2 s not confirmed. Stage 3 (jump) given
+   2026-12-18, not written; advised velocity.y = sqrt(2gh), Impulse = m * v explained with numbers.
+   Jump split in 3 small steps (student was lost): 1 subscribe to OnJumpPressed and log, unsubscribe on
+   destroy; 2 leave the ground; 3 only when grounded. Now at step 1; _jumpHeight = 6 must become 1.5.
+   Style left: unused using, `var` for convertedDir. Kinematics note was
+   renumbered 2026-12-17: the old section numbers in this file map old 3.1-3.8 -> 2.6-2.13, 3.9 -> 3.6,
+   3.10 -> 3.7, 3.13 -> 3.8, 3.14 -> 3.9, 3.15 -> 3.13, 3.16 -> 3.5 (and 7 -> 2.18), 3.17 -> 3.10.
+   Open question asked:
+   what breaks if `InputService` inherited MonoBehaviour with the same `RegisterService` line (unanswered).
+   Lesson 04 step 6 (second IInputService) NOT done in code on any branch (checked 2026-12-17).
 Done: column `y` renamed in tables A and B (§3.2). Student idea: later a random-topic mode over passed topics.
 
 ## Current lesson and gates
@@ -214,15 +229,23 @@ wired and no movement). Task text: `docs/Lessons/04_player_controller.md`, secti
 - Criteria: no tipping over; same speed as the CC version; jump only when grounded; input through
   `Construct` injection; no `AllServices` / `FindObjectOfType` lookup. How to split the movement is the
   student's choice.
-- Last seen code: phisicsPractice `139f3e0` (2026-10-23, clean) — `PlayerController` has only `Construct`.
+- Last seen code: phisicsPractice `139f3e0` + uncommitted Rigidbody walking (2026-12-18).
   main `c0329b3` has CharacterController movement and jump.
-- Lesson 04 step 6 (a second `IInputService`) was not done as of 2026-09-30; current status unknown.
-- Gates (lesson 04 / homework): code — not written · review — none · compile — unknown ·
-  Play Mode — not reported · why — not asked.
+- Lesson 04 step 6 (a second `IInputService`): not done on any branch (2026-12-17).
+- Gates lesson 04 (main `c0329b3`): code — yes except step 6 · review — 2026-12-17 by me, no findings ·
+  compile — implied by Play Mode · Play Mode — works (student, 2026-12-17) · why — not asked.
+- Gates homework: code — stand and walk written, jump not · review — partial, 2026-12-18 · compile — implied by
+  Play Mode · Play Mode — walks, stops, falls (student, 2026-12-18) · why — stage 1 first check passed.
 - Open proposal, no answer yet: fix the homework text that names commit `51130f9` (that commit has no
   `Construct`).
 
 ## Choices
+
+- 2026-12-18: focus on architecture and finishing the project; physics / math only as a working minimum.
+- 2026-12-18: idea for later, Blender basics (pivot, FBX export), fits lesson 05b; not before 04-06 close.
+
+- 2026-12-17: student worried about AI writing code fast; offered alternating "write / review AI version
+  with a hidden bug" for the homework — student chose to write everything alone for now ("основи").
 
 - 2026-11-23: physics quiz format kept as is (derivations stay) after the student asked "навіщо розуміти
   формули, можна шукати в інтернеті"; offered "pick and apply, cheat sheet allowed", student chose to keep
