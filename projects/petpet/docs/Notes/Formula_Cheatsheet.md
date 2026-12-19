@@ -274,7 +274,8 @@ clamp, `k`
 **Ключові слова:** сила, force, ньютон, маса, mass, імпульс, impulse, поштовх, прискорення,
 acceleration, тертя, friction, `AddForce`, `ForceMode`, `Impulse`, `VelocityChange`, `velocity`, `F`, `m`
 
-**Конспект:** [`Movement_Approaches.md`](Physics_and_Movement/Movement_Approaches.md), розділ 3.
+**Конспект:** [`Movement_Approaches.md`](Physics_and_Movement/Movement_Approaches.md), розділ 3;
+стрибок — [`Kinematics_For_Jump.md`](Physics_and_Movement/Kinematics_For_Jump.md), §2.10.1.
 
 `m` — маса (кг), `dt` — тривалість фізичного кроку (за замовчуванням 0.02 с), `Δv` — на скільки має
 змінитися швидкість (м/с).
@@ -284,6 +285,8 @@ acceleration, тертя, friction, `AddForce`, `ForceMode`, `Impulse`, `Velocit
 | прискорення від сили | `a = F / m` | `F` — сума всіх сил, Н |
 | імпульс через силу й час | `J = F · t` | сила `F` стала, діє `t` секунд; одиниця Н·с (ньютон **помножити** на секунду) |
 | імпульс для зміни швидкості | `J = m · Δv` | той самий імпульс; це число передають у `ForceMode.Impulse` |
+| **імпульс для стрибка на висоту `h`** | `J = m · √(2·g·h)` | швидкість по Y перед поштовхом = 0; `h` = **верхня точка**; вгору, `ForceMode.Impulse` |
+| висота від імпульсу | `h = (J / m)² / (2·g)` | те саме, розвернуте: `J / m` — це швидкість відриву `v0` |
 | сила на один крок | `F = m · Δv / dt` | `ForceMode.Force`, прикладена лише один крок; залежить від `dt` |
 | сила тертя | `μ · m · g` | тіло ковзає по **горизонтальній** підлозі; `μ` — коефіцієнт тертя, у Unity без матеріалу 0.6 |
 
