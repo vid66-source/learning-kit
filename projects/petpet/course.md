@@ -20,6 +20,8 @@ benefit and cost; only the student's choice changes the route (recorded in `stat
   `PATTERNS.md` open, then compare with the original and explain each difference; `ARCHITECTURE.md` was
   deleted 2026-11-21 — decide with the student which other document may stay open) →
   13 loot and random → 14 UI layout → 15 UI windows → 16 level transfer → 17 win / lose flow.
+- Order change confirmed by the student 2026-12-19: after 05b come two short parts, 10a (player through the factory)
+  and 12a (progress and position save); the rest of 09, 10 and 12 keeps its place. Details: `route.md`.
 - Then integrations, in this order: Ads 18 → Addressables 19 → IAP 20. Then 21 polish and build, 22 CI.
   Do not bring the integrations in earlier.
 - Milestone standalone builds after lessons 08, 13, 17 (+ 21), each with a card "що відрізняється в білді".
